@@ -4,8 +4,10 @@ import { getPublishedOrgs, getAllCategoriesWithCount } from '@/server/actions'
 import { SidebarFilters } from '@/components/public/directory/sidebar-filters'
 import { ResultsGrid } from '@/components/public/directory/results-grid'
 import { DirectoryShowcase } from '@/components/public/directory/directory-showcase'
+import { DirectoryHeader } from '@/components/public/directory/directory-header'
 import type { OrganizationCardProps } from '@/components/public/directory/organization-card'
 import type { MapPoint } from '@/components/public/directory/map-view'
+import type { DirectoryTab } from '@/types'
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 
 export const metadata: Metadata = {
@@ -62,6 +64,7 @@ export default async function DirectoryPage(props: {
     verified?: string
     sort?: string
     type?: string
+    tab?: string
     donataria?: string
   }>
 }) {
@@ -77,36 +80,48 @@ export default async function DirectoryPage(props: {
     searchParams?.type === 'ONG' || searchParams?.type === 'YOUTH_INITIATIVE'
       ? searchParams.type
       : undefined
+  const activeTab: DirectoryTab =
+    causeType === 'YOUTH_INITIATIVE' ? 'youth' : searchParams?.tab === 'new' ? 'new' : 'all'
+  const effectiveCauseType = activeTab === 'youth' ? 'YOUTH_INITIATIVE' : causeType
+  const effectiveSort = activeTab === 'new' ? undefined : sort
   const isDonatariaAutorizada = searchParams?.donataria === 'true' ? true : undefined
 
-  const [result, categoriesResult, youthResult, newAdditionsResult] = await Promise.all([
+  const sharedFilters = {
+    query: query || undefined,
+    categorySlug,
+    state,
+    city,
+    verified,
+    isDonatariaAutorizada,
+  }
+
+  const [result, categoriesResult, otherTabResult] = await Promise.all([
     getPublishedOrgs({
-      query: query || undefined,
-      categorySlug,
+      ...sharedFilters,
       page,
       limit: 12,
-      state,
-      city,
-      verified,
-      sort,
-      causeType,
-      isDonatariaAutorizada,
+      sort: effectiveSort,
+      causeType: effectiveCauseType,
     }),
     getAllCategoriesWithCount(),
-    getPublishedOrgs({
-      causeType: 'YOUTH_INITIATIVE',
-      limit: 6,
-    }),
-    getPublishedOrgs({
-      limit: 6,
-    }),
+    activeTab === 'youth'
+      ? getPublishedOrgs({
+          ...sharedFilters,
+          limit: 1,
+        })
+      : getPublishedOrgs({
+          ...sharedFilters,
+          causeType: 'YOUTH_INITIATIVE',
+          limit: 1,
+        }),
   ])
 
   const categories = categoriesResult.data || []
 
   const organizations: OrganizationCardProps[] = (result.data || []).map(mapOrgToCard)
-  const youthInitiatives: OrganizationCardProps[] = (youthResult.data || []).map(mapOrgToCard)
-  const newAdditions: OrganizationCardProps[] = (newAdditionsResult.data || []).map(mapOrgToCard)
+  const meta = result.meta || { total: 0, page: 1, limit: 12, totalPages: 0 }
+  const allCount = activeTab === 'youth' ? (otherTabResult.meta?.total ?? 0) : meta.total
+  const youthCount = activeTab === 'youth' ? meta.total : (otherTabResult.meta?.total ?? 0)
 
   const mapPoints: MapPoint[] = (result.data || [])
     .filter((org) => org.location?.latitude != null && org.location?.longitude != null)
@@ -120,49 +135,60 @@ export default async function DirectoryPage(props: {
       verified: org.verified,
     }))
 
-  const meta = result.meta || { total: 0, page: 1, limit: 12, totalPages: 0 }
-
   return (
     <SidebarProvider>
       <div
         data-nav-theme="light"
-        className="pt-28 pb-20 w-full max-w-[1440px] mx-auto px-6 md:px-10 lg:px-14 flex flex-col lg:flex-row gap-6 lg:gap-10"
+        className="pt-28 pb-20 w-full max-w-[1440px] mx-auto px-6 md:px-10 lg:px-14 flex flex-col gap-6 lg:gap-8"
       >
-        <Suspense>
-          <SidebarFilters
-            searchQuery={query}
-            categories={categories}
-            activeCategorySlug={categorySlug}
-            activeState={state}
-            activeCity={city}
-            activeVerified={verified}
-          />
-        </Suspense>
+        <DirectoryHeader activeTab={activeTab} />
 
-        <div className="flex-1 min-w-0 w-full">
-          <div className="lg:hidden mb-6 flex items-center justify-between bg-[#FAF7F0] p-2.5 rounded-2xl border border-[#DFD5C0]">
-            <div className="flex items-center gap-2">
-              <SidebarTrigger />
-              <span className="font-sans font-medium text-sm text-[#0C354C]">Filtros</span>
-            </div>
-            {meta.total > 0 && (
-              <span className=" text-xs text-[#0C354C]/60 mr-2 tabular-nums">
-                {meta.total} resultados
-              </span>
-            )}
-          </div>
-
-          <DirectoryShowcase youthInitiatives={youthInitiatives} newAdditions={newAdditions}>
-            <ResultsGrid
-              organizations={organizations}
-              mapPoints={mapPoints}
-              total={meta.total}
-              currentPage={meta.page}
-              totalPages={meta.totalPages}
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-10">
+          <Suspense>
+            <SidebarFilters
               searchQuery={query}
-              sort={sort}
+              categories={categories}
+              activeCategorySlug={categorySlug}
+              activeState={state}
+              activeCity={city}
+              activeVerified={verified}
             />
-          </DirectoryShowcase>
+          </Suspense>
+
+          <div className="flex-1 min-w-0 w-full">
+            <div className="lg:hidden mb-6 flex items-center justify-between bg-[#FAF7F0] p-2.5 rounded-2xl border border-[#DFD5C0]">
+              <div className="flex items-center gap-2">
+                <SidebarTrigger />
+                <span className="font-sans font-medium text-sm text-[#0C354C]">Filtros</span>
+              </div>
+              {meta.total > 0 && (
+                <span className=" text-xs text-[#0C354C]/60 mr-2 tabular-nums">
+                  {meta.total} resultados
+                </span>
+              )}
+            </div>
+
+            <Suspense>
+              <DirectoryShowcase
+                activeTab={activeTab}
+                allCount={allCount}
+                youthCount={youthCount}
+                newCount={allCount}
+                sort={effectiveSort}
+              >
+                <ResultsGrid
+                  organizations={organizations}
+                  mapPoints={mapPoints}
+                  total={meta.total}
+                  currentPage={meta.page}
+                  totalPages={meta.totalPages}
+                  searchQuery={query}
+                  sort={effectiveSort}
+                  activeTab={activeTab}
+                />
+              </DirectoryShowcase>
+            </Suspense>
+          </div>
         </div>
       </div>
     </SidebarProvider>

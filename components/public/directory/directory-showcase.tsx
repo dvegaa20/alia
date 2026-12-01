@@ -1,178 +1,166 @@
 'use client'
 
-import { Sparkles, Clock, Rocket } from 'lucide-react'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { Sparkles, Clock, LayoutGrid, MapPin } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
-import { OrganizationCard, type OrganizationCardProps } from './organization-card'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import type { DirectoryTab, ViewMode } from '@/types'
 
 interface DirectoryShowcaseProps {
-  youthInitiatives: OrganizationCardProps[]
-  newAdditions: OrganizationCardProps[]
+  activeTab: DirectoryTab
+  allCount: number
+  youthCount: number
+  newCount: number
+  sort?: string
   children: React.ReactNode
 }
 
+const DIRECTORY_TAB_TRIGGER_CX =
+  'flex-none h-full rounded-full border-0 px-3 sm:px-3.5 py-1.5 text-xs sm:text-[13px] font-medium text-[#0C354C]/75 hover:text-[#0C354C]/75 dark:text-[#0C354C]/75 dark:hover:text-[#0C354C]/75 data-[state=active]:bg-[#16587B] data-[state=active]:text-white data-[state=active]:hover:text-white dark:data-[state=active]:bg-[#16587B] dark:data-[state=active]:text-white dark:data-[state=active]:hover:text-white data-[state=active]:shadow-none cursor-pointer transition-none gap-1.5 shrink-0'
+
+const TAB_BADGE_CX =
+  'rounded-full bg-[#124866] text-[#84B3CE] group-data-[state=active]:bg-white/20 group-data-[state=active]:text-white border-none px-1.5 py-0 text-[10px] font-medium tabular-nums'
+
 export function DirectoryShowcase({
-  youthInitiatives,
-  newAdditions,
+  activeTab,
+  allCount,
+  youthCount,
+  newCount,
+  sort = 'relevance',
   children,
 }: DirectoryShowcaseProps) {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+
+  const currentView: ViewMode = (searchParams.get('view') as ViewMode) || 'list'
+
+  const handleTabChange = (nextTab: string) => {
+    const params = new URLSearchParams(searchParams.toString())
+    params.delete('page')
+
+    if (nextTab === 'youth') {
+      params.set('type', 'YOUTH_INITIATIVE')
+      params.delete('tab')
+    } else if (nextTab === 'new') {
+      params.set('tab', 'new')
+      params.delete('sort')
+      if (params.get('type') === 'YOUTH_INITIATIVE') {
+        params.delete('type')
+      }
+    } else {
+      params.delete('tab')
+      if (params.get('type') === 'YOUTH_INITIATIVE') {
+        params.delete('type')
+      }
+    }
+
+    const qs = params.toString()
+    router.push(`/directory${qs ? `?${qs}` : ''}`, { scroll: false })
+  }
+
+  const handleViewChange = (view: ViewMode) => {
+    const params = new URLSearchParams(searchParams.toString())
+    if (view === 'list') {
+      params.delete('view')
+    } else {
+      params.set('view', view)
+    }
+    const qs = params.toString()
+    router.push(`/directory${qs ? `?${qs}` : ''}`, { scroll: false })
+  }
+
+  const handleSortChange = (value: string) => {
+    const params = new URLSearchParams(searchParams.toString())
+    params.set('sort', value)
+    params.delete('page')
+    const qs = params.toString()
+    router.push(`/directory${qs ? `?${qs}` : ''}`, { scroll: false })
+  }
+
   return (
-    <Tabs defaultValue="all" className="w-full space-y-8">
-      {/* Top Tab Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <TabsList className="bg-[#FAF7F0] border border-[#DFD5C0] rounded-full p-1.5 h-auto flex flex-wrap gap-1 w-full sm:w-fit">
-          <TabsTrigger
-            value="all"
-            className="rounded-full px-4 py-2 text-sm font-medium text-[#0C354C]/75 data-[state=active]:bg-[#16587B] data-[state=active]:text-white data-[state=active]:shadow-none transition-colors"
-          >
+    <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full space-y-6">
+      {/* Top Tab Bar + Controls */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <TabsList className="bg-[#FAF7F0] border border-[#DFD5C0] rounded-full p-0 overflow-x-auto overflow-y-hidden scrollbar-none h-auto group-data-horizontal/tabs:h-auto inline-flex flex-nowrap gap-0 max-w-full w-fit">
+          <TabsTrigger value="all" className={`group ${DIRECTORY_TAB_TRIGGER_CX}`}>
             Directorio completo
+            <Badge className={TAB_BADGE_CX}>{allCount}</Badge>
           </TabsTrigger>
-          <TabsTrigger
-            value="youth"
-            className="group rounded-full px-4 py-2 text-sm font-medium text-[#0C354C]/75 data-[state=active]:bg-[#16587B] data-[state=active]:text-white data-[state=active]:shadow-none gap-2 transition-colors"
-          >
+          <TabsTrigger value="youth" className={`group ${DIRECTORY_TAB_TRIGGER_CX}`}>
             <Sparkles className="size-3.5" strokeWidth={1.5} />
             Iniciativas jóvenes
-            {youthInitiatives.length > 0 && (
-              <Badge className="rounded-full bg-[#124866] text-[#84B3CE] group-data-[state=active]:bg-white/20 group-data-[state=active]:text-white border-none px-2 py-0  text-[10px] font-medium tabular-nums">
-                {youthInitiatives.length}
-              </Badge>
-            )}
+            <Badge className={TAB_BADGE_CX}>{youthCount}</Badge>
           </TabsTrigger>
-          <TabsTrigger
-            value="new"
-            className="rounded-full px-4 py-2 text-sm font-medium text-[#0C354C]/75 data-[state=active]:bg-[#16587B] data-[state=active]:text-white data-[state=active]:shadow-none gap-2 transition-colors"
-          >
+          <TabsTrigger value="new" className={`group ${DIRECTORY_TAB_TRIGGER_CX}`}>
             <Clock className="size-3.5" strokeWidth={1.5} />
-            Nuevas adiciones
+            Recién sumadas
+            <Badge className={TAB_BADGE_CX}>{newCount}</Badge>
           </TabsTrigger>
         </TabsList>
+
+        <div className="flex flex-wrap items-center justify-end gap-3 shrink-0">
+          {/* Sort — only visible in list view and outside "Recién sumadas" */}
+          {currentView === 'list' && activeTab !== 'new' && (
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-xs uppercase tracking-[0.06em] text-[#0C354C]/60">
+                Ordenar:
+              </span>
+              <Select value={sort} onValueChange={handleSortChange}>
+                <SelectTrigger className="rounded-xl border border-[#DFD5C0] bg-[#FAF7F0] hover:border-[#84B3CE] px-3.5 h-9 text-sm font-medium text-[#0C354C] focus:ring-0">
+                  <SelectValue placeholder="Relevancia" />
+                </SelectTrigger>
+                <SelectContent position="popper" align="end" className="w-45">
+                  <SelectItem value="relevance">Relevancia</SelectItem>
+                  <SelectItem value="oldest">Antiguas primero</SelectItem>
+                  <SelectItem value="name-asc">Nombre (A - Z)</SelectItem>
+                  <SelectItem value="name-desc">Nombre (Z - A)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          {/* View Toggle */}
+          <div className="flex items-center bg-[#FAF7F0] border border-[#DFD5C0] rounded-full p-1 gap-0.5">
+            <button
+              type="button"
+              onClick={() => handleViewChange('list')}
+              className={cn(
+                'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer',
+                currentView === 'list'
+                  ? 'bg-[#16587B] text-white'
+                  : 'text-[#0C354C]/75 hover:text-[#16587B]'
+              )}
+            >
+              <LayoutGrid className="size-3.5" strokeWidth={1.5} />
+              <span>Lista</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleViewChange('map')}
+              className={cn(
+                'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer',
+                currentView === 'map'
+                  ? 'bg-[#16587B] text-white'
+                  : 'text-[#0C354C]/75 hover:text-[#16587B]'
+              )}
+            >
+              <MapPin className="size-3.5" strokeWidth={1.5} />
+              <span>Mapa</span>
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* TAB 1: All Directory + Highlights */}
-      <TabsContent value="all" className="space-y-10 mt-0">
-        {newAdditions.length > 0 && (
-          <section className="rounded-2xl border border-[#DFD5C0] bg-[#EAE1CD]/60 p-6 md:p-8 space-y-6">
-            <div className="space-y-1.5">
-              <span className="inline-block  text-[11px] font-medium uppercase tracking-[0.06em] text-[#16587B]">
-                Recién sumadas
-              </span>
-              <h2 className="font-sans text-2xl sm:text-3xl font-light tracking-normal text-[#0C354C]">
-                Nuevas{' '}
-                <span className="font-serif italic font-normal text-[#16587B]">adiciones</span>
-              </h2>
-              <p className="font-sans text-sm text-[#0C354C]/75">
-                Las causas y organizaciones más recientes que se han integrado a Alia.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {newAdditions.slice(0, 3).map((org) => (
-                <OrganizationCard key={`new-${org.slug}`} {...org} surface="on-merino" />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Youth Initiatives Highlight Block */}
-        <section className="rounded-2xl border border-[#84B3CE]/45 bg-[#84B3CE]/12 p-6 md:p-8 space-y-6">
-          <div className="space-y-2 max-w-2xl">
-            <Badge className="rounded-full bg-[#124866] text-[#84B3CE] border border-[#124866] px-3 py-1 h-auto  text-[11px] font-medium uppercase tracking-[0.06em] gap-1.5">
-              <Rocket className="size-3.5" strokeWidth={1.5} />
-              Iniciativa Joven · Escolares
-            </Badge>
-            <h2 className="font-sans text-2xl md:text-3xl font-light tracking-normal text-[#0C354C]">
-              ¿Te gusta esta iniciativa? ¡Hay que hacerla{' '}
-              <span className="font-serif italic font-normal text-[#16587B]">real</span>!
-            </h2>
-            <p className="font-sans text-sm md:text-base text-[#0C354C]/75">
-              Iniciativas de jóvenes que quieren generar un impacto real en su comunidad.
-            </p>
-          </div>
-
-          {youthInitiatives.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {youthInitiatives.slice(0, 3).map((org) => (
-                <OrganizationCard key={`youth-top-${org.slug}`} {...org} surface="on-merino" />
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-dashed border-[#DFD5C0] bg-[#FAF7F0] p-6 text-center text-sm text-[#0C354C]/65">
-              Próximamente verás aquí las iniciativas lideradas por jóvenes y comunidades escolares.
-            </div>
-          )}
-        </section>
-
-        {/* Main ResultsGrid */}
-        {children}
-      </TabsContent>
-
-      {/* TAB 2: Iniciativas Jóvenes */}
-      <TabsContent value="youth" className="space-y-8 mt-0">
-        <section className="rounded-2xl border border-[#84B3CE]/45 bg-[#84B3CE]/12 p-6 md:p-8 space-y-8">
-          <div className="space-y-2.5 max-w-2xl">
-            <Badge className="rounded-full bg-[#124866] text-[#84B3CE] border border-[#124866] px-3 py-1 h-auto  text-[11px] font-medium uppercase tracking-[0.06em] gap-1.5">
-              <Sparkles className="size-3.5" strokeWidth={1.5} />
-              Iniciativa Joven
-            </Badge>
-            <h2 className="font-sans text-3xl font-light tracking-normal text-[#0C354C]">
-              ¿Te gusta esta iniciativa? ¡Hay que hacerla{' '}
-              <span className="font-serif italic font-normal text-[#16587B]">real</span>!
-            </h2>
-            <p className="font-sans text-base text-[#0C354C]/75">
-              Iniciativas de jóvenes que quieren hacer un impacto real.
-            </p>
-          </div>
-
-          {youthInitiatives.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {youthInitiatives.map((org) => (
-                <OrganizationCard key={`youth-tab-${org.slug}`} {...org} surface="on-merino" />
-              ))}
-            </div>
-          ) : (
-            <div className="py-16 text-center rounded-2xl border border-dashed border-[#DFD5C0] bg-[#FAF7F0] space-y-2 px-6">
-              <Rocket className="size-9 mx-auto text-[#16587B] mb-2" strokeWidth={1.5} />
-              <p className="font-sans text-lg font-medium text-[#0C354C]">
-                Aún no hay iniciativas jóvenes publicadas
-              </p>
-              <p className="font-sans text-sm text-[#0C354C]/75 max-w-md mx-auto">
-                Cuando se publiquen causas con el tipo &ldquo;Iniciativa Joven / Escolar&rdquo;,
-                aparecerán en esta sección.
-              </p>
-            </div>
-          )}
-        </section>
-      </TabsContent>
-
-      {/* TAB 3: Nuevas Adiciones */}
-      <TabsContent value="new" className="space-y-8 mt-0">
-        <section className="rounded-2xl border border-[#DFD5C0] bg-[#EAE1CD]/60 p-6 md:p-8 space-y-8">
-          <div className="space-y-2">
-            <span className="inline-block  text-[11px] font-medium uppercase tracking-[0.06em] text-[#16587B]">
-              Ordenadas por fecha de registro
-            </span>
-            <h2 className="font-sans text-3xl font-light tracking-normal text-[#0C354C]">
-              Nuevas <span className="font-serif italic font-normal text-[#16587B]">adiciones</span>
-            </h2>
-            <p className="font-sans text-sm text-[#0C354C]/75">
-              Conoce las organizaciones y proyectos sociales que se sumaron recientemente a Alia.
-            </p>
-          </div>
-
-          {newAdditions.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {newAdditions.map((org) => (
-                <OrganizationCard key={`new-tab-${org.slug}`} {...org} surface="on-merino" />
-              ))}
-            </div>
-          ) : (
-            <div className="py-16 text-center text-[#0C354C]/60">
-              No hay organizaciones registradas todavía.
-            </div>
-          )}
-        </section>
-      </TabsContent>
+      {/* Unified Directory Content */}
+      <div className="w-full">{children}</div>
     </Tabs>
   )
 }

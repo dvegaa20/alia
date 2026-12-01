@@ -56,23 +56,6 @@ export function AudiencePathsSection({
       ctaLabel: 'Ver iniciativas jóvenes',
       href: '/directory?type=YOUTH_INITIATIVE',
     },
-    {
-      key: 'smes',
-      Icon: Building2,
-      eyebrow: 'Responsabilidad social con respaldo',
-      title: 'PyMEs y Donantes',
-      description:
-        'Vincula tu empresa con Donatarias Autorizadas que emiten recibos deducibles de ISR ante el SAT.',
-      bullets: [
-        'Recibos deducibles (CFDI)',
-        'Alianzas de responsabilidad social',
-        'Donativos económicos o en especie',
-      ],
-      count: donatariaCount,
-      statLabel: `${donatariaCount.toLocaleString('es-MX')} donatarias autorizadas`,
-      ctaLabel: 'Ver donatarias autorizadas',
-      href: '/directory?donataria=true',
-    },
   ]
 
   return (

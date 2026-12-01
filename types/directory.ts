@@ -25,6 +25,9 @@ export interface MapViewProps {
 /** View mode toggle for the directory */
 export type ViewMode = 'list' | 'map'
 
+/** Active collection tab in the directory */
+export type DirectoryTab = 'all' | 'youth' | 'new'
+
 /** Props for ResultsGrid component */
 export interface ResultsGridProps {
   organizations: OrganizationCardProps[]
@@ -34,6 +37,7 @@ export interface ResultsGridProps {
   totalPages: number
   searchQuery?: string
   sort?: string
+  activeTab?: DirectoryTab
 }
 
 /** Props for SidebarFilters component */

@@ -1,16 +1,8 @@
 'use client'
 
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
-import { SearchX, LayoutGrid, MapPin } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { SearchX, Rocket } from 'lucide-react'
 import { OrganizationCard } from './organization-card'
 import {
   Pagination,
@@ -24,11 +16,13 @@ import {
 import { MapView } from './map-view'
 import type { ViewMode, ResultsGridProps } from '@/types'
 
-function buildPageHref(page: number, searchQuery?: string, sort?: string) {
-  const params = new URLSearchParams()
-  if (searchQuery) params.set('q', searchQuery)
-  if (sort) params.set('sort', sort)
-  if (page > 1) params.set('page', String(page))
+function buildPageHref(page: number, searchParams: { toString(): string }) {
+  const params = new URLSearchParams(searchParams.toString())
+  if (page > 1) {
+    params.set('page', String(page))
+  } else {
+    params.delete('page')
+  }
   const qs = params.toString()
   return `/directory${qs ? `?${qs}` : ''}`
 }
@@ -40,107 +34,16 @@ export function ResultsGrid({
   currentPage,
   totalPages,
   searchQuery,
-  sort = 'relevance',
+  activeTab = 'all',
 }: ResultsGridProps) {
-  const router = useRouter()
   const searchParams = useSearchParams()
 
   const currentView: ViewMode = (searchParams.get('view') as ViewMode) || 'list'
-
-  const handleViewChange = (view: ViewMode) => {
-    const params = new URLSearchParams(searchParams.toString())
-    if (view === 'list') {
-      params.delete('view')
-    } else {
-      params.set('view', view)
-    }
-    const qs = params.toString()
-    router.push(`/directory${qs ? `?${qs}` : ''}`, { scroll: false })
-  }
-
-  const handleSortChange = (value: string) => {
-    const params = new URLSearchParams(searchParams.toString())
-    params.set('sort', value)
-    params.delete('page')
-    const qs = params.toString()
-    router.push(`/directory${qs ? `?${qs}` : ''}`, { scroll: false })
-  }
 
   const hasResults = organizations.length > 0
 
   return (
     <section className="flex-1 min-w-0 space-y-8">
-      {/* Header */}
-      <motion.header
-        initial={{ opacity: 0, y: -12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-border"
-      >
-        <div className="space-y-1">
-          <h1 className="font-sans text-3xl sm:text-4xl font-light tracking-normal text-[#0C354C]">
-            Directorio de{' '}
-            <span className="font-serif italic font-normal text-[#16587B]">causas</span>
-          </h1>
-          <div className="flex items-center gap-2 text-sm text-[#0C354C]/75">
-            <span className=" font-medium tabular-nums text-[#16587B]">{total}</span>
-            <span>{total === 1 ? 'organización encontrada' : 'organizaciones encontradas'}</span>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Sort — only visible in list view */}
-          {currentView === 'list' && (
-            <div className="flex items-center gap-2 text-sm">
-              <span className=" text-xs uppercase tracking-[0.06em] text-[#0C354C]/60">
-                Ordenar:
-              </span>
-              <Select value={sort} onValueChange={handleSortChange}>
-                <SelectTrigger className="rounded-xl border border-[#DFD5C0] bg-[#FAF7F0] hover:border-[#84B3CE] px-3.5 h-9 text-sm font-medium text-[#0C354C] focus:ring-0">
-                  <SelectValue placeholder="Relevancia" />
-                </SelectTrigger>
-                <SelectContent position="popper" align="end" className="w-45">
-                  <SelectItem value="relevance">Relevancia</SelectItem>
-                  <SelectItem value="oldest">Antiguas primero</SelectItem>
-                  <SelectItem value="name-asc">Nombre (A - Z)</SelectItem>
-                  <SelectItem value="name-desc">Nombre (Z - A)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-
-          {/* View Toggle */}
-          <div className="flex items-center bg-[#FAF7F0] border border-[#DFD5C0] rounded-full p-1 gap-0.5">
-            <button
-              type="button"
-              onClick={() => handleViewChange('list')}
-              className={cn(
-                'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer',
-                currentView === 'list'
-                  ? 'bg-[#16587B] text-white'
-                  : 'text-[#0C354C]/75 hover:text-[#16587B]'
-              )}
-            >
-              <LayoutGrid className="size-3.5" strokeWidth={1.5} />
-              <span>Lista</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleViewChange('map')}
-              className={cn(
-                'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer',
-                currentView === 'map'
-                  ? 'bg-[#16587B] text-white'
-                  : 'text-[#0C354C]/75 hover:text-[#16587B]'
-              )}
-            >
-              <MapPin className="size-3.5" strokeWidth={1.5} />
-              <span>Mapa</span>
-            </button>
-          </div>
-        </div>
-      </motion.header>
-
       {/* Content: List View or Map View */}
       <AnimatePresence mode="wait">
         {currentView === 'map' ? (
@@ -155,7 +58,7 @@ export function ResultsGrid({
           </motion.div>
         ) : hasResults ? (
           <motion.div
-            key={`grid-${searchQuery}-${currentPage}`}
+            key={`grid-${activeTab}-${searchQuery}-${currentPage}`}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -183,15 +86,21 @@ export function ResultsGrid({
             className="flex flex-col items-center justify-center py-24 text-center rounded-[20px] border border-border bg-surface px-6"
           >
             <div className="size-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-5">
-              <SearchX className="size-8" strokeWidth={1.5} />
+              {!searchQuery && activeTab === 'youth' ? (
+                <Rocket className="size-8" strokeWidth={1.5} />
+              ) : (
+                <SearchX className="size-8" strokeWidth={1.5} />
+              )}
             </div>
             <h2 className="font-sans text-2xl font-semibold text-foreground mb-2">
-              Sin resultados
+              {!searchQuery && activeTab === 'youth' ? 'Sin iniciativas jóvenes' : 'Sin resultados'}
             </h2>
             <p className="font-sans text-sm text-foreground-secondary max-w-sm">
               {searchQuery
                 ? `No encontramos organizaciones para "${searchQuery}". Intenta con otro término.`
-                : 'No hay organizaciones disponibles con los filtros actuales.'}
+                : activeTab === 'youth'
+                  ? 'Aún no hay iniciativas jóvenes disponibles con los filtros actuales.'
+                  : 'No hay organizaciones disponibles con los filtros actuales.'}
             </p>
           </motion.div>
         )}
@@ -211,7 +120,7 @@ export function ResultsGrid({
               {currentPage > 1 && (
                 <PaginationItem>
                   <PaginationPrevious
-                    href={buildPageHref(currentPage - 1, searchQuery, sort)}
+                    href={buildPageHref(currentPage - 1, searchParams)}
                     text="Anterior"
                   />
                 </PaginationItem>
@@ -238,7 +147,7 @@ export function ResultsGrid({
                   ) : (
                     <PaginationItem key={item}>
                       <PaginationLink
-                        href={buildPageHref(item, searchQuery, sort)}
+                        href={buildPageHref(item, searchParams)}
                         isActive={item === currentPage}
                       >
                         {item}
@@ -250,7 +159,7 @@ export function ResultsGrid({
               {currentPage < totalPages && (
                 <PaginationItem>
                   <PaginationNext
-                    href={buildPageHref(currentPage + 1, searchQuery, sort)}
+                    href={buildPageHref(currentPage + 1, searchParams)}
                     text="Siguiente"
                   />
                 </PaginationItem>
