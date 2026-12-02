@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { BadgeCheck, MapPin, ArrowRight } from 'lucide-react'
 import { Map, MapMarker, MarkerContent, MapPopup, MapControls, useMap } from '@/components/ui/map'
 import { Badge } from '@/components/ui/badge'
+import { isOptimizableImageSrc } from '@/lib/image'
 import type { MapPoint, MapViewProps } from '@/types'
 
 export type { MapPoint }
@@ -116,6 +117,7 @@ export function MapView({ mapPoints }: MapViewProps) {
                       alt={selectedOrg.name}
                       width={32}
                       height={32}
+                      unoptimized={!isOptimizableImageSrc(selectedOrg.logoImage)}
                       className="object-contain rounded-lg size-full"
                     />
                   ) : (

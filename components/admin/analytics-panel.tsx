@@ -1,183 +1,551 @@
+'use client'
+
+import { useTransition } from 'react'
 import Link from 'next/link'
-import { AlertCircle, ArrowUpRight, Info, ShieldAlert } from 'lucide-react'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import type { AdminAnalyticsResult } from '@/server/admin/ga4'
+import { useRouter } from 'next/navigation'
+import {
+  Activity,
+  AlertTriangle,
+  BarChart3,
+  Clock,
+  Compass,
+  ExternalLink,
+  Eye,
+  HeartHandshake,
+  Link2,
+  Mail,
+  MapPin,
+  MessageCircle,
+  MousePointerClick,
+  RefreshCw,
+  Search,
+  Share2,
+  Terminal,
+  TrendingUp,
+  Users,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import { refreshAdminAnalytics } from '@/server/actions'
+import type {
+  AdminAnalyticsResult,
+  AnalyticsRange,
+  DbTelemetry,
+  Ga4EventBreakdown,
+} from '@/server/admin/ga4'
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 
 interface AnalyticsPanelProps {
   result: AdminAnalyticsResult
 }
 
-function formatUpdatedDate(iso: string): string {
-  return new Date(iso).toLocaleString('es-MX', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'America/Mexico_City',
-  })
+const RANGE_OPTIONS: { value: AnalyticsRange; label: string }[] = [
+  { value: '7d', label: '7 días' },
+  { value: '30d', label: '30 días' },
+  { value: '90d', label: '90 días' },
+]
+
+const AUDIT_ACTION_LABELS: Record<string, string> = {
+  DONATION_CLICK: 'Clic en donación',
+  CREATE: 'Creación',
+  UPDATE: 'Actualización',
+  DELETE: 'Eliminación',
+  UPDATE_STATUS: 'Cambio de estado',
+  APPROVE_SUGGESTION: 'Sugerencia aprobada',
+  REJECT_SUGGESTION: 'Sugerencia rechazada',
 }
 
-export function AnalyticsPanel({ result }: AnalyticsPanelProps) {
-  const report =
-    result.status === 'ok' || result.status === 'empty' ? result.report : undefined
+function getChannels(breakdown: Ga4EventBreakdown) {
+  return [
+    {
+      label: 'WhatsApp directo',
+      value: breakdown.whatsapp,
+      icon: MessageCircle,
+      color: 'bg-[#1E8E68]',
+    },
+    {
+      label: 'Botón Donar / Apoyar',
+      value: breakdown.donate,
+      icon: HeartHandshake,
+      color: 'bg-[#0C354C]',
+    },
+    { label: 'Sitio web externo', value: breakdown.website, icon: Link2, color: 'bg-[#16587B]' },
+    {
+      label: 'Correo / Teléfono',
+      value: breakdown.emailPhone,
+      icon: Mail,
+      color: 'bg-[#16587B]/80',
+    },
+    { label: 'Abrir en Maps', value: breakdown.maps, icon: MapPin, color: 'bg-[#84B3CE]' },
+    { label: 'Redes sociales', value: breakdown.social, icon: Share2, color: 'bg-[#16587B]/65' },
+    { label: 'Perfiles compartidos', value: breakdown.share, icon: Compass, color: 'bg-[#C84B31]' },
+    {
+      label: 'Búsquedas en directorio',
+      value: breakdown.search,
+      icon: Search,
+      color: 'bg-[#0C354C]/70',
+    },
+    {
+      label: 'Sugerencias enviadas',
+      value: breakdown.suggest,
+      icon: TrendingUp,
+      color: 'bg-[#1E8E68]/80',
+    },
+  ]
+}
+
+function DbTelemetrySection({ db, rangeLabel }: { db: DbTelemetry; rangeLabel: string }) {
+  const maxClicks = Math.max(...db.topDonationOrgs.map((o) => o.clicks), 1)
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Analítica (GA4)</h1>
-          <p className="text-sm text-muted-foreground">
-            Tráfico de los últimos 30 días · Solo visible para administradores
-          </p>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {/* DB Donation Clicks */}
+      <div className="rounded-lg border border-[#DFD5C0] bg-[#FAF7F0] p-6">
+        <div className="mb-4 flex items-center justify-between border-b border-[#DFD5C0]/70 pb-4">
+          <div className="flex items-center gap-2.5">
+            <HeartHandshake className="h-4 w-4 text-[#1E8E68]" />
+            <div>
+              <h3 className="text-base font-medium text-[#0C354C]">
+                Clics en donación (Base de datos)
+              </h3>
+              <p className="text-xs text-[#0C354C]/65">
+                Registrados vía servidor en los últimos {rangeLabel}
+              </p>
+            </div>
+          </div>
+          <span className="rounded-full border border-[#1E8E68]/25 bg-[#1E8E68]/10 px-2.5 py-0.5 font-mono text-xs font-medium text-[#1E8E68] tabular-nums">
+            {db.donationClicksInRange.toLocaleString('es-MX')} clics
+          </span>
         </div>
-        {report && (
-          <p className="text-xs text-muted-foreground tabular-nums">
-            Actualizado: {formatUpdatedDate(report.fetchedAt)}
-          </p>
+
+        {db.topDonationOrgs.length === 0 ? (
+          <div className="py-10 text-center text-sm text-[#0C354C]/60">
+            No se registran clics de donación en este periodo.
+          </div>
+        ) : (
+          <div className="space-y-3.5">
+            {db.topDonationOrgs.map((org, idx) => {
+              const widthPct = Math.max(Math.round((org.clicks / maxClicks) * 100), 5)
+              return (
+                <div key={org.id} className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-4 text-sm">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="w-5 font-mono text-xs text-[#0C354C]/50 tabular-nums">
+                        {idx + 1}.
+                      </span>
+                      {org.slug ? (
+                        <Link
+                          href={`/directory/${org.slug}`}
+                          target="_blank"
+                          className="inline-flex items-center gap-1 truncate font-medium text-[#0C354C] hover:text-[#16587B] hover:underline"
+                        >
+                          <span className="truncate">{org.name}</span>
+                          <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
+                        </Link>
+                      ) : (
+                        <span className="truncate font-medium text-[#0C354C]">{org.name}</span>
+                      )}
+                    </div>
+                    <span className="shrink-0 font-mono text-xs font-medium text-[#0C354C] tabular-nums">
+                      {org.clicks.toLocaleString('es-MX')}
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAE1CD]">
+                    <div
+                      className="h-full rounded-full bg-[#1E8E68] transition-all duration-500"
+                      style={{ width: `${widthPct}%` }}
+                    />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
         )}
       </div>
 
-      {result.status === 'not_configured' && (
-        <Alert>
-          <Info className="h-4 w-4" />
-          <AlertTitle>GA4 no configurado</AlertTitle>
-          <AlertDescription className="space-y-1">
-            <p>{result.message}</p>
-            <p className="text-xs text-muted-foreground">
-              Las páginas públicas no dependen de estos datos.
-            </p>
-          </AlertDescription>
-        </Alert>
-      )}
+      {/* Recent Audit Logs */}
+      <div className="rounded-lg border border-[#DFD5C0] bg-[#FAF7F0] p-6">
+        <div className="mb-4 flex items-center justify-between border-b border-[#DFD5C0]/70 pb-4">
+          <div className="flex items-center gap-2.5">
+            <Activity className="h-4 w-4 text-[#16587B]" />
+            <div>
+              <h3 className="text-base font-medium text-[#0C354C]">
+                Actividad reciente (AuditLog)
+              </h3>
+              <p className="text-xs text-[#0C354C]/65">
+                Últimos movimientos registrados en Supabase
+              </p>
+            </div>
+          </div>
+        </div>
 
-      {result.status === 'error' && (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertTitle>Error al conectar con GA4</AlertTitle>
-          <AlertDescription className="space-y-1">
-            <p>{result.message}</p>
-            <p className="text-xs">Las páginas públicas no dependen de estos datos.</p>
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {result.status === 'unauthorized' && (
-        <Alert variant="destructive">
-          <ShieldAlert className="h-4 w-4" />
-          <AlertTitle>No autorizado</AlertTitle>
-          <AlertDescription className="space-y-1">
-            <p>{result.message}</p>
-            <p className="text-xs">Las páginas públicas no dependen de estos datos.</p>
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {!report ? null : (
-        <>
-          {result.status === 'empty' && (
-            <Alert>
-              <Info className="h-4 w-4" />
-              <AlertTitle>Sin datos recientes</AlertTitle>
-              <AlertDescription>{result.message}</AlertDescription>
-            </Alert>
-          )}
-
-          <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card className="shadow-sm">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-xs font-medium text-muted-foreground">
-                  Usuarios únicos
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <span className="text-3xl font-bold text-card-foreground tabular-nums">
-                  {report.activeUsers.toLocaleString('es-MX')}
-                </span>
-              </CardContent>
-            </Card>
-
-            <Card className="shadow-sm">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-xs font-medium text-muted-foreground">
-                  Páginas vistas
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <span className="text-3xl font-bold text-card-foreground tabular-nums">
-                  {report.pageViews.toLocaleString('es-MX')}
-                </span>
-              </CardContent>
-            </Card>
-
-            <Card className="shadow-sm">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-xs font-medium text-muted-foreground">
-                  Vínculos directos
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-card-foreground tabular-nums">
-                    {report.socialLeads.toLocaleString('es-MX')}
-                  </span>
-                  <span className="text-[11px] text-muted-foreground">eventos social_lead</span>
+        {db.recentLogs.length === 0 ? (
+          <div className="py-10 text-center text-sm text-[#0C354C]/60">
+            Aún no hay eventos en el registro de auditoría.
+          </div>
+        ) : (
+          <div className="divide-y divide-[#DFD5C0]/60">
+            {db.recentLogs.map((log) => (
+              <div
+                key={log.id}
+                className="flex items-center justify-between gap-4 py-2.5 text-sm first:pt-0 last:pb-0"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-[#0C354C]">
+                    {AUDIT_ACTION_LABELS[log.action] ?? log.action}
+                  </p>
+                  <p className="truncate text-xs text-[#0C354C]/65">{log.entityLabel}</p>
                 </div>
-              </CardContent>
-            </Card>
-          </section>
-
-          <Card className="shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-base font-semibold">
-                Organizaciones más visitadas
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {report.topOrgs.length === 0 ? (
-                <p className="text-sm text-muted-foreground py-4">
-                  Sin visitas registradas a perfiles en este periodo.
-                </p>
-              ) : (
-                <div className="space-y-4">
-                  {report.topOrgs.map((org, idx) => {
-                    const maxViews = report.topOrgs[0]?.views || 1
-                    const widthPercent = Math.max(4, Math.round((org.views / maxViews) * 100))
-
-                    return (
-                      <div key={org.path} className="space-y-1.5">
-                        <div className="flex items-center justify-between gap-4 text-sm">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <span className="text-xs font-medium text-muted-foreground tabular-nums w-5 shrink-0">
-                              {String(idx + 1).padStart(2, '0')}
-                            </span>
-                            <Link
-                              href={`/directory/${org.slug}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="font-medium text-foreground hover:text-primary truncate inline-flex items-center gap-1"
-                            >
-                              <span className="truncate">{org.title}</span>
-                              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                            </Link>
-                          </div>
-                          <span className="text-xs font-medium text-muted-foreground tabular-nums shrink-0">
-                            {org.views.toLocaleString('es-MX')} visitas
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-primary"
-                            style={{ width: `${widthPercent}%` }}
-                          />
-                        </div>
-                      </div>
-                    )
+                <time className="shrink-0 font-mono text-[11px] text-[#0C354C]/55 tabular-nums">
+                  {new Date(log.createdAt).toLocaleString('es-MX', {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
                   })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </>
+                </time>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export function AnalyticsPanel({ result }: AnalyticsPanelProps) {
+  const router = useRouter()
+  const [isRefreshing, startRefreshTransition] = useTransition()
+
+  const activeRange: AnalyticsRange = result.status === 'unauthorized' ? '30d' : result.range
+  const rangeLabel = RANGE_OPTIONS.find((opt) => opt.value === activeRange)?.label ?? '30 días'
+
+  const handleRefresh = () => {
+    startRefreshTransition(async () => {
+      const res = await refreshAdminAnalytics()
+      if (res.success) {
+        toast.success('Caché de analítica actualizada')
+        router.refresh()
+      } else {
+        toast.error(res.error || 'No se pudo actualizar la analítica')
+      }
+    })
+  }
+
+  if (result.status === 'unauthorized') {
+    return (
+      <div className="rounded-lg border border-[#C84B31]/30 bg-[#FAF7F0] p-8 text-center">
+        <AlertTriangle className="mx-auto mb-3 h-10 w-10 text-[#C84B31]" />
+        <h2 className="text-lg font-medium text-[#0C354C]">Acceso no autorizado</h2>
+        <p className="mt-1 text-sm text-[#0C354C]/70">{result.message}</p>
+      </div>
+    )
+  }
+
+  const headerBar = (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <span className="font-mono text-[10px] font-medium tracking-[0.16em] text-[#16587B] uppercase">
+          Telemetría · GA4 + Supabase
+        </span>
+        <h2 className="mt-1 text-2xl font-light tracking-[-0.02em] text-[#0C354C]">
+          Analítica e{' '}
+          <span className="font-serif font-normal text-[#16587B] italic">impacto digital</span>
+        </h2>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div
+          role="group"
+          aria-label="Rango de fechas"
+          className="inline-flex rounded-lg border border-[#DFD5C0] bg-[#FAF7F0] p-1"
+        >
+          {RANGE_OPTIONS.map((option) => {
+            const isActive = option.value === activeRange
+            return (
+              <Link
+                key={option.value}
+                href={`/admin/analytics?range=${option.value}`}
+                className={cn(
+                  'rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
+                  isActive
+                    ? 'bg-[#0C354C] text-[#F5EEDD]'
+                    : 'text-[#0C354C]/70 hover:bg-[#EAE1CD]/70 hover:text-[#0C354C]'
+                )}
+              >
+                {option.label}
+              </Link>
+            )
+          })}
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleRefresh}
+          disabled={isRefreshing}
+          className="h-9 border-[#DFD5C0] bg-[#FAF7F0] text-[#0C354C] hover:bg-[#EAE1CD]"
+        >
+          <RefreshCw className={cn('mr-1.5 h-3.5 w-3.5', isRefreshing && 'animate-spin')} />
+          {isRefreshing ? 'Actualizando...' : 'Actualizar datos'}
+        </Button>
+      </div>
+    </div>
+  )
+
+  if (result.status === 'not_configured') {
+    return (
+      <div className="space-y-6">
+        {headerBar}
+
+        <div className="rounded-lg border border-[#DFD5C0] bg-[#FAF7F0] p-6 sm:p-8">
+          <div className="flex items-start gap-4">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#DFD5C0] bg-[#F5EEDD] text-[#16587B]">
+              <Terminal className="h-5 w-5" />
+            </div>
+            <div className="space-y-3">
+              <div>
+                <h3 className="text-lg font-medium text-[#0C354C]">
+                  Conecta Google Analytics 4 Data API
+                </h3>
+                <p className="mt-1 text-sm text-[#0C354C]/70">
+                  La telemetría interna de base de datos ya está activa abajo. Para ver métricas de
+                  audiencia y conversiones de GA4, configura las siguientes variables de entorno en
+                  el servidor:
+                </p>
+              </div>
+              <ul className="flex flex-wrap gap-2">
+                {result.missing.map((envVar) => (
+                  <li
+                    key={envVar}
+                    className="rounded-md border border-[#DFD5C0] bg-[#F5EEDD] px-2.5 py-1 font-mono text-xs text-[#0C354C]"
+                  >
+                    {envVar}
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-[#0C354C]/60">
+                Asegúrate también de definir{' '}
+                <code className="rounded bg-[#EAE1CD] px-1.5 py-0.5 font-mono text-[11px] text-[#0C354C]">
+                  NEXT_PUBLIC_GA_ID
+                </code>{' '}
+                para capturar visitas y eventos desde las páginas públicas.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <DbTelemetrySection db={result.db} rangeLabel={rangeLabel} />
+      </div>
+    )
+  }
+
+  if (result.status === 'error') {
+    return (
+      <div className="space-y-6">
+        {headerBar}
+
+        <div className="rounded-lg border border-[#C84B31]/30 bg-[#FAF7F0] p-6">
+          <div className="flex items-start gap-4">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#C84B31]" />
+            <div>
+              <h3 className="text-base font-medium text-[#0C354C]">
+                No se pudo consultar la API de Google Analytics 4
+              </h3>
+              <p className="mt-1 font-mono text-xs text-[#C84B31]">{result.message}</p>
+            </div>
+          </div>
+        </div>
+
+        <DbTelemetrySection db={result.db} rangeLabel={rangeLabel} />
+      </div>
+    )
+  }
+
+  const { report, db } = result
+  const maxViews = Math.max(...report.topOrgs.map((o) => o.views), 1)
+  const channels = getChannels(report.breakdown)
+  const maxChannelCount = Math.max(...channels.map((c) => c.value), 1)
+
+  const kpis = [
+    {
+      label: 'Usuarios únicos',
+      value: report.activeUsers,
+      icon: Users,
+      sub: `Últimos ${rangeLabel}`,
+    },
+    {
+      label: 'Páginas vistas',
+      value: report.pageViews,
+      icon: Eye,
+      sub: 'Rutas públicas totales',
+    },
+    {
+      label: 'Sesiones',
+      value: report.sessions,
+      icon: Activity,
+      sub: 'Visitas registradas',
+    },
+    {
+      label: 'Conversiones directas',
+      value: report.socialLeads,
+      icon: MousePointerClick,
+      sub: 'WhatsApp, donación, web y contacto',
+    },
+  ]
+
+  return (
+    <div className="space-y-6">
+      {headerBar}
+
+      {result.status === 'empty' && (
+        <div className="flex items-start gap-3 rounded-lg border border-[#16587B]/25 bg-[#FAF7F0] p-4 text-sm text-[#0C354C]/85">
+          <BarChart3 className="mt-0.5 h-4 w-4 shrink-0 text-[#16587B]" />
+          <p>{result.message}</p>
+        </div>
       )}
+
+      {/* 4 KPI Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {kpis.map((kpi) => {
+          const Icon = kpi.icon
+          return (
+            <div key={kpi.label} className="rounded-lg border border-[#DFD5C0] bg-[#FAF7F0] p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-[#0C354C]/70">{kpi.label}</span>
+                <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[#DFD5C0] bg-[#F5EEDD] text-[#16587B]">
+                  <Icon className="h-4 w-4" />
+                </div>
+              </div>
+              <p className="mt-3 font-mono text-3xl font-light tracking-tight text-[#0C354C] tabular-nums">
+                {kpi.value.toLocaleString('es-MX')}
+              </p>
+              <p className="mt-1 text-xs text-[#0C354C]/55">{kpi.sub}</p>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* GA4 Channel Breakdown + Top Orgs */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="rounded-lg border border-[#DFD5C0] bg-[#FAF7F0] p-6">
+          <div className="mb-4 flex items-center justify-between border-b border-[#DFD5C0]/70 pb-4">
+            <div className="flex items-center gap-2.5">
+              <MousePointerClick className="h-4 w-4 text-[#16587B]" />
+              <div>
+                <h3 className="text-base font-medium text-[#0C354C]">Desglose por canal (GA4)</h3>
+                <p className="text-xs text-[#0C354C]/65">
+                  Eventos emitidos desde fichas públicas y buscador
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#0C354C]/55">
+              <Clock className="h-3 w-3" />
+              {new Date(report.fetchedAt).toLocaleTimeString('es-MX', {
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            {channels.map((channel) => {
+              const Icon = channel.icon
+              const widthPct =
+                channel.value > 0
+                  ? Math.max(Math.round((channel.value / maxChannelCount) * 100), 4)
+                  : 0
+              return (
+                <div key={channel.label} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="inline-flex items-center gap-2 font-medium text-[#0C354C]/85">
+                      <Icon className="h-3.5 w-3.5 text-[#16587B]" />
+                      {channel.label}
+                    </span>
+                    <span className="font-mono text-[#0C354C] tabular-nums">
+                      {channel.value.toLocaleString('es-MX')}
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAE1CD]">
+                    <div
+                      className={cn(
+                        'h-full rounded-full transition-all duration-500',
+                        channel.color
+                      )}
+                      style={{ width: `${widthPct}%` }}
+                    />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Top Organizations GA4 */}
+        <div className="rounded-lg border border-[#DFD5C0] bg-[#FAF7F0] p-6">
+          <div className="mb-4 flex items-center justify-between border-b border-[#DFD5C0]/70 pb-4">
+            <div className="flex items-center gap-2.5">
+              <TrendingUp className="h-4 w-4 text-[#16587B]" />
+              <div>
+                <h3 className="text-base font-medium text-[#0C354C]">
+                  Organizaciones más visitadas (GA4)
+                </h3>
+                <p className="text-xs text-[#0C354C]/65">
+                  Top 10 perfiles públicos en los últimos {rangeLabel}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {report.topOrgs.length === 0 ? (
+            <div className="py-10 text-center text-sm text-[#0C354C]/60">
+              Aún no hay vistas registradas en rutas{' '}
+              <code className="rounded bg-[#EAE1CD] px-1.5 py-0.5 font-mono text-xs">
+                /directory/[slug]
+              </code>{' '}
+              durante este periodo.
+            </div>
+          ) : (
+            <div className="space-y-3.5">
+              {report.topOrgs.map((org, idx) => {
+                const widthPct = Math.max(Math.round((org.views / maxViews) * 100), 4)
+                return (
+                  <div key={org.path} className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-4 text-sm">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="w-5 font-mono text-xs text-[#0C354C]/50 tabular-nums">
+                          {idx + 1}.
+                        </span>
+                        <Link
+                          href={org.path}
+                          target="_blank"
+                          className="inline-flex items-center gap-1 truncate font-medium text-[#0C354C] hover:text-[#16587B] hover:underline"
+                        >
+                          <span className="truncate">{org.title}</span>
+                          <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
+                        </Link>
+                      </div>
+                      <span className="shrink-0 font-mono text-xs text-[#0C354C] tabular-nums">
+                        {org.views.toLocaleString('es-MX')} vistas
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAE1CD]">
+                      <div
+                        className="h-full rounded-full bg-[#0C354C] transition-all duration-500"
+                        style={{ width: `${widthPct}%` }}
+                      />
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Supabase DB Telemetry */}
+      <DbTelemetrySection db={db} rangeLabel={rangeLabel} />
     </div>
   )
 }

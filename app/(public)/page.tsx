@@ -48,7 +48,6 @@ export default async function Page() {
       <AudiencePathsSection
         verifiedCount={stats.verifiedOrgs}
         youthCount={stats.youthInitiatives}
-        donatariaCount={stats.donatarias}
       />
       <ReachSection stats={stats} />
       <CommunityCtaSection testimony={testimony} />

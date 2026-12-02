@@ -2,8 +2,8 @@ import { clerkClient, WebhookEvent } from '@clerk/nextjs/server'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { Webhook } from 'svix'
+import { getAllowedAdminEmails } from '@/server/auth/require-admin'
 
-const ALLOWED_EMAILS = process.env.ALLOWED_EMAILS?.split(',') || []
 const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SECRET
 
 export async function POST(req: Request) {
@@ -12,7 +12,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Webhook secret not configured' }, { status: 500 })
   }
 
-  // Get the headers
   const headerPayload = await headers()
   const svix_id = headerPayload.get('svix-id')
   const svix_timestamp = headerPayload.get('svix-timestamp')
@@ -22,11 +21,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Missing svix headers' }, { status: 400 })
   }
 
-  // Get the body
-  const payload = await req.json()
-  const body = JSON.stringify(payload)
+  // Read raw request text so Svix signature verification matches exact payload bytes
+  const body = await req.text()
 
-  // Verify the webhook signature
   const wh = new Webhook(WEBHOOK_SECRET)
   let evt: WebhookEvent
 
@@ -41,30 +38,26 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
   }
 
-  // Handle user.created event
-  if (evt.type === 'user.created') {
-    const { id, email_addresses } = evt.data
-    const primaryEmail = email_addresses.find((e) => e.id === evt.data.primary_email_address_id)
-    const email = primaryEmail?.email_address
+  if (evt.type === 'user.created' || evt.type === 'user.updated') {
+    const { id, email_addresses, primary_email_address_id } = evt.data
+    const primaryEmail = email_addresses.find((e) => e.id === primary_email_address_id)
+    const normalizedEmail = primaryEmail?.email_address?.trim().toLowerCase()
+    const allowedEmails = getAllowedAdminEmails()
 
-    console.log(`New user created: ${email}`)
-
-    // Check if email is in allowlist
-    if (!email || !ALLOWED_EMAILS.includes(email)) {
-      console.log(`Email ${email} not in allowlist, deleting user...`)
+    if (!normalizedEmail || !allowedEmails.has(normalizedEmail)) {
+      console.log(`Email ${normalizedEmail ?? 'missing'} not in allowlist, deleting user ${id}...`)
 
       try {
         const client = await clerkClient()
         await client.users.deleteUser(id)
         console.log(`User ${id} deleted successfully`)
       } catch (error) {
-        console.error('Error deleting user:', error)
+        console.error('Error deleting unauthorized user:', error)
+        return NextResponse.json({ error: 'Failed to delete unauthorized user' }, { status: 500 })
       }
 
       return NextResponse.json({ message: 'User not allowed, deleted' })
     }
-
-    console.log(`Email ${email} is allowed`)
   }
 
   return NextResponse.json({ message: 'Webhook processed' })

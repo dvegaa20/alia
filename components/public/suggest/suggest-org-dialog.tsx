@@ -4,9 +4,9 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
-import { z } from 'zod'
 import { Info, Link as LinkIcon, Send, Loader2, Check, X } from 'lucide-react'
 import { submitSuggestion, getPublicCategories } from '@/server/actions'
+import { suggestionSchema, type SuggestionValues } from '@/lib/schemas'
 import { trackSocialLead } from '@/lib/analytics'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -32,17 +32,6 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { MEXICO_STATES } from '@/lib/mexico-states'
 import type { SubmitState } from '@/types'
 import { LABEL_CX, INPUT_CX } from '@/lib/styles'
-
-/* ── Zod schema ─────────────────────────────────────── */
-const suggestSchema = z.object({
-  orgName: z.string().min(2, 'El nombre es obligatorio.'),
-  category: z.string().min(1, 'Selecciona una categoría.'),
-  location: z.string().min(2, 'La ubicación es obligatoria.'),
-  description: z.string().min(10, 'Escribe al menos 10 caracteres.'),
-  url: z.string().url('Introduce una URL válida.'),
-})
-
-type SuggestValues = z.infer<typeof suggestSchema>
 
 /* ── Button content map ─────────────────────────────── */
 const BUTTON_STATES: Record<
@@ -87,15 +76,31 @@ export function SuggestOrgDialog({
   const isControlled = controlledOpen !== undefined
   const open = isControlled ? controlledOpen : internalOpen
 
+  const [submitState, setSubmitState] = useState<SubmitState>('idle')
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([])
+
+  const form = useForm<SuggestionValues>({
+    resolver: zodResolver(suggestionSchema),
+    defaultValues: {
+      orgName: '',
+      category: '',
+      location: '',
+      description: '',
+      url: '',
+      website_hp: '',
+    },
+  })
+
   const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) {
+      setSubmitState('idle')
+      form.reset()
+    }
     if (!isControlled) {
       setInternalOpen(nextOpen)
     }
     controlledOnOpenChange?.(nextOpen)
   }
-
-  const [submitState, setSubmitState] = useState<SubmitState>('idle')
-  const [categories, setCategories] = useState<{ id: string; name: string }[]>([])
 
   // Fetch categories when dialog opens
   useEffect(() => {
@@ -108,26 +113,7 @@ export function SuggestOrgDialog({
     }
   }, [open, categories.length])
 
-  const form = useForm<SuggestValues>({
-    resolver: zodResolver(suggestSchema),
-    defaultValues: {
-      orgName: '',
-      category: '',
-      location: '',
-      description: '',
-      url: '',
-    },
-  })
-
-  // Reset state when dialog opens
-  useEffect(() => {
-    if (open) {
-      setSubmitState('idle')
-      form.reset()
-    }
-  }, [open, form])
-
-  async function onSubmit(data: SuggestValues) {
+  async function onSubmit(data: SuggestionValues) {
     setSubmitState('loading')
 
     try {
@@ -182,6 +168,14 @@ export function SuggestOrgDialog({
 
           {/* Form */}
           <form id="suggest-org-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+            <input
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hidden"
+              {...form.register('website_hp')}
+            />
             <FieldGroup>
               {/* Nombre de la Organización */}
               <Controller

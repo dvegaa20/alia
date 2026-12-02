@@ -1,33 +1,41 @@
 import { clerkMiddleware, createRouteMatcher, clerkClient } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
+import { getAllowedAdminEmails } from '@/server/auth/require-admin'
 
-const ALLOWED_EMAILS = process.env.ALLOWED_EMAILS?.split(',') || []
 const isProtectedRoute = createRouteMatcher(['/admin(.*)'])
 const isSignInRoute = createRouteMatcher(['/admin/sign-in(.*)'])
 
 export default clerkMiddleware(async (auth, req) => {
-  // Skip authentication check for sign-in route (prevents redirect loop)
-  if (isSignInRoute(req)) {
+  // Allow sign-in page navigation (GET/HEAD) without redirecting,
+  // but never skip auth checks if a Next.js Server Action POST targets /admin/sign-in.
+  if (isSignInRoute(req) && !req.headers.has('next-action')) {
     return NextResponse.next()
   }
 
-  // Only check auth for admin routes
+  // Only enforce admin access on /admin routes (or next-action calls hitting /admin/sign-in)
   if (isProtectedRoute(req)) {
-    const { userId, sessionId } = await auth()
+    const { userId, sessionId, sessionClaims } = await auth()
 
-    // Require authentication
     if (!userId) {
+      if (req.headers.has('next-action')) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      }
       return NextResponse.redirect(new URL('/admin/sign-in', req.url))
     }
 
-    // Get user's email from Clerk
-    const client = await clerkClient()
-    const user = await client.users.getUser(userId)
-    const email = user.primaryEmailAddress?.emailAddress
+    const allowedEmails = getAllowedAdminEmails()
+    const claimsRecord = sessionClaims as Record<string, unknown> | null
+    let email =
+      claimsRecord && typeof claimsRecord.email === 'string' ? claimsRecord.email : undefined
 
-    // Verify email allowlist
-    if (!email || !ALLOWED_EMAILS.includes(email)) {
-      // Revoke the active session so the user is signed out
+    const client = await clerkClient()
+    if (!email) {
+      const user = await client.users.getUser(userId)
+      email = user.primaryEmailAddress?.emailAddress
+    }
+
+    const normalizedEmail = email?.trim().toLowerCase()
+    if (!normalizedEmail || !allowedEmails.has(normalizedEmail)) {
       if (sessionId) {
         try {
           await client.sessions.revokeSession(sessionId)
@@ -36,21 +44,25 @@ export default clerkMiddleware(async (auth, req) => {
         }
       }
 
+      if (req.headers.has('next-action')) {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+      }
+
       const response = NextResponse.redirect(new URL('/unauthorized', req.url))
-      // Explicitly clear cookies to ensure the frontend forgets the login state
       response.cookies.delete('__session')
       response.cookies.delete('__client_uat')
       return response
     }
   }
 
-  // Public routes pass through without Clerk
+  // Public routes pass through without Clerk user lookups
   return NextResponse.next()
 })
 
 export const config = {
   matcher: [
-    // Only run middleware on admin routes
-    '/admin/:path*',
+    // Skip Next.js internals and static assets, run on app pages & API/action endpoints
+    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|mp4|webm)).*)',
+    '/(api|trpc)(.*)',
   ],
 }

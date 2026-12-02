@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import Image from 'next/image'
+import { isOptimizableImageSrc } from '@/lib/image'
 
 interface HeroCoverProps {
   coverImageUrl: string
@@ -24,6 +25,7 @@ export function HeroCover({ coverImageUrl, logoUrl, name }: HeroCoverProps) {
           alt={`${name} portada`}
           fill
           priority
+          unoptimized={!isOptimizableImageSrc(coverImageUrl || '/images/landscape3.jpg')}
           sizes="(max-width: 1200px) 100vw, 1152px"
           className="object-cover"
         />
@@ -44,6 +46,7 @@ export function HeroCover({ coverImageUrl, logoUrl, name }: HeroCoverProps) {
               alt={`${name} logo`}
               width={112}
               height={112}
+              unoptimized={!isOptimizableImageSrc(logoUrl)}
               className="size-full object-contain rounded-xl"
             />
           ) : (

@@ -23,11 +23,6 @@ const navLinks = [
   { href: '/impact', label: 'Impacto' },
 ]
 
-interface NavbarProps {
-  hasLogoLight?: boolean
-  hasLogoDark?: boolean
-}
-
 type NavTheme = 'dark' | 'light'
 
 export function Navbar() {

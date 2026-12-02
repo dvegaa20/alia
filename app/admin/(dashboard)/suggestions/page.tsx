@@ -1,4 +1,4 @@
-import { getAdminSuggestions } from '@/server/actions'
+import { getAdminSuggestions } from '@/server/queries/suggestions'
 import { SuggestionsTable } from '@/components/admin/suggestions-table'
 
 export const metadata = {

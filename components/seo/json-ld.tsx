@@ -2,12 +2,16 @@ import { type OrgWithAllRelations } from '@/types'
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://alia.mx'
 
+function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c')
+}
+
 export function WebsiteJsonLd() {
   return (
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify({
+        __html: safeJsonLd({
           '@context': 'https://schema.org',
           '@type': 'WebSite',
           name: 'Alia - Directorio Social de México',
@@ -33,7 +37,7 @@ export function OrganizationProfileJsonLd({ org }: { org: OrgWithAllRelations })
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify({
+        __html: safeJsonLd({
           '@context': 'https://schema.org',
           '@type': 'NGO',
           name: org.name,
@@ -64,7 +68,7 @@ export function BreadcrumbJsonLd({ items }: { items: { name: string; path: strin
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify({
+        __html: safeJsonLd({
           '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',
           itemListElement: items.map((item, index) => ({

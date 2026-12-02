@@ -77,19 +77,10 @@ model Organization {
   // Gallery (4 image URLs)
   galleryImages String[]
 
-  // Impact sidebar (progress bar)
-  impactCurrent Int?
-  impactGoal    Int?
-  impactType    String?
-
   // Needs tab
   needs Json? // [{ category, title, description, urgency, quantity }]
 
-  // Explore tab
-  relevantLinks String[]
-
-  // Impact tab (JSON fields — 1:1 with org)
-  impactHighlights Json? // [{ value, label, description? }]
+  // Impact testimony (JSON field — 1:1 with org, optional)
   impactTestimony  Json? // { quote, author, role }
 
   // Contact tab

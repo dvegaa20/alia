@@ -27,14 +27,10 @@ export type AggregateOrganization = {
 }
 
 export type OrganizationAvgAggregateOutputType = {
-  impactCurrent: number | null
-  impactGoal: number | null
   foundedYear: number | null
 }
 
 export type OrganizationSumAggregateOutputType = {
-  impactCurrent: number | null
-  impactGoal: number | null
   foundedYear: number | null
 }
 
@@ -58,9 +54,6 @@ export type OrganizationMinAggregateOutputType = {
   whatsapp: string | null
   isDonatariaAutorizada: boolean | null
   howToDonate: string | null
-  impactCurrent: number | null
-  impactGoal: number | null
-  impactType: string | null
   foundedYear: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -86,9 +79,6 @@ export type OrganizationMaxAggregateOutputType = {
   whatsapp: string | null
   isDonatariaAutorizada: boolean | null
   howToDonate: string | null
-  impactCurrent: number | null
-  impactGoal: number | null
-  impactType: string | null
   foundedYear: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -117,12 +107,7 @@ export type OrganizationCountAggregateOutputType = {
   volunteering: number
   events: number
   galleryImages: number
-  impactCurrent: number
-  impactGoal: number
-  impactType: number
   needs: number
-  relevantLinks: number
-  impactHighlights: number
   impactTestimony: number
   officeHours: number
   foundedYear: number
@@ -133,14 +118,10 @@ export type OrganizationCountAggregateOutputType = {
 
 
 export type OrganizationAvgAggregateInputType = {
-  impactCurrent?: true
-  impactGoal?: true
   foundedYear?: true
 }
 
 export type OrganizationSumAggregateInputType = {
-  impactCurrent?: true
-  impactGoal?: true
   foundedYear?: true
 }
 
@@ -164,9 +145,6 @@ export type OrganizationMinAggregateInputType = {
   whatsapp?: true
   isDonatariaAutorizada?: true
   howToDonate?: true
-  impactCurrent?: true
-  impactGoal?: true
-  impactType?: true
   foundedYear?: true
   createdAt?: true
   updatedAt?: true
@@ -192,9 +170,6 @@ export type OrganizationMaxAggregateInputType = {
   whatsapp?: true
   isDonatariaAutorizada?: true
   howToDonate?: true
-  impactCurrent?: true
-  impactGoal?: true
-  impactType?: true
   foundedYear?: true
   createdAt?: true
   updatedAt?: true
@@ -223,12 +198,7 @@ export type OrganizationCountAggregateInputType = {
   volunteering?: true
   events?: true
   galleryImages?: true
-  impactCurrent?: true
-  impactGoal?: true
-  impactType?: true
   needs?: true
-  relevantLinks?: true
-  impactHighlights?: true
   impactTestimony?: true
   officeHours?: true
   foundedYear?: true
@@ -346,12 +316,7 @@ export type OrganizationGroupByOutputType = {
   volunteering: runtime.JsonValue | null
   events: runtime.JsonValue | null
   galleryImages: string[]
-  impactCurrent: number | null
-  impactGoal: number | null
-  impactType: string | null
   needs: runtime.JsonValue | null
-  relevantLinks: string[]
-  impactHighlights: runtime.JsonValue | null
   impactTestimony: runtime.JsonValue | null
   officeHours: runtime.JsonValue | null
   foundedYear: number | null
@@ -405,12 +370,7 @@ export type OrganizationWhereInput = {
   volunteering?: Prisma.JsonNullableFilter<"Organization">
   events?: Prisma.JsonNullableFilter<"Organization">
   galleryImages?: Prisma.StringNullableListFilter<"Organization">
-  impactCurrent?: Prisma.IntNullableFilter<"Organization"> | number | null
-  impactGoal?: Prisma.IntNullableFilter<"Organization"> | number | null
-  impactType?: Prisma.StringNullableFilter<"Organization"> | string | null
   needs?: Prisma.JsonNullableFilter<"Organization">
-  relevantLinks?: Prisma.StringNullableListFilter<"Organization">
-  impactHighlights?: Prisma.JsonNullableFilter<"Organization">
   impactTestimony?: Prisma.JsonNullableFilter<"Organization">
   officeHours?: Prisma.JsonNullableFilter<"Organization">
   foundedYear?: Prisma.IntNullableFilter<"Organization"> | number | null
@@ -444,12 +404,7 @@ export type OrganizationOrderByWithRelationInput = {
   volunteering?: Prisma.SortOrderInput | Prisma.SortOrder
   events?: Prisma.SortOrderInput | Prisma.SortOrder
   galleryImages?: Prisma.SortOrder
-  impactCurrent?: Prisma.SortOrderInput | Prisma.SortOrder
-  impactGoal?: Prisma.SortOrderInput | Prisma.SortOrder
-  impactType?: Prisma.SortOrderInput | Prisma.SortOrder
   needs?: Prisma.SortOrderInput | Prisma.SortOrder
-  relevantLinks?: Prisma.SortOrder
-  impactHighlights?: Prisma.SortOrderInput | Prisma.SortOrder
   impactTestimony?: Prisma.SortOrderInput | Prisma.SortOrder
   officeHours?: Prisma.SortOrderInput | Prisma.SortOrder
   foundedYear?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -486,12 +441,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   volunteering?: Prisma.JsonNullableFilter<"Organization">
   events?: Prisma.JsonNullableFilter<"Organization">
   galleryImages?: Prisma.StringNullableListFilter<"Organization">
-  impactCurrent?: Prisma.IntNullableFilter<"Organization"> | number | null
-  impactGoal?: Prisma.IntNullableFilter<"Organization"> | number | null
-  impactType?: Prisma.StringNullableFilter<"Organization"> | string | null
   needs?: Prisma.JsonNullableFilter<"Organization">
-  relevantLinks?: Prisma.StringNullableListFilter<"Organization">
-  impactHighlights?: Prisma.JsonNullableFilter<"Organization">
   impactTestimony?: Prisma.JsonNullableFilter<"Organization">
   officeHours?: Prisma.JsonNullableFilter<"Organization">
   foundedYear?: Prisma.IntNullableFilter<"Organization"> | number | null
@@ -525,12 +475,7 @@ export type OrganizationOrderByWithAggregationInput = {
   volunteering?: Prisma.SortOrderInput | Prisma.SortOrder
   events?: Prisma.SortOrderInput | Prisma.SortOrder
   galleryImages?: Prisma.SortOrder
-  impactCurrent?: Prisma.SortOrderInput | Prisma.SortOrder
-  impactGoal?: Prisma.SortOrderInput | Prisma.SortOrder
-  impactType?: Prisma.SortOrderInput | Prisma.SortOrder
   needs?: Prisma.SortOrderInput | Prisma.SortOrder
-  relevantLinks?: Prisma.SortOrder
-  impactHighlights?: Prisma.SortOrderInput | Prisma.SortOrder
   impactTestimony?: Prisma.SortOrderInput | Prisma.SortOrder
   officeHours?: Prisma.SortOrderInput | Prisma.SortOrder
   foundedYear?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -569,12 +514,7 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   volunteering?: Prisma.JsonNullableWithAggregatesFilter<"Organization">
   events?: Prisma.JsonNullableWithAggregatesFilter<"Organization">
   galleryImages?: Prisma.StringNullableListFilter<"Organization">
-  impactCurrent?: Prisma.IntNullableWithAggregatesFilter<"Organization"> | number | null
-  impactGoal?: Prisma.IntNullableWithAggregatesFilter<"Organization"> | number | null
-  impactType?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   needs?: Prisma.JsonNullableWithAggregatesFilter<"Organization">
-  relevantLinks?: Prisma.StringNullableListFilter<"Organization">
-  impactHighlights?: Prisma.JsonNullableWithAggregatesFilter<"Organization">
   impactTestimony?: Prisma.JsonNullableWithAggregatesFilter<"Organization">
   officeHours?: Prisma.JsonNullableWithAggregatesFilter<"Organization">
   foundedYear?: Prisma.IntNullableWithAggregatesFilter<"Organization"> | number | null
@@ -605,12 +545,7 @@ export type OrganizationCreateInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationCreategalleryImagesInput | string[]
-  impactCurrent?: number | null
-  impactGoal?: number | null
-  impactType?: string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationCreaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: number | null
@@ -644,12 +579,7 @@ export type OrganizationUncheckedCreateInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationCreategalleryImagesInput | string[]
-  impactCurrent?: number | null
-  impactGoal?: number | null
-  impactType?: string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationCreaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: number | null
@@ -683,12 +613,7 @@ export type OrganizationUpdateInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationUpdategalleryImagesInput | string[]
-  impactCurrent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactGoal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationUpdaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -722,12 +647,7 @@ export type OrganizationUncheckedUpdateInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationUpdategalleryImagesInput | string[]
-  impactCurrent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactGoal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationUpdaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -761,12 +681,7 @@ export type OrganizationCreateManyInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationCreategalleryImagesInput | string[]
-  impactCurrent?: number | null
-  impactGoal?: number | null
-  impactType?: string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationCreaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: number | null
@@ -797,12 +712,7 @@ export type OrganizationUpdateManyMutationInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationUpdategalleryImagesInput | string[]
-  impactCurrent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactGoal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationUpdaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -833,12 +743,7 @@ export type OrganizationUncheckedUpdateManyInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationUpdategalleryImagesInput | string[]
-  impactCurrent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactGoal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationUpdaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -877,12 +782,7 @@ export type OrganizationCountOrderByAggregateInput = {
   volunteering?: Prisma.SortOrder
   events?: Prisma.SortOrder
   galleryImages?: Prisma.SortOrder
-  impactCurrent?: Prisma.SortOrder
-  impactGoal?: Prisma.SortOrder
-  impactType?: Prisma.SortOrder
   needs?: Prisma.SortOrder
-  relevantLinks?: Prisma.SortOrder
-  impactHighlights?: Prisma.SortOrder
   impactTestimony?: Prisma.SortOrder
   officeHours?: Prisma.SortOrder
   foundedYear?: Prisma.SortOrder
@@ -891,8 +791,6 @@ export type OrganizationCountOrderByAggregateInput = {
 }
 
 export type OrganizationAvgOrderByAggregateInput = {
-  impactCurrent?: Prisma.SortOrder
-  impactGoal?: Prisma.SortOrder
   foundedYear?: Prisma.SortOrder
 }
 
@@ -916,9 +814,6 @@ export type OrganizationMaxOrderByAggregateInput = {
   whatsapp?: Prisma.SortOrder
   isDonatariaAutorizada?: Prisma.SortOrder
   howToDonate?: Prisma.SortOrder
-  impactCurrent?: Prisma.SortOrder
-  impactGoal?: Prisma.SortOrder
-  impactType?: Prisma.SortOrder
   foundedYear?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -944,17 +839,12 @@ export type OrganizationMinOrderByAggregateInput = {
   whatsapp?: Prisma.SortOrder
   isDonatariaAutorizada?: Prisma.SortOrder
   howToDonate?: Prisma.SortOrder
-  impactCurrent?: Prisma.SortOrder
-  impactGoal?: Prisma.SortOrder
-  impactType?: Prisma.SortOrder
   foundedYear?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type OrganizationSumOrderByAggregateInput = {
-  impactCurrent?: Prisma.SortOrder
-  impactGoal?: Prisma.SortOrder
   foundedYear?: Prisma.SortOrder
 }
 
@@ -974,10 +864,6 @@ export type OrganizationScalarRelationFilter = {
 }
 
 export type OrganizationCreategalleryImagesInput = {
-  set: string[]
-}
-
-export type OrganizationCreaterelevantLinksInput = {
   set: string[]
 }
 
@@ -1012,11 +898,6 @@ export type NullableIntFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
-}
-
-export type OrganizationUpdaterelevantLinksInput = {
-  set?: string[]
-  push?: string | string[]
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -1112,12 +993,7 @@ export type OrganizationCreateWithoutCategoriesInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationCreategalleryImagesInput | string[]
-  impactCurrent?: number | null
-  impactGoal?: number | null
-  impactType?: string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationCreaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: number | null
@@ -1150,12 +1026,7 @@ export type OrganizationUncheckedCreateWithoutCategoriesInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationCreategalleryImagesInput | string[]
-  impactCurrent?: number | null
-  impactGoal?: number | null
-  impactType?: string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationCreaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: number | null
@@ -1212,12 +1083,7 @@ export type OrganizationScalarWhereInput = {
   volunteering?: Prisma.JsonNullableFilter<"Organization">
   events?: Prisma.JsonNullableFilter<"Organization">
   galleryImages?: Prisma.StringNullableListFilter<"Organization">
-  impactCurrent?: Prisma.IntNullableFilter<"Organization"> | number | null
-  impactGoal?: Prisma.IntNullableFilter<"Organization"> | number | null
-  impactType?: Prisma.StringNullableFilter<"Organization"> | string | null
   needs?: Prisma.JsonNullableFilter<"Organization">
-  relevantLinks?: Prisma.StringNullableListFilter<"Organization">
-  impactHighlights?: Prisma.JsonNullableFilter<"Organization">
   impactTestimony?: Prisma.JsonNullableFilter<"Organization">
   officeHours?: Prisma.JsonNullableFilter<"Organization">
   foundedYear?: Prisma.IntNullableFilter<"Organization"> | number | null
@@ -1248,12 +1114,7 @@ export type OrganizationCreateWithoutLocationInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationCreategalleryImagesInput | string[]
-  impactCurrent?: number | null
-  impactGoal?: number | null
-  impactType?: string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationCreaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: number | null
@@ -1286,12 +1147,7 @@ export type OrganizationUncheckedCreateWithoutLocationInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationCreategalleryImagesInput | string[]
-  impactCurrent?: number | null
-  impactGoal?: number | null
-  impactType?: string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationCreaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: number | null
@@ -1340,12 +1196,7 @@ export type OrganizationUpdateWithoutLocationInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationUpdategalleryImagesInput | string[]
-  impactCurrent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactGoal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationUpdaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1378,12 +1229,7 @@ export type OrganizationUncheckedUpdateWithoutLocationInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationUpdategalleryImagesInput | string[]
-  impactCurrent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactGoal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationUpdaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1416,12 +1262,7 @@ export type OrganizationCreateWithoutSocialLinksInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationCreategalleryImagesInput | string[]
-  impactCurrent?: number | null
-  impactGoal?: number | null
-  impactType?: string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationCreaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: number | null
@@ -1454,12 +1295,7 @@ export type OrganizationUncheckedCreateWithoutSocialLinksInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationCreategalleryImagesInput | string[]
-  impactCurrent?: number | null
-  impactGoal?: number | null
-  impactType?: string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationCreaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: number | null
@@ -1508,12 +1344,7 @@ export type OrganizationUpdateWithoutSocialLinksInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationUpdategalleryImagesInput | string[]
-  impactCurrent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactGoal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationUpdaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1546,12 +1377,7 @@ export type OrganizationUncheckedUpdateWithoutSocialLinksInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationUpdategalleryImagesInput | string[]
-  impactCurrent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactGoal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationUpdaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1584,12 +1410,7 @@ export type OrganizationUpdateWithoutCategoriesInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationUpdategalleryImagesInput | string[]
-  impactCurrent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactGoal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationUpdaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1622,12 +1443,7 @@ export type OrganizationUncheckedUpdateWithoutCategoriesInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationUpdategalleryImagesInput | string[]
-  impactCurrent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactGoal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationUpdaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1660,12 +1476,7 @@ export type OrganizationUncheckedUpdateManyWithoutCategoriesInput = {
   volunteering?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   events?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   galleryImages?: Prisma.OrganizationUpdategalleryImagesInput | string[]
-  impactCurrent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactGoal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  impactType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   needs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  relevantLinks?: Prisma.OrganizationUpdaterelevantLinksInput | string[]
-  impactHighlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   impactTestimony?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   officeHours?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1736,12 +1547,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   volunteering?: boolean
   events?: boolean
   galleryImages?: boolean
-  impactCurrent?: boolean
-  impactGoal?: boolean
-  impactType?: boolean
   needs?: boolean
-  relevantLinks?: boolean
-  impactHighlights?: boolean
   impactTestimony?: boolean
   officeHours?: boolean
   foundedYear?: boolean
@@ -1776,12 +1582,7 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   volunteering?: boolean
   events?: boolean
   galleryImages?: boolean
-  impactCurrent?: boolean
-  impactGoal?: boolean
-  impactType?: boolean
   needs?: boolean
-  relevantLinks?: boolean
-  impactHighlights?: boolean
   impactTestimony?: boolean
   officeHours?: boolean
   foundedYear?: boolean
@@ -1812,12 +1613,7 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   volunteering?: boolean
   events?: boolean
   galleryImages?: boolean
-  impactCurrent?: boolean
-  impactGoal?: boolean
-  impactType?: boolean
   needs?: boolean
-  relevantLinks?: boolean
-  impactHighlights?: boolean
   impactTestimony?: boolean
   officeHours?: boolean
   foundedYear?: boolean
@@ -1848,12 +1644,7 @@ export type OrganizationSelectScalar = {
   volunteering?: boolean
   events?: boolean
   galleryImages?: boolean
-  impactCurrent?: boolean
-  impactGoal?: boolean
-  impactType?: boolean
   needs?: boolean
-  relevantLinks?: boolean
-  impactHighlights?: boolean
   impactTestimony?: boolean
   officeHours?: boolean
   foundedYear?: boolean
@@ -1861,7 +1652,7 @@ export type OrganizationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "shortDescription" | "fullDescription" | "logoUrl" | "coverImageUrl" | "status" | "featured" | "verified" | "website" | "email" | "phone" | "donationLink" | "causeType" | "address" | "whatsapp" | "isDonatariaAutorizada" | "howToDonate" | "volunteering" | "events" | "galleryImages" | "impactCurrent" | "impactGoal" | "impactType" | "needs" | "relevantLinks" | "impactHighlights" | "impactTestimony" | "officeHours" | "foundedYear" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "shortDescription" | "fullDescription" | "logoUrl" | "coverImageUrl" | "status" | "featured" | "verified" | "website" | "email" | "phone" | "donationLink" | "causeType" | "address" | "whatsapp" | "isDonatariaAutorizada" | "howToDonate" | "volunteering" | "events" | "galleryImages" | "needs" | "impactTestimony" | "officeHours" | "foundedYear" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   location?: boolean | Prisma.Organization$locationArgs<ExtArgs>
   socialLinks?: boolean | Prisma.Organization$socialLinksArgs<ExtArgs>
@@ -1901,12 +1692,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     volunteering: runtime.JsonValue | null
     events: runtime.JsonValue | null
     galleryImages: string[]
-    impactCurrent: number | null
-    impactGoal: number | null
-    impactType: string | null
     needs: runtime.JsonValue | null
-    relevantLinks: string[]
-    impactHighlights: runtime.JsonValue | null
     impactTestimony: runtime.JsonValue | null
     officeHours: runtime.JsonValue | null
     foundedYear: number | null
@@ -2360,12 +2146,7 @@ export interface OrganizationFieldRefs {
   readonly volunteering: Prisma.FieldRef<"Organization", 'Json'>
   readonly events: Prisma.FieldRef<"Organization", 'Json'>
   readonly galleryImages: Prisma.FieldRef<"Organization", 'String[]'>
-  readonly impactCurrent: Prisma.FieldRef<"Organization", 'Int'>
-  readonly impactGoal: Prisma.FieldRef<"Organization", 'Int'>
-  readonly impactType: Prisma.FieldRef<"Organization", 'String'>
   readonly needs: Prisma.FieldRef<"Organization", 'Json'>
-  readonly relevantLinks: Prisma.FieldRef<"Organization", 'String[]'>
-  readonly impactHighlights: Prisma.FieldRef<"Organization", 'Json'>
   readonly impactTestimony: Prisma.FieldRef<"Organization", 'Json'>
   readonly officeHours: Prisma.FieldRef<"Organization", 'Json'>
   readonly foundedYear: Prisma.FieldRef<"Organization", 'Int'>

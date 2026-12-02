@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition, useEffect } from 'react'
+import { useState, useTransition } from 'react'
 import {
   MoreVertical,
   Pencil,
@@ -9,6 +9,7 @@ import {
   Search,
   ArrowDownNarrowWide,
   ArrowUpNarrowWide,
+  Plus,
 } from 'lucide-react'
 import {
   Table,
@@ -51,21 +52,12 @@ import type { CategoryWithCount, CategoriesTableProps as Props } from '@/types'
 export function CategoriesTable({ categories }: Props) {
   const [isPending, startTransition] = useTransition()
 
-  // Filter state
   const [search, setSearch] = useState('')
   const [sortField, setSortField] = useState<'name' | 'count'>('name')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc')
-
-  // Pagination state
   const [page, setPage] = useState(1)
   const limit = 10
 
-  // Reset page when search or sort changes
-  useEffect(() => {
-    setPage(1)
-  }, [search, sortField, sortOrder])
-
-  // Edit / Delete dialog states
   const [editCategory, setEditCategory] = useState<CategoryWithCount | null>(null)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null)
@@ -74,21 +66,22 @@ export function CategoriesTable({ categories }: Props) {
     search.trim() === ''
       ? categories
       : categories.filter((c) => c.name.toLowerCase().includes(search.toLowerCase()))
-  ).sort((a, b) => {
-    let comparison = 0
-    if (sortField === 'name') {
-      comparison = a.name.localeCompare(b.name)
-    } else if (sortField === 'count') {
-      comparison = a._count.organizations - b._count.organizations
-    }
-    return sortOrder === 'asc' ? comparison : -comparison
-  })
+  )
+    .slice()
+    .sort((a, b) => {
+      let comparison = 0
+      if (sortField === 'name') {
+        comparison = a.name.localeCompare(b.name, 'es')
+      } else if (sortField === 'count') {
+        comparison = a._count.organizations - b._count.organizations
+      }
+      return sortOrder === 'asc' ? comparison : -comparison
+    })
 
-  // Pagination calculations
   const total = filteredCategories.length
   const totalPages = Math.ceil(total / limit)
-
-  const paginatedCategories = filteredCategories.slice((page - 1) * limit, page * limit)
+  const safePage = totalPages > 0 ? Math.min(page, totalPages) : 1
+  const paginatedCategories = filteredCategories.slice((safePage - 1) * limit, safePage * limit)
 
   async function handleDelete() {
     if (!deleteTarget) return
@@ -100,29 +93,44 @@ export function CategoriesTable({ categories }: Props) {
 
   return (
     <>
-      <section className="bg-card rounded-lg overflow-hidden border shadow-sm">
+      <section className="bg-[#FAF7F0] rounded-xl overflow-hidden border border-[#DFD5C0]">
         {/* Header */}
-        <div className="px-8 py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b bg-transparent">
+        <div className="px-6 sm:px-8 py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#DFD5C0]">
           <div className="space-y-1">
-            <h2 className="text-xl font-bold text-card-foreground">Directorio de Categorías</h2>
-            <p className="text-sm text-muted-foreground">
-              Administra las áreas en las que operan las organizaciones.
+            <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#16587B]">
+              Taxonomía
+            </p>
+            <h2 className="font-sans font-light text-2xl sm:text-[28px] text-[#0C354C] leading-tight">
+              Directorio de{' '}
+              <span className="font-serif italic font-normal text-[#16587B]">categorías</span>
+            </h2>
+            <p className="text-sm text-[#0C354C]/70">
+              Administra las áreas de impacto social en las que operan las causas.
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="relative w-full md:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#0C354C]/50 size-4" />
               <Input
-                className="pl-10 pr-4 py-2 bg-muted border-none rounded-md text-sm w-full focus-visible:ring-1 focus-visible:ring-primary/50 focus-visible:ring-offset-0 transition-all"
+                className="pl-9 pr-4 py-2 bg-[#F5EEDD] border border-[#DFD5C0] rounded-[4px] text-sm w-full focus-visible:ring-1 focus-visible:ring-[#16587B] focus-visible:border-[#16587B] shadow-none"
                 placeholder="Buscar por nombre..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value)
+                  setPage(1)
+                }}
               />
             </div>
 
             <div className="flex items-center gap-1">
-              <Select value={sortField} onValueChange={(v) => setSortField(v as 'name' | 'count')}>
-                <SelectTrigger className="w-32 bg-muted border-none text-sm">
+              <Select
+                value={sortField}
+                onValueChange={(v) => {
+                  setSortField(v as 'name' | 'count')
+                  setPage(1)
+                }}
+              >
+                <SelectTrigger className="w-36 bg-[#F5EEDD] border border-[#DFD5C0] rounded-[4px] text-sm text-[#0C354C]">
                   <SelectValue placeholder="Ordenar" />
                 </SelectTrigger>
                 <SelectContent>
@@ -131,27 +139,34 @@ export function CategoriesTable({ categories }: Props) {
                 </SelectContent>
               </Select>
               <Button
+                type="button"
                 variant="outline"
                 size="icon"
-                onClick={() => setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
-                className="h-9 w-9 border-none bg-muted hover:bg-muted/80 shrink-0"
-                title={sortOrder === 'desc' ? 'Orden Descendente' : 'Orden Ascendente'}
+                onClick={() => {
+                  setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))
+                  setPage(1)
+                }}
+                className="h-9 w-9 border-[#DFD5C0] bg-[#F5EEDD] hover:bg-[#EAE1CD] rounded-[4px] shrink-0 shadow-none"
+                title={sortOrder === 'desc' ? 'Orden descendente' : 'Orden ascendente'}
               >
                 {sortOrder === 'desc' ? (
-                  <ArrowDownNarrowWide className="h-4 w-4 text-muted-foreground" />
+                  <ArrowDownNarrowWide className="size-4 text-[#0C354C]/70" />
                 ) : (
-                  <ArrowUpNarrowWide className="h-4 w-4 text-muted-foreground" />
+                  <ArrowUpNarrowWide className="size-4 text-[#0C354C]/70" />
                 )}
               </Button>
             </div>
 
             <Button
+              type="button"
               onClick={() => {
                 setEditCategory(null)
                 setIsEditDialogOpen(true)
               }}
+              className="rounded-[4px] bg-[#16587B] hover:bg-[#0C354C] text-white px-4 gap-1.5 shadow-none"
             >
-              Nueva Categoría
+              <Plus className="size-4" />
+              Nueva categoría
             </Button>
           </div>
         </div>
@@ -160,20 +175,20 @@ export function CategoriesTable({ categories }: Props) {
         <div className="overflow-x-auto">
           <Table className="w-full text-left">
             <TableHeader>
-              <TableRow className="bg-muted/50 hover:bg-muted/50">
-                <TableHead className="px-8 py-4 font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+              <TableRow className="bg-[#F5EEDD]/80 hover:bg-[#F5EEDD]/80 border-b border-[#DFD5C0]">
+                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
                   Nombre
                 </TableHead>
-                <TableHead className="px-8 py-4 font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
                   Slug
                 </TableHead>
-                <TableHead className="px-8 py-4 font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
                   Descripción
                 </TableHead>
-                <TableHead className="px-8 py-4 font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
                   Organizaciones
                 </TableHead>
-                <TableHead className="px-8 py-4 font-semibold text-muted-foreground text-xs uppercase tracking-wider text-right">
+                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em] text-right">
                   Acciones
                 </TableHead>
               </TableRow>
@@ -181,71 +196,74 @@ export function CategoriesTable({ categories }: Props) {
             <TableBody>
               {filteredCategories.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="px-8 py-16 text-center text-muted-foreground">
+                  <TableCell colSpan={5} className="px-8 py-16 text-center text-[#0C354C]/65">
                     <div className="flex flex-col items-center gap-2">
-                      <Tags className="h-8 w-8 opacity-40" />
-                      <p className="text-sm font-medium">No se encontraron categorías</p>
+                      <Tags className="size-8 opacity-40" strokeWidth={1.5} />
+                      <p className="text-sm font-medium text-[#0C354C]">
+                        No se encontraron categorías
+                      </p>
                     </div>
                   </TableCell>
                 </TableRow>
               ) : (
                 paginatedCategories.map((cat) => (
-                  <TableRow key={cat.id} className="group">
-                    {/* Name */}
-                    <TableCell className="px-8 py-5 font-bold text-sm text-foreground">
+                  <TableRow
+                    key={cat.id}
+                    className="group border-b border-[#DFD5C0]/70 hover:bg-[#F5EEDD]/50"
+                  >
+                    <TableCell className="px-6 sm:px-8 py-4 font-medium text-sm text-[#0C354C]">
                       {cat.name}
                     </TableCell>
 
-                    {/* Slug */}
-                    <TableCell className="px-8 py-5">
-                      <span className="px-3 py-1 bg-muted text-muted-foreground text-xs rounded-full">
+                    <TableCell className="px-6 sm:px-8 py-4">
+                      <span className="px-2.5 py-0.5 bg-[#EAE1CD] text-[#0C354C]/80 font-mono text-xs rounded-[4px]">
                         {cat.slug}
                       </span>
                     </TableCell>
 
-                    {/* Description */}
-                    <TableCell className="px-8 py-5">
-                      <span className="text-sm text-muted-foreground line-clamp-1 max-w-sm">
+                    <TableCell className="px-6 sm:px-8 py-4">
+                      <span className="text-sm text-[#0C354C]/70 line-clamp-1 max-w-sm">
                         {cat.description || '—'}
                       </span>
                     </TableCell>
 
-                    {/* Count */}
-                    <TableCell className="px-8 py-5 text-sm text-muted-foreground">
-                      <span className="font-semibold text-foreground">
+                    <TableCell className="px-6 sm:px-8 py-4 text-sm text-[#0C354C]/70">
+                      <span className="font-mono font-medium tabular-nums text-[#0C354C]">
                         {cat._count.organizations}
                       </span>{' '}
                       asignadas
                     </TableCell>
 
-                    {/* Actions */}
-                    <TableCell className="px-8 py-5 text-right">
+                    <TableCell className="px-6 sm:px-8 py-4 text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="text-muted-foreground hover:text-foreground transition-colors"
+                            className="text-[#0C354C]/65 hover:text-[#0C354C] hover:bg-[#EAE1CD]"
                           >
-                            <MoreVertical className="h-4 w-4" />
+                            <MoreVertical className="size-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-48">
+                        <DropdownMenuContent
+                          align="end"
+                          className="w-48 bg-[#FAF7F0] border-[#DFD5C0]"
+                        >
                           <DropdownMenuItem
                             onClick={() => {
                               setEditCategory(cat)
                               setIsEditDialogOpen(true)
                             }}
                           >
-                            <Pencil className="h-4 w-4 mr-2" />
+                            <Pencil className="size-4 mr-2" />
                             Editar
                           </DropdownMenuItem>
 
                           <DropdownMenuItem
-                            className="text-red-600 focus:text-red-600"
+                            className="text-[#C84B31] focus:text-[#C84B31]"
                             onClick={() => setDeleteTarget({ id: cat.id, name: cat.name })}
                           >
-                            <Trash2 className="h-4 w-4 mr-2" />
+                            <Trash2 className="size-4 mr-2" />
                             Eliminar
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -258,11 +276,12 @@ export function CategoriesTable({ categories }: Props) {
           </Table>
         </div>
 
-        {/* Pagination */}
-        <AdminPagination meta={{ page, limit, total, totalPages }} onPageChange={setPage} />
+        <AdminPagination
+          meta={{ page: safePage, limit, total, totalPages }}
+          onPageChange={setPage}
+        />
       </section>
 
-      {/* Forms and Dialogs */}
       <CategoryFormDialog
         open={isEditDialogOpen}
         onOpenChange={setIsEditDialogOpen}
@@ -278,19 +297,25 @@ export function CategoriesTable({ categories }: Props) {
       />
 
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="bg-[#FAF7F0] border-[#DFD5C0]">
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Eliminar categoría?</AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogTitle className="font-sans text-lg font-semibold text-[#0C354C]">
+              ¿Eliminar categoría?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-[#0C354C]/75">
               La categoría{' '}
-              <span className="font-semibold text-foreground">{deleteTarget?.name}</span> será
-              eliminada permanentemente. Las organizaciones asociadas perderán esta clasificación
-              pero no serán borradas.
+              <span className="font-semibold text-[#0C354C]">{deleteTarget?.name}</span> será
+              eliminada permanentemente. Las organizaciones asociadas conservarán su perfil.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
+            <AlertDialogCancel className="rounded-[4px] border-[#DFD5C0]">
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="rounded-[4px] bg-[#C84B31] hover:bg-[#C84B31]/90 text-white"
+            >
               {isPending ? 'Eliminando...' : 'Eliminar'}
             </AlertDialogAction>
           </AlertDialogFooter>

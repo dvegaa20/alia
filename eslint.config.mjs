@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     'out/**',
     'build/**',
     'next-env.d.ts',
+    'prisma/generated/**',
+    '.agents/**',
   ]),
   {
     rules: {

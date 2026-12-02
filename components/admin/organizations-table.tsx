@@ -60,20 +60,13 @@ import {
   getOrganizationById,
   upsertOrganization,
 } from '@/server/actions'
+import { isOptimizableImageSrc } from '@/lib/image'
 import type { OrganizationStatus } from '@/prisma/generated/enums'
 import { OrganizationSheet } from './organization-sheet'
 import { AdminPagination } from './admin-pagination'
-import type {
-  OrgWithAllRelations,
-  OrgWithRelations,
-  OrganizationsTableProps as Props,
-} from '@/types'
+import type { OrgWithAllRelations, OrganizationsTableProps as Props } from '@/types'
 
 import { ORG_STATUS_CONFIG } from '@/lib/constants'
-
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
 
 export function OrganizationsTable({ organizations, meta, categories }: Props) {
   const router = useRouter()
@@ -81,20 +74,17 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
   const [isPending, startTransition] = useTransition()
   const [isFilteringStatus, startFilteringStatus] = useTransition()
 
-  // Local state for search input (debounced push to URL)
   const [searchInput, setSearchInput] = useState(searchParams.get('q') ?? '')
   const [isDebouncing, setIsDebouncing] = useState(false)
   const initialMount = useRef(true)
 
   const isSearchLoading = isPending || isDebouncing
 
-  // Alert dialog for soft-delete confirmation
   const [deleteTarget, setDeleteTarget] = useState<{
     id: string
     name: string
   } | null>(null)
 
-  // Sheet state
   const [sheetOpen, setSheetOpen] = useState(false)
   const [isLoadingOrg, setIsLoadingOrg] = useState(false)
   const [editingOrg, setEditingOrg] = useState<OrgWithAllRelations | null>(null)
@@ -111,7 +101,6 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
   }, [searchParams, router])
 
   async function handleEditClick(id: string) {
-    // Open sheet immediately — show skeleton while data loads
     setEditingOrg(null)
     setIsLoadingOrg(true)
     setSheetOpen(true)
@@ -123,7 +112,6 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
     setIsLoadingOrg(false)
   }
 
-  // ------ URL helpers ------
   const pushParams = useCallback(
     (params: Record<string, string | undefined>) => {
       const sp = new URLSearchParams(searchParams.toString())
@@ -134,7 +122,6 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
           sp.delete(key)
         }
       })
-      // Always reset to page 1 when filters change (except when changing page itself)
       if (!('page' in params)) {
         sp.delete('page')
       }
@@ -145,7 +132,6 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
     [router, searchParams]
   )
 
-  // Debounced search
   useEffect(() => {
     if (initialMount.current) {
       initialMount.current = false
@@ -180,8 +166,6 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
     })
   }
 
-  // ------ Server action wrappers ------
-
   async function handleToggleFeatured(id: string) {
     startTransition(async () => {
       await toggleOrgFeatured(id)
@@ -202,31 +186,36 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
     })
   }
 
-  // Using shared AdminPagination component
-
   return (
     <>
-      <section className="bg-card rounded-lg overflow-hidden border shadow-sm">
+      <section className="bg-[#FAF7F0] rounded-xl overflow-hidden border border-[#DFD5C0]">
         {/* Header */}
-        <div className="px-8 py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b bg-transparent">
+        <div className="px-6 sm:px-8 py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#DFD5C0]">
           <div className="space-y-1">
-            <h2 className="text-xl font-bold text-card-foreground">Gestión de Organizaciones</h2>
-            <p className="text-sm text-muted-foreground">
-              Visualiza y administra el directorio de ONGs.
+            <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#16587B]">
+              Directorio
+            </p>
+            <h2 className="font-sans font-light text-2xl sm:text-[28px] text-[#0C354C] leading-tight">
+              Gestión de{' '}
+              <span className="font-serif italic font-normal text-[#16587B]">organizaciones</span>
+            </h2>
+            <p className="text-sm text-[#0C354C]/70">
+              Administra perfiles, estados de publicación y causas destacadas.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+
+          <div className="flex flex-wrap items-center gap-2.5">
             {/* Search */}
-            <form onSubmit={handleSearch} className="relative w-full md:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
+            <form onSubmit={handleSearch} className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#0C354C]/50 size-4" />
               <Input
-                className="pl-10 pr-10 py-2 bg-muted border-none rounded-md text-sm w-full focus-visible:ring-1 focus-visible:ring-primary/50 focus-visible:ring-offset-0 transition-all"
+                className="pl-9 pr-9 py-2 bg-[#F5EEDD] border border-[#DFD5C0] rounded-[4px] text-sm w-full focus-visible:ring-1 focus-visible:ring-[#16587B] focus-visible:border-[#16587B] shadow-none"
                 placeholder="Buscar por nombre..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
               />
               {isSearchLoading && (
-                <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4 animate-spin" />
+                <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 text-[#16587B] size-4 animate-spin" />
               )}
             </form>
 
@@ -246,13 +235,13 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                 })
               }}
             >
-              <SelectTrigger className="w-40 bg-muted border-none text-sm">
+              <SelectTrigger className="w-40 bg-[#F5EEDD] border border-[#DFD5C0] rounded-[4px] text-sm text-[#0C354C]">
                 <SelectValue placeholder="Estado" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">Todos</SelectItem>
                 <SelectItem value="PUBLISHED">Publicadas</SelectItem>
-                <SelectItem value="DRAFT">Borradores / Ocultas</SelectItem>
+                <SelectItem value="DRAFT">Borradores</SelectItem>
                 <SelectItem value="ARCHIVED">Archivadas</SelectItem>
               </SelectContent>
             </Select>
@@ -270,26 +259,27 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                   })
                 }}
               >
-                <SelectTrigger className="w-32 bg-muted border-none text-sm">
-                  <SelectValue placeholder="Ordenar por" />
+                <SelectTrigger className="w-32 bg-[#F5EEDD] border border-[#DFD5C0] rounded-[4px] text-sm text-[#0C354C]">
+                  <SelectValue placeholder="Ordenar" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="createdAt">Registro</SelectItem>
                   <SelectItem value="name">Nombre</SelectItem>
-                  <SelectItem value="featured">Destacados</SelectItem>
+                  <SelectItem value="featured">Destacadas</SelectItem>
                 </SelectContent>
               </Select>
               <Button
+                type="button"
                 variant="outline"
                 size="icon"
                 onClick={toggleOrder}
-                className="h-9 w-9 border-none bg-muted hover:bg-muted/80 shrink-0"
-                title={currentOrder === 'desc' ? 'Orden Descendente' : 'Orden Ascendente'}
+                className="h-9 w-9 border-[#DFD5C0] bg-[#F5EEDD] hover:bg-[#EAE1CD] rounded-[4px] shrink-0 shadow-none"
+                title={currentOrder === 'desc' ? 'Orden descendente' : 'Orden ascendente'}
               >
                 {currentOrder === 'desc' ? (
-                  <ArrowDownNarrowWide className="h-4 w-4 text-muted-foreground" />
+                  <ArrowDownNarrowWide className="size-4 text-[#0C354C]/70" />
                 ) : (
-                  <ArrowUpNarrowWide className="h-4 w-4 text-muted-foreground" />
+                  <ArrowUpNarrowWide className="size-4 text-[#0C354C]/70" />
                 )}
               </Button>
             </div>
@@ -299,26 +289,26 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
         {/* Table */}
         <div className="relative overflow-x-auto">
           {isFilteringStatus && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/50 backdrop-blur-[1px]">
-              <Loader2 className="h-8 w-8 text-primary animate-spin" />
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#FAF7F0]/70 backdrop-blur-[1px]">
+              <Loader2 className="size-8 text-[#16587B] animate-spin" />
             </div>
           )}
           <Table className="w-full text-left">
             <TableHeader>
-              <TableRow className="bg-muted/50 hover:bg-muted/50">
-                <TableHead className="px-8 py-4 font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+              <TableRow className="bg-[#F5EEDD]/80 hover:bg-[#F5EEDD]/80 border-b border-[#DFD5C0]">
+                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
                   Organización
                 </TableHead>
-                <TableHead className="px-8 py-4 font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
                   Categoría
                 </TableHead>
-                <TableHead className="px-8 py-4 font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
                   Ubicación
                 </TableHead>
-                <TableHead className="px-8 py-4 font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
                   Estado
                 </TableHead>
-                <TableHead className="px-8 py-4 font-semibold text-muted-foreground text-xs uppercase tracking-wider text-right">
+                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em] text-right">
                   Acciones
                 </TableHead>
               </TableRow>
@@ -326,10 +316,12 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
             <TableBody>
               {organizations.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="px-8 py-16 text-center text-muted-foreground">
+                  <TableCell colSpan={5} className="px-8 py-16 text-center text-[#0C354C]/65">
                     <div className="flex flex-col items-center gap-2">
-                      <Building2 className="h-8 w-8 opacity-40" />
-                      <p className="text-sm font-medium">No se encontraron organizaciones</p>
+                      <Building2 className="size-8 opacity-40" strokeWidth={1.5} />
+                      <p className="text-sm font-medium text-[#0C354C]">
+                        No se encontraron organizaciones
+                      </p>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -339,149 +331,144 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                   const isPublished = org.status === 'PUBLISHED'
 
                   return (
-                    <TableRow key={org.id} className="group">
-                      {/* Org info */}
-                      <TableCell className="px-8 py-5">
-                        <div className="flex items-center gap-4">
-                          <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center overflow-hidden shrink-0">
+                    <TableRow
+                      key={org.id}
+                      className="group border-b border-[#DFD5C0]/70 hover:bg-[#F5EEDD]/50"
+                    >
+                      <TableCell className="px-6 sm:px-8 py-4">
+                        <div className="flex items-center gap-3.5">
+                          <div className="size-10 rounded-lg border border-[#DFD5C0] bg-[#F5EEDD] flex items-center justify-center overflow-hidden shrink-0">
                             {org.logoUrl ? (
                               <Image
                                 src={org.logoUrl}
                                 alt={`${org.name} Logo`}
-                                width={64}
-                                height={64}
+                                width={40}
+                                height={40}
+                                unoptimized={!isOptimizableImageSrc(org.logoUrl)}
                                 className="h-full w-full object-cover"
                               />
                             ) : (
-                              <Building2 className="h-5 w-5 text-muted-foreground" />
+                              <Building2 className="size-4 text-[#16587B]" strokeWidth={1.5} />
                             )}
                           </div>
                           <div className="flex flex-col min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span className="font-bold text-sm text-foreground truncate">
+                              <span className="font-medium text-sm text-[#0C354C] truncate">
                                 {org.name}
                               </span>
                               {org.featured && (
-                                <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500 shrink-0" />
+                                <Star className="size-3.5 text-[#16587B] fill-[#84B3CE] shrink-0" />
                               )}
                             </div>
-                            <span className="text-xs text-muted-foreground truncate">
-                              {org.website || org.email}
+                            <span className="text-xs text-[#0C354C]/60 truncate">
+                              {org.website || org.email || 'Sin contacto'}
                             </span>
                           </div>
                         </div>
                       </TableCell>
 
-                      {/* Category */}
-                      <TableCell className="px-8 py-5">
+                      <TableCell className="px-6 sm:px-8 py-4">
                         {org.categories.length > 0 ? (
-                          <span className="px-3 py-1 bg-muted text-foreground text-[11px] font-bold rounded-full uppercase tracking-tighter">
+                          <span className="inline-block px-2.5 py-0.5 bg-[#EAE1CD] text-[#0C354C] font-mono text-[10px] font-medium rounded-[4px] uppercase tracking-[0.04em]">
                             {org.categories[0].name}
                           </span>
                         ) : (
-                          <span className="text-xs text-muted-foreground italic">
-                            Sin categoría
-                          </span>
+                          <span className="text-xs text-[#0C354C]/50 italic">Sin categoría</span>
                         )}
                       </TableCell>
 
-                      {/* Location */}
-                      <TableCell className="px-8 py-5">
-                        <span className="text-sm text-muted-foreground">
+                      <TableCell className="px-6 sm:px-8 py-4">
+                        <span className="text-sm text-[#0C354C]/75">
                           {org.location ? `${org.location.city}, ${org.location.state}` : '—'}
                         </span>
                       </TableCell>
 
-                      {/* Status */}
-                      <TableCell className="px-8 py-5">
+                      <TableCell className="px-6 sm:px-8 py-4">
                         <div className="flex items-center gap-2">
-                          <span className={`h-2 w-2 rounded-full ${statusCfg.dotColor}`} />
-                          <span className={`text-sm font-medium ${statusCfg.textColor}`}>
+                          <span className={`size-2 rounded-full ${statusCfg.dotColor}`} />
+                          <span className={`text-xs font-medium ${statusCfg.textColor}`}>
                             {statusCfg.label}
                           </span>
                         </div>
                       </TableCell>
 
-                      {/* Actions */}
-                      <TableCell className="px-8 py-5 text-right">
+                      <TableCell className="px-6 sm:px-8 py-4 text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="text-muted-foreground hover:text-foreground transition-colors"
+                              className="text-[#0C354C]/65 hover:text-[#0C354C] hover:bg-[#EAE1CD]"
                             >
-                              <MoreVertical className="h-4 w-4" />
+                              <MoreVertical className="size-4" />
                             </Button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-52">
-                            {/* Edit */}
+                          <DropdownMenuContent
+                            align="end"
+                            className="w-52 bg-[#FAF7F0] border-[#DFD5C0]"
+                          >
                             <DropdownMenuItem onClick={() => handleEditClick(org.id)}>
-                              <Pencil className="h-4 w-4 mr-2" />
-                              Editar Perfil
+                              <Pencil className="size-4 mr-2" />
+                              Editar perfil
                             </DropdownMenuItem>
 
-                            {/* Toggle Featured */}
                             <DropdownMenuItem onClick={() => handleToggleFeatured(org.id)}>
                               {org.featured ? (
                                 <>
-                                  <StarOff className="h-4 w-4 mr-2" />
-                                  Quitar Destacado
+                                  <StarOff className="size-4 mr-2" />
+                                  Quitar destacada
                                 </>
                               ) : (
                                 <>
-                                  <Star className="h-4 w-4 mr-2" />
+                                  <Star className="size-4 mr-2" />
                                   Destacar
                                 </>
                               )}
                             </DropdownMenuItem>
 
-                            {/* View public profile */}
-                            <DropdownMenuItem asChild>
-                              <Link
-                                href={`/directory/${org.slug}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              >
-                                <Eye className="h-4 w-4 mr-2" />
-                                Ver perfil público
-                              </Link>
-                            </DropdownMenuItem>
+                            {isPublished && (
+                              <DropdownMenuItem asChild>
+                                <Link
+                                  href={`/directory/${org.slug}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  <Eye className="size-4 mr-2" />
+                                  Ver perfil público
+                                </Link>
+                              </DropdownMenuItem>
+                            )}
 
                             <DropdownMenuSeparator />
 
-                            {/* Publish / Hide / Reject */}
-                            {!isPublished && (
+                            {!isPublished ? (
                               <DropdownMenuItem
                                 onClick={() =>
                                   handleChangeStatus(org.id, 'PUBLISHED' as OrganizationStatus)
                                 }
                               >
-                                <CheckCircle2 className="h-4 w-4 mr-2 text-emerald-600" />
+                                <CheckCircle2 className="size-4 mr-2 text-[#1E8E68]" />
                                 Publicar
                               </DropdownMenuItem>
-                            )}
-
-                            {isPublished && (
+                            ) : (
                               <DropdownMenuItem
                                 onClick={() =>
                                   handleChangeStatus(org.id, 'DRAFT' as OrganizationStatus)
                                 }
                               >
-                                <EyeOff className="h-4 w-4 mr-2" />
-                                Ocultar
+                                <EyeOff className="size-4 mr-2" />
+                                Pasar a borrador
                               </DropdownMenuItem>
                             )}
 
                             <DropdownMenuSeparator />
 
-                            {/* Soft Delete */}
                             <DropdownMenuItem
-                              className="text-red-600 focus:text-red-600"
+                              className="text-[#C84B31] focus:text-[#C84B31]"
                               onClick={() => setDeleteTarget({ id: org.id, name: org.name })}
                             >
-                              <Trash2 className="h-4 w-4 mr-2" />
-                              Eliminar
+                              <Trash2 className="size-4 mr-2" />
+                              Archivar
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -494,32 +481,35 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
           </Table>
         </div>
 
-        {/* Pagination */}
         <AdminPagination meta={meta} />
       </section>
 
-      {/* Delete Confirmation Dialog */}
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="bg-[#FAF7F0] border-[#DFD5C0]">
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Eliminar organización?</AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogTitle className="font-sans text-lg font-semibold text-[#0C354C]">
+              ¿Archivar organización?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-[#0C354C]/75">
               La organización{' '}
-              <span className="font-semibold text-foreground">{deleteTarget?.name}</span> será
-              archivada y eliminada de las tablas principales. No aparecerá en el directorio público
-              pero se conservará en la base de datos.
+              <span className="font-semibold text-[#0C354C]">{deleteTarget?.name}</span> dejará de
+              aparecer en el directorio público pero se conservará archivada en la base de datos.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700 ">
-              {isPending ? 'Eliminando...' : 'Eliminar'}
+            <AlertDialogCancel className="rounded-[4px] border-[#DFD5C0]">
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="rounded-[4px] bg-[#C84B31] hover:bg-[#C84B31]/90 text-white"
+            >
+              {isPending ? 'Archivando...' : 'Archivar'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Organization Sheet */}
       <OrganizationSheet
         open={sheetOpen}
         onOpenChange={(open) => {

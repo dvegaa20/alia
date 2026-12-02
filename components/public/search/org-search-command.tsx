@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, BadgeCheck, Compass, Loader2, MapPin, Search, Sparkles } from 'lucide-react'
 import { getSearchableOrgs, type SearchableOrg } from '@/server/actions'
-import { trackSocialLead } from '@/lib/analytics'
+import { trackDirectorySearch, trackSocialLead } from '@/lib/analytics'
 import { Button } from '@/components/ui/button'
 import {
   Command,
@@ -109,6 +109,7 @@ export function OrgSearchProvider({ children }: { children: React.ReactNode }) {
     const trimmed = searchTerm?.trim()
     setOpen(false)
     if (trimmed) {
+      trackDirectorySearch(trimmed)
       router.push(`/directory?q=${encodeURIComponent(trimmed)}`)
     } else {
       router.push('/directory')

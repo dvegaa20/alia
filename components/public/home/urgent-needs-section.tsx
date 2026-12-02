@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { GsapReveal } from '@/components/public/motion/gsap-reveal'
 import { SectionTransition } from '@/components/public/motion/section-transition'
 import { SuggestOrgDialog } from '@/components/public/suggest/suggest-org-dialog'
+import { isOptimizableImageSrc } from '@/lib/image'
 import type { CategoryCoverage, HomeSpotlight } from '@/server/data/public-stats'
 
 interface UrgentNeedsSectionProps {
@@ -83,6 +84,10 @@ export function UrgentNeedsSection({ spotlight, categories }: UrgentNeedsSection
                       src={org.coverImageUrl || '/images/landscape2.jpg'}
                       alt={org.name}
                       fill
+                      unoptimized={
+                        !isOptimizableImageSrc(org.coverImageUrl || '/images/landscape2.jpg')
+                      }
+                      unoptimized={!isOptimizableImageSrc(org.coverImageUrl || '/images/landscape2.jpg')}
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                       className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     />
@@ -145,8 +150,7 @@ export function UrgentNeedsSection({ spotlight, categories }: UrgentNeedsSection
             <GsapReveal>
               <div className="rounded-2xl border border-[#DFD5C0] bg-[#FAF7F0] p-8 sm:p-10 text-center space-y-4">
                 <p className="font-sans text-base text-[#0C354C]/80 max-w-lg mx-auto">
-                  Pronto verás aquí las necesidades de las organizaciones verificadas. ¿Conoces
-                  una?
+                  Pronto verás aquí las necesidades de las organizaciones verificadas. ¿Conoces una?
                 </p>
                 <SuggestOrgDialog>
                   <Button

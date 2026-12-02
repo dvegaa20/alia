@@ -24,7 +24,7 @@ interface DirectoryShowcaseProps {
 }
 
 const DIRECTORY_TAB_TRIGGER_CX =
-  'flex-none h-full rounded-full border-0 px-3 sm:px-3.5 py-1.5 text-xs sm:text-[13px] font-medium text-[#0C354C]/75 hover:text-[#0C354C]/75 dark:text-[#0C354C]/75 dark:hover:text-[#0C354C]/75 data-[state=active]:bg-[#16587B] data-[state=active]:text-white data-[state=active]:hover:text-white dark:data-[state=active]:bg-[#16587B] dark:data-[state=active]:text-white dark:data-[state=active]:hover:text-white data-[state=active]:shadow-none cursor-pointer transition-none gap-1.5 shrink-0'
+  'flex-none h-full rounded-full border-0 px-3 sm:px-3.5 py-1.5 text-xs sm:text-[13px] font-medium text-[#0C354C]/75 hover:text-[#0C354C] data-[state=active]:bg-[#16587B] data-[state=active]:text-white data-[state=active]:hover:text-white data-[state=active]:shadow-none cursor-pointer transition-none gap-1.5 shrink-0'
 
 const TAB_BADGE_CX =
   'rounded-full bg-[#124866] text-[#84B3CE] group-data-[state=active]:bg-white/20 group-data-[state=active]:text-white border-none px-1.5 py-0 text-[10px] font-medium tabular-nums'

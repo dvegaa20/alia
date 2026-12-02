@@ -1,25 +1,62 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
 import prisma from '@/lib/prisma'
 import { suggestionSchema, type SuggestionValues } from '@/lib/schemas'
-import { OrganizationStatus, SuggestionStatus, Prisma } from '@/prisma/generated/client'
+import { OrganizationStatus, SuggestionStatus } from '@/prisma/generated/client'
 import { slugify } from '@/lib/utils'
-import { type TxClient, withAuth } from './utils'
+import { checkRateLimit } from '@/server/security/rate-limit'
+import {
+  type TxClient,
+  withAuth,
+  revalidateOrganizationPaths,
+  revalidateSuggestionPaths,
+} from './utils'
 
 /**
  * PUBLIC: Submit a suggestion from an anonymous user.
- * No auth required.
+ * No auth required; protected by Zod validation, honeypot, rate-limit, and 24h duplicate check.
  */
 export async function submitSuggestion(data: SuggestionValues) {
   try {
     const validated = suggestionSchema.parse(data)
 
-    const suggestion = await prisma.suggestion.create({
-      data: validated,
+    if (validated.website_hp && validated.website_hp.length > 0) {
+      return { success: true }
+    }
+
+    const limit = await checkRateLimit('submit_suggestion', 5, 10 * 60 * 1000)
+    if (!limit.allowed) {
+      return {
+        success: false,
+        error: `Has enviado demasiadas sugerencias. Intenta de nuevo en ${limit.retryAfterSeconds}s.`,
+      }
+    }
+
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000)
+    const duplicate = await prisma.suggestion.findFirst({
+      where: {
+        url: validated.url,
+        status: SuggestionStatus.PENDING,
+        createdAt: { gte: twentyFourHoursAgo },
+      },
+      select: { id: true },
     })
 
-    revalidatePath('/admin/suggestions')
+    if (duplicate) {
+      return {
+        success: false,
+        error: 'Esta organización ya fue sugerida recientemente y está pendiente de revisión.',
+      }
+    }
+
+    const { website_hp, ...suggestionData } = validated
+    void website_hp
+
+    const suggestion = await prisma.suggestion.create({
+      data: suggestionData,
+    })
+
+    revalidateSuggestionPaths()
     return { success: true, data: suggestion }
   } catch (error) {
     console.error('[submitSuggestion] Error:', error)
@@ -28,61 +65,6 @@ export async function submitSuggestion(data: SuggestionValues) {
     }
     return { success: false, error: 'No se pudo enviar la sugerencia.' }
   }
-}
-
-/**
- * ADMIN: Fetch suggestions with filters/pagination.
- */
-export async function getAdminSuggestions(filters?: {
-  query?: string
-  status?: string
-  page?: number
-  limit?: number
-}) {
-  return withAuth(async () => {
-    const { query, status, page = 1, limit = 10 } = filters || {}
-    const skip = (page - 1) * limit
-
-    try {
-      const whereClause: Prisma.SuggestionWhereInput = {}
-
-      if (status && status !== 'ALL') {
-        whereClause.status = status as SuggestionStatus
-      }
-
-      if (query) {
-        whereClause.OR = [
-          { orgName: { contains: query, mode: 'insensitive' } },
-          { category: { contains: query, mode: 'insensitive' } },
-          { location: { contains: query, mode: 'insensitive' } },
-        ]
-      }
-
-      const [suggestions, total] = await Promise.all([
-        prisma.suggestion.findMany({
-          where: whereClause,
-          skip,
-          take: limit,
-          orderBy: { createdAt: 'desc' },
-        }),
-        prisma.suggestion.count({ where: whereClause }),
-      ])
-
-      return {
-        success: true,
-        data: suggestions,
-        meta: {
-          total,
-          page,
-          limit,
-          totalPages: Math.ceil(total / limit),
-        },
-      }
-    } catch (error) {
-      console.error('[getAdminSuggestions] Error:', error)
-      return { success: false, error: 'Failed to fetch suggestions' }
-    }
-  })
 }
 
 /**
@@ -103,7 +85,6 @@ export async function approveSuggestion(id: string, adminNotes?: string) {
       }
 
       const result = await prisma.$transaction(async (tx: TxClient) => {
-        // 1. Find or create category by slug
         const categorySlug = slugify(suggestion.category)
         let category = await tx.category.findUnique({ where: { slug: categorySlug } })
         if (!category) {
@@ -115,10 +96,7 @@ export async function approveSuggestion(id: string, adminNotes?: string) {
           })
         }
 
-        // 2. Create Organization in DRAFT
         const orgSlug = slugify(suggestion.orgName)
-
-        // Ensure unique slug — append random suffix if slug already exists
         let finalSlug = orgSlug
         const existingOrg = await tx.organization.findUnique({ where: { slug: orgSlug } })
         if (existingOrg) {
@@ -132,15 +110,22 @@ export async function approveSuggestion(id: string, adminNotes?: string) {
             shortDescription: suggestion.description.substring(0, 160),
             fullDescription: suggestion.description,
             status: OrganizationStatus.DRAFT,
-            email: '', // Admin will fill this in
+            email: '',
             website: suggestion.url,
+            location: suggestion.location
+              ? {
+                  create: {
+                    state: suggestion.location,
+                    city: 'Por definir',
+                  },
+                }
+              : undefined,
             categories: {
               connect: [{ id: category.id }],
             },
           },
         })
 
-        // 3. Mark suggestion as APPROVED
         await tx.suggestion.update({
           where: { id },
           data: {
@@ -150,7 +135,6 @@ export async function approveSuggestion(id: string, adminNotes?: string) {
           },
         })
 
-        // 4. Audit log
         await tx.auditLog.create({
           data: {
             action: 'SUGGESTION_APPROVED',
@@ -166,9 +150,8 @@ export async function approveSuggestion(id: string, adminNotes?: string) {
         return organization
       })
 
-      revalidatePath('/admin/suggestions')
-      revalidatePath('/admin')
-      revalidatePath('/admin/categories')
+      revalidateSuggestionPaths()
+      revalidateOrganizationPaths(result.slug)
       return { success: true, data: result }
     } catch (error) {
       console.error('[approveSuggestion] Error:', error)
@@ -214,29 +197,11 @@ export async function rejectSuggestion(id: string, adminNotes?: string) {
         })
       })
 
-      revalidatePath('/admin/suggestions')
+      revalidateSuggestionPaths()
       return { success: true }
     } catch (error) {
       console.error('[rejectSuggestion] Error:', error)
       return { success: false, error: 'Failed to reject suggestion' }
-    }
-  })
-}
-
-/**
- * ADMIN: Get count of PENDING suggestions for sidebar badge.
- */
-export async function getPendingSuggestionsCount() {
-  return withAuth(async () => {
-    try {
-      const count = await prisma.suggestion.count({
-        where: { status: SuggestionStatus.PENDING },
-      })
-
-      return { success: true, data: count }
-    } catch (error) {
-      console.error('[getPendingSuggestionsCount] Error:', error)
-      return { success: false, error: 'Failed to count suggestions' }
     }
   })
 }

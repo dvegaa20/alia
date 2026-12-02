@@ -68,26 +68,9 @@ async function main() {
         'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=800',
         'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=800',
       ],
-      impactCurrent: 1200,
-      impactGoal: 1500,
-      impactType: 'Familias beneficiadas',
-      relevantLinks: [
-        'https://mexico.techo.org/informate/',
-        'https://aristeguinoticias.com/2803/mundo/mas-de-cada-4-familias-en-pobreza-en-la-ue-no-pueden-calentar-de-forma-adecuada-sus-hogares/',
-        'https://www.un.org/sustainabledevelopment/es/poverty/',
-      ],
-      impactHighlights: [
-        {
-          value: '8,500',
-          label: 'viviendas construidas',
-          description: 'Desde nuestra fundación, hemos construido viviendas de emergencia para familias en situación de vulnerabilidad en comunidades de todo México.',
-        },
-        { value: '120k', label: 'voluntarios movilizados' },
-        { value: '19', label: 'países con presencia' },
-        { value: '450', label: 'comunidades atendidas' },
-      ],
       impactTestimony: {
-        quote: 'Gracias a TECHO, mi familia tiene un lugar seguro donde vivir. Mis hijos ya no enferman por la humedad.',
+        quote:
+          'Gracias a TECHO, mi familia tiene un lugar seguro donde vivir. Mis hijos ya no enferman por la humedad.',
         author: 'María González',
         role: 'Beneficiaria en Ecatepec',
       },
@@ -128,25 +111,9 @@ async function main() {
         'https://images.unsplash.com/photo-1518173946687-a1e7ee1dd5e7?w=800',
         'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800',
       ],
-      impactCurrent: 3200,
-      impactGoal: 5000,
-      impactType: 'Hectáreas protegidas',
-      relevantLinks: [
-        'https://www.greenpeace.org/mexico/blog/',
-        'https://www.apple.com/mx/environment/',
-      ],
-      impactHighlights: [
-        {
-          value: '1,240',
-          label: 'árboles plantados',
-          description: 'Gracias a tu apoyo continuo hemos superado la meta anual en un 15%. Cada árbol representa una promesa de futuro más verde para las comunidades locales.',
-        },
-        { value: '45k', label: 'litros de agua filtrada' },
-        { value: '850', label: 'voluntarios activos' },
-        { value: '12', label: 'zonas reforestadas' },
-      ],
       impactTestimony: {
-        quote: 'La llegada de Greenpeace cambió cómo nuestros hijos ven el monte. Ya no es solo un bosque; es nuestro patrimonio.',
+        quote:
+          'La llegada de Greenpeace cambió cómo nuestros hijos ven el monte. Ya no es solo un bosque; es nuestro patrimonio.',
         author: 'Mateo Rivera',
         role: 'Coordinador Local',
       },
@@ -185,22 +152,9 @@ async function main() {
         'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800',
         'https://images.unsplash.com/photo-1527613426441-4da17471b66d?w=800',
       ],
-      impactCurrent: 950000,
-      impactGoal: 1000000,
-      impactType: 'Personas atendidas',
-      relevantLinks: ['https://www.cruzrojamexicana.org.mx/que-hacemos'],
-      impactHighlights: [
-        {
-          value: '950k',
-          label: 'personas atendidas anualmente',
-          description: 'Cada año respondemos a emergencias, desastres naturales y situaciones de crisis, brindando atención médica y asistencia humanitaria.',
-        },
-        { value: '45k', label: 'voluntarios activos' },
-        { value: '32', label: 'estados con presencia' },
-        { value: '580', label: 'ambulancias operativas' },
-      ],
       impactTestimony: {
-        quote: 'Cuando el temblor destruyó nuestra comunidad, la Cruz Roja fue la primera en llegar. Nos dieron esperanza.',
+        quote:
+          'Cuando el temblor destruyó nuestra comunidad, la Cruz Roja fue la primera en llegar. Nos dieron esperanza.',
         author: 'Carlos Mendoza',
         role: 'Sobreviviente del sismo 2017',
       },
@@ -239,25 +193,9 @@ async function main() {
         'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800',
         'https://images.unsplash.com/photo-1453749024858-4bca89bd9edc?w=800',
       ],
-      impactCurrent: 680000,
-      impactGoal: 800000,
-      impactType: 'Niños beneficiados',
-      relevantLinks: [
-        'https://www.savethechildren.mx/que-hacemos',
-        'https://www.unicef.org/mexico/',
-      ],
-      impactHighlights: [
-        {
-          value: '680k',
-          label: 'niños beneficiados',
-          description: 'Programas de educación, salud y protección que transforman las vidas de niñas, niños y adolescentes en las comunidades más vulnerables de México.',
-        },
-        { value: '2.5k', label: 'escuelas apoyadas' },
-        { value: '350', label: 'comunidades atendidas' },
-        { value: '18', label: 'estados con programas' },
-      ],
       impactTestimony: {
-        quote: 'Ahora puedo ir a la escuela y soñar con ser doctora. Save the Children me dio la oportunidad que necesitaba.',
+        quote:
+          'Ahora puedo ir a la escuela y soñar con ser doctora. Save the Children me dio la oportunidad que necesitaba.',
         author: 'Sofía Ramírez',
         role: 'Beneficiaria, 12 años',
       },
@@ -296,22 +234,9 @@ async function main() {
         'https://images.unsplash.com/photo-1544027993-37dbfe43562a?w=800',
         'https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800',
       ],
-      impactCurrent: 8500,
-      impactGoal: 10000,
-      impactType: 'Acciones urgentes enviadas',
-      relevantLinks: ['https://amnistia.org.mx/contenido/que-hacemos/'],
-      impactHighlights: [
-        {
-          value: '10M+',
-          label: 'personas en el movimiento',
-          description: 'Un movimiento global de personas que defienden los derechos humanos y luchan contra la injusticia en más de 150 países.',
-        },
-        { value: '8.5k', label: 'acciones enviadas' },
-        { value: '150+', label: 'países involucrados' },
-        { value: '48', label: 'informes publicados' },
-      ],
       impactTestimony: {
-        quote: 'Amnistía amplificó la voz de nuestra comunidad cuando más peligroso era hablar. Cada firma cuenta.',
+        quote:
+          'Amnistía amplificó la voz de nuestra comunidad cuando más peligroso era hablar. Cada firma cuenta.',
         author: 'Daniela Torres',
         role: 'Activista comunitaria',
       },
@@ -350,22 +275,9 @@ async function main() {
         'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800',
         'https://images.unsplash.com/photo-1518173946687-a1e7ee1dd5e7?w=800',
       ],
-      impactCurrent: 4200,
-      impactGoal: 5000,
-      impactType: 'Hectáreas conservadas',
-      relevantLinks: ['https://www.wwf.org.mx/que_hacemos/', 'https://www.worldwildlife.org/'],
-      impactHighlights: [
-        {
-          value: '4,200',
-          label: 'hectáreas conservadas',
-          description: 'Áreas naturales protegidas y ecosistemas restaurados gracias a nuestros programas de conservación y la participación de las comunidades.',
-        },
-        { value: '18', label: 'especies en recuperación' },
-        { value: '35', label: 'proyectos activos' },
-        { value: '120', label: 'comunidades aliadas' },
-      ],
       impactTestimony: {
-        quote: 'Con WWF aprendimos a producir sin destruir. Ahora nuestro café es orgánico y nuestro bosque sigue en pie.',
+        quote:
+          'Con WWF aprendimos a producir sin destruir. Ahora nuestro café es orgánico y nuestro bosque sigue en pie.',
         author: 'Roberto Sánchez',
         role: 'Productor en Chiapas',
       },

@@ -1,7 +1,8 @@
 import { Suspense } from 'react'
 import { StatsGrid } from '@/components/admin/stats-grid'
 import { OrganizationsTable } from '@/components/admin/organizations-table'
-import { getAdminOrganizations, getAdminCategories } from '@/server/actions'
+import { getAdminOrganizations } from '@/server/queries/organizations'
+import { getAdminCategories } from '@/server/queries/categories'
 import type { OrganizationStatus } from '@/prisma/generated/enums'
 
 type SearchParams = Promise<{

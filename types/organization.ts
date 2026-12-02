@@ -12,18 +12,11 @@ import type {
 
 /** A single need item stored in Organization.needs JSON field */
 export interface NeedItem {
-  category: string
+  category: 'material' | 'voluntariado' | 'economica' | 'alimentos' | 'servicios' | 'otro'
   urgency: 'alta' | 'media' | 'baja'
   title: string
   description: string
-  quantity?: string
-}
-
-/** An impact highlight stored in Organization.impactHighlights JSON array */
-export interface ImpactHighlight {
-  value: string
-  label: string
-  description?: string
+  quantity: string
 }
 
 /** Testimony stored in Organization.impactTestimony JSON field */
@@ -106,51 +99,32 @@ export interface OrganizationCardProps {
 /** Props for the OrgTabs component */
 export interface OrgTabsProps {
   name: string
+  shortDescription: string
   fullDescription: string | null
   galleryImages: string[]
-  email: string
-  phone?: string | null
   whatsapp?: string | null
   address?: string | null
-  website?: string | null
   location?: string | null
   googleMapsUrl?: string | null
   coordinates?: { lat: number | null; lng: number | null } | null
-  impactCurrent?: number | null
-  impactGoal?: number | null
-  impactType?: string | null
-  relevantLinks: string[]
   needs?: NeedItem[]
   howToDonate?: string | null
   isDonatariaAutorizada?: boolean
-  causeType?: 'ONG' | 'YOUTH_INITIATIVE'
   volunteering?: VolunteeringInfo | null
   events?: OrgEventItem[] | null
-  impactHighlights?: ImpactHighlight[]
-  impactTestimony?: ImpactTestimony
-  foundedYear?: number | null
-  verified?: boolean
-  officeHours?: OfficeHours
+  impactTestimony?: ImpactTestimony | null
+  officeHours?: OfficeHours | null
 }
 
-/** Props for ContactTab */
-export interface ContactTabProps {
-  email: string
-  phone?: string | null
-  whatsapp?: string | null
+/** Props for EventsLocationTab */
+export interface EventsLocationTabProps {
+  orgName: string
+  events?: OrgEventItem[] | null
   address?: string | null
   location?: string | null
   googleMapsUrl?: string | null
   coordinates?: { lat: number | null; lng: number | null } | null
-  officeHours?: OfficeHours
-}
-
-/** Props for ImpactTab */
-export interface ImpactTabProps {
-  impactHighlights?: ImpactHighlight[]
-  impactTestimony?: ImpactTestimony
-  foundedYear?: number | null
-  verified?: boolean
+  officeHours?: OfficeHours | null
 }
 
 /** Props for NeedsTab */
@@ -159,7 +133,6 @@ export interface NeedsTabProps {
   howToDonate?: string | null
   isDonatariaAutorizada?: boolean
   volunteering?: VolunteeringInfo | null
-  events?: OrgEventItem[] | null
   whatsapp?: string | null
   orgName?: string
 }

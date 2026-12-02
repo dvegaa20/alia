@@ -1,14 +1,16 @@
 import { Suspense } from 'react'
 import { type Metadata } from 'next'
-import { getPublishedOrgs, getAllCategoriesWithCount } from '@/server/actions'
+import Link from 'next/link'
+import { AlertTriangle } from 'lucide-react'
+import { getPublishedMapPoints, getPublishedOrgs } from '@/server/queries/organizations'
+import { getAllCategoriesWithCount } from '@/server/queries/categories'
 import { SidebarFilters } from '@/components/public/directory/sidebar-filters'
 import { ResultsGrid } from '@/components/public/directory/results-grid'
 import { DirectoryShowcase } from '@/components/public/directory/directory-showcase'
 import { DirectoryHeader } from '@/components/public/directory/directory-header'
+import { Button } from '@/components/ui/button'
 import type { OrganizationCardProps } from '@/components/public/directory/organization-card'
-import type { MapPoint } from '@/components/public/directory/map-view'
 import type { DirectoryTab } from '@/types'
-import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 
 export const metadata: Metadata = {
   title: 'Directorio',
@@ -95,15 +97,23 @@ export default async function DirectoryPage(props: {
     isDonatariaAutorizada,
   }
 
-  const [result, categoriesResult, otherTabResult] = await Promise.all([
+  // eslint-disable-next-line react-hooks/purity -- Server Component per-request 60-day cutoff
+  const recentCutoff = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000)
+
+  const [recentWindowCheck, categoriesResult, otherTabResult, allTotalWhenNew] = await Promise.all([
     getPublishedOrgs({
       ...sharedFilters,
-      page,
-      limit: 12,
-      sort: effectiveSort,
+      limit: 1,
+      createdAfter: recentCutoff,
+    }),
+    getAllCategoriesWithCount({
+      query: query || undefined,
+      state,
+      city,
+      verified,
+      isDonatariaAutorizada,
       causeType: effectiveCauseType,
     }),
-    getAllCategoriesWithCount(),
     activeTab === 'youth'
       ? getPublishedOrgs({
           ...sharedFilters,
@@ -114,66 +124,97 @@ export default async function DirectoryPage(props: {
           causeType: 'YOUTH_INITIATIVE',
           limit: 1,
         }),
+    activeTab === 'new'
+      ? getPublishedOrgs({
+          ...sharedFilters,
+          limit: 1,
+        })
+      : Promise.resolve(null),
+  ])
+
+  const hasRecent60Days = (recentWindowCheck.meta?.total ?? 0) > 0
+  const effectiveCreatedAfter = activeTab === 'new' && hasRecent60Days ? recentCutoff : undefined
+  const effectiveLimit = activeTab === 'new' && !hasRecent60Days ? 6 : 12
+
+  const [result, mapResult] = await Promise.all([
+    getPublishedOrgs({
+      ...sharedFilters,
+      page: activeTab === 'new' && !hasRecent60Days ? 1 : page,
+      limit: effectiveLimit,
+      sort: effectiveSort,
+      causeType: effectiveCauseType,
+      createdAfter: effectiveCreatedAfter,
+    }),
+    getPublishedMapPoints({
+      ...sharedFilters,
+      causeType: effectiveCauseType,
+      createdAfter: effectiveCreatedAfter,
+    }),
   ])
 
   const categories = categoriesResult.data || []
-
   const organizations: OrganizationCardProps[] = (result.data || []).map(mapOrgToCard)
-  const meta = result.meta || { total: 0, page: 1, limit: 12, totalPages: 0 }
-  const allCount = activeTab === 'youth' ? (otherTabResult.meta?.total ?? 0) : meta.total
+  const meta = result.meta || { total: 0, page: 1, limit: effectiveLimit, totalPages: 0 }
+  const allCount =
+    activeTab === 'youth'
+      ? (otherTabResult.meta?.total ?? 0)
+      : activeTab === 'new'
+        ? (allTotalWhenNew?.meta?.total ?? meta.total)
+        : meta.total
   const youthCount = activeTab === 'youth' ? meta.total : (otherTabResult.meta?.total ?? 0)
-
-  const mapPoints: MapPoint[] = (result.data || [])
-    .filter((org) => org.location?.latitude != null && org.location?.longitude != null)
-    .map((org) => ({
-      slug: org.slug,
-      name: org.name,
-      categories: org.categories?.map((c) => c.name) || ['Organización'],
-      location: org.location ? `${org.location.city}, ${org.location.state}` : 'México',
-      coordinates: [org.location!.longitude!, org.location!.latitude!] as [number, number],
-      logoImage: org.logoUrl || '',
-      verified: org.verified,
-    }))
+  const newCount = hasRecent60Days ? (recentWindowCheck.meta?.total ?? 0) : Math.min(allCount, 6)
+  const mapPoints = mapResult.data || []
 
   return (
-    <SidebarProvider>
-      <div
-        data-nav-theme="light"
-        className="pt-28 pb-20 w-full max-w-[1440px] mx-auto px-6 md:px-10 lg:px-14 flex flex-col gap-6 lg:gap-8"
-      >
-        <DirectoryHeader activeTab={activeTab} />
+    <div
+      data-nav-theme="light"
+      className="pt-28 pb-20 w-full max-w-[1440px] mx-auto px-6 md:px-10 lg:px-14 flex flex-col gap-6 lg:gap-8"
+    >
+      <DirectoryHeader activeTab={activeTab} />
 
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-10">
-          <Suspense>
-            <SidebarFilters
-              searchQuery={query}
-              categories={categories}
-              activeCategorySlug={categorySlug}
-              activeState={state}
-              activeCity={city}
-              activeVerified={verified}
-            />
-          </Suspense>
+      <div className="flex flex-col lg:flex-row gap-6 lg:gap-10">
+        <Suspense>
+          <SidebarFilters
+            searchQuery={query}
+            categories={categories}
+            activeCategorySlug={categorySlug}
+            activeState={state}
+            activeCity={city}
+            activeVerified={verified}
+            activeDonataria={isDonatariaAutorizada}
+            totalResults={meta.total}
+          />
+        </Suspense>
 
-          <div className="flex-1 min-w-0 w-full">
-            <div className="lg:hidden mb-6 flex items-center justify-between bg-[#FAF7F0] p-2.5 rounded-2xl border border-[#DFD5C0]">
-              <div className="flex items-center gap-2">
-                <SidebarTrigger />
-                <span className="font-sans font-medium text-sm text-[#0C354C]">Filtros</span>
+        <div className="flex-1 min-w-0 w-full">
+          {!result.success ? (
+            <div className="flex flex-col items-center justify-center py-20 text-center rounded-2xl border border-[#DFD5C0] bg-[#FAF7F0] px-6 space-y-4">
+              <div className="size-14 rounded-xl bg-[#C84B31]/10 border border-[#C84B31]/25 text-[#C84B31] flex items-center justify-center">
+                <AlertTriangle className="size-7" strokeWidth={1.5} />
               </div>
-              {meta.total > 0 && (
-                <span className=" text-xs text-[#0C354C]/60 mr-2 tabular-nums">
-                  {meta.total} resultados
-                </span>
-              )}
+              <div className="space-y-1.5">
+                <h2 className="font-sans text-xl font-medium text-[#0C354C]">
+                  No pudimos cargar el directorio
+                </h2>
+                <p className="font-sans text-sm text-[#0C354C]/70 max-w-md">
+                  Ocurrió un problema temporal al consultar la base de datos. Intenta recargar la
+                  página.
+                </p>
+              </div>
+              <Button
+                asChild
+                className="rounded-full bg-[#16587B] hover:bg-[#0C354C] text-white px-5"
+              >
+                <Link href="/directory">Reintentar</Link>
+              </Button>
             </div>
-
+          ) : (
             <Suspense>
               <DirectoryShowcase
                 activeTab={activeTab}
                 allCount={allCount}
                 youthCount={youthCount}
-                newCount={allCount}
+                newCount={newCount}
                 sort={effectiveSort}
               >
                 <ResultsGrid
@@ -188,9 +229,9 @@ export default async function DirectoryPage(props: {
                 />
               </DirectoryShowcase>
             </Suspense>
-          </div>
+          )}
         </div>
       </div>
-    </SidebarProvider>
+    </div>
   )
 }

@@ -6,6 +6,7 @@ import { MapPin, BadgeCheck, ArrowRight, Sparkles } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { trackSocialLead } from '@/lib/analytics'
+import { isOptimizableImageSrc } from '@/lib/image'
 import { cn } from '@/lib/utils'
 import type { OrganizationCardProps } from '@/types'
 
@@ -49,6 +50,7 @@ export function OrganizationCard({
             src={coverImage || '/images/landscape3.jpg'}
             alt={`${name} cover`}
             fill
+            unoptimized={!isOptimizableImageSrc(coverImage || '/images/landscape3.jpg')}
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
@@ -65,6 +67,7 @@ export function OrganizationCard({
                 alt={`${name} logo`}
                 width={44}
                 height={44}
+                unoptimized={!isOptimizableImageSrc(logoImage)}
                 className="object-contain rounded-lg size-full"
               />
             ) : (

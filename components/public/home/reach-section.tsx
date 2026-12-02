@@ -35,7 +35,7 @@ export function ReachSection({ stats }: ReachSectionProps) {
       icon: 'shield',
       label: 'Organizaciones verificadas',
       value: stats.verifiedOrgs,
-      href: '/directory?type=ONG',
+      href: '/directory?verified=true',
     },
     {
       key: 'youth',

@@ -116,6 +116,7 @@ async function fetchPublicImpactStats(): Promise<PublicImpactStats> {
     prisma.organization.findMany({
       where: { status: OrganizationStatus.PUBLISHED },
       select: {
+        verified: true,
         causeType: true,
         isDonatariaAutorizada: true,
         needs: true,
@@ -143,7 +144,7 @@ async function fetchPublicImpactStats(): Promise<PublicImpactStats> {
   let donatarias = 0
 
   for (const org of publishedOrgs) {
-    if (org.causeType === 'ONG') verifiedOrgs += 1
+    if (org.verified) verifiedOrgs += 1
     if (org.causeType === 'YOUTH_INITIATIVE') youthInitiatives += 1
     if (org.isDonatariaAutorizada) donatarias += 1
     activeNeeds += countActiveNeedsForOrg(org.needs, org.volunteering)
@@ -291,9 +292,7 @@ async function fetchFeaturedTestimony(): Promise<FeaturedTestimony | null> {
           quote: t.quote.trim(),
           author: typeof t.author === 'string' && t.author.trim() ? t.author.trim() : org.name,
           role:
-            typeof t.role === 'string' && t.role.trim()
-              ? t.role.trim()
-              : 'Organización verificada',
+            typeof t.role === 'string' && t.role.trim() ? t.role.trim() : 'Organización verificada',
           orgName: org.name,
           orgSlug: org.slug,
           imageUrl: org.galleryImages[0] ?? org.coverImageUrl ?? null,

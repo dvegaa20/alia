@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Building2, Check, Sparkles, Users } from 'lucide-react'
+import { ArrowRight, Check, Sparkles, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { GsapReveal } from '@/components/public/motion/gsap-reveal'
 import { SectionTransition } from '@/components/public/motion/section-transition'
@@ -11,14 +11,9 @@ import { cn } from '@/lib/utils'
 interface AudiencePathsSectionProps {
   verifiedCount: number
   youthCount: number
-  donatariaCount: number
 }
 
-export function AudiencePathsSection({
-  verifiedCount,
-  youthCount,
-  donatariaCount,
-}: AudiencePathsSectionProps) {
+export function AudiencePathsSection({ verifiedCount, youthCount }: AudiencePathsSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0)
 
   const paths = [
@@ -77,8 +72,8 @@ export function AudiencePathsSection({
               ?
             </h2>
             <p className="font-sans text-base sm:text-lg text-[#F5EEDD]/80 max-w-2xl leading-[1.55]">
-              Elige la ruta que mejor refleja tu forma de aportar, ya sea con tu tiempo, impulsando
-              talento joven o mediante donativos deducibles.
+              Elige la ruta que mejor refleja tu forma de aportar: sumando tu tiempo y recursos a
+              causas verificadas o impulsando iniciativas lideradas por jóvenes.
             </p>
           </GsapReveal>
 

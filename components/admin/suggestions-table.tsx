@@ -56,10 +56,6 @@ import type { SuggestionRow as Suggestion, SuggestionsTableProps as Props } from
 
 import { SUGG_STATUS_CONFIG, CATEGORY_LABELS } from '@/lib/constants'
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
 function formatRelativeDate(dateInput: string | Date): string {
   const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput
   const now = new Date()
@@ -79,29 +75,22 @@ function formatRelativeDate(dateInput: string | Date): string {
   })
 }
 
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
-
 export function SuggestionsTable({ suggestions, meta }: Props) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [isPending, startTransition] = useTransition()
   const [isFilteringStatus, startFilteringStatus] = useTransition()
 
-  // Search debounce
   const [searchInput, setSearchInput] = useState(searchParams.get('q') ?? '')
   const [isDebouncing, setIsDebouncing] = useState(false)
   const initialMount = useRef(true)
   const isSearchLoading = isPending || isDebouncing
 
-  // Detail dialog
   const [detailSuggestion, setDetailSuggestion] = useState<Suggestion | null>(null)
   const [actionType, setActionType] = useState<'approve' | 'reject' | null>(null)
   const [adminNotes, setAdminNotes] = useState('')
   const [isActionPending, setIsActionPending] = useState(false)
 
-  // ------ URL helpers ------
   const pushParams = useCallback(
     (params: Record<string, string | undefined>) => {
       const sp = new URLSearchParams(searchParams.toString())
@@ -122,7 +111,6 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
     [router, searchParams]
   )
 
-  // Debounced search
   useEffect(() => {
     if (initialMount.current) {
       initialMount.current = false
@@ -143,8 +131,6 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
   }
 
   const currentStatus = searchParams.get('status') ?? 'ALL'
-
-  // ------ Action handlers ------
 
   function openDetail(suggestion: Suggestion) {
     setDetailSuggestion(suggestion)
@@ -174,7 +160,6 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
       setActionType(null)
       setAdminNotes('')
 
-      // Refresh page data
       startTransition(() => {
         router.refresh()
       })
@@ -185,37 +170,37 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
     }
   }
 
-  // Using shared AdminPagination component
-
   return (
     <>
-      <section className="bg-card rounded-lg overflow-hidden border shadow-sm">
+      <section className="bg-[#FAF7F0] rounded-xl overflow-hidden border border-[#DFD5C0]">
         {/* Header */}
-        <div className="px-8 py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b bg-transparent">
+        <div className="px-6 sm:px-8 py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#DFD5C0]">
           <div className="space-y-1">
-            <h2 className="text-xl font-bold text-card-foreground">
-              Sugerencias de Organizaciones
+            <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#16587B]">
+              Curaduría
+            </p>
+            <h2 className="font-sans font-light text-2xl sm:text-[28px] text-[#0C354C] leading-tight">
+              Sugerencias de la{' '}
+              <span className="font-serif italic font-normal text-[#16587B]">comunidad</span>
             </h2>
-            <p className="text-sm text-muted-foreground">
-              Revisa y gestiona las organizaciones sugeridas por la comunidad.
+            <p className="text-sm text-[#0C354C]/70">
+              Revisa y valida organizaciones propuestas antes de pasarlas a borrador.
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            {/* Search */}
-            <form onSubmit={handleSearch} className="relative w-full md:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <form onSubmit={handleSearch} className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#0C354C]/50 size-4" />
               <Input
-                className="pl-10 pr-10 py-2 bg-muted border-none rounded-md text-sm w-full focus-visible:ring-1 focus-visible:ring-primary/50 focus-visible:ring-offset-0 transition-all"
+                className="pl-9 pr-9 py-2 bg-[#F5EEDD] border border-[#DFD5C0] rounded-[4px] text-sm w-full focus-visible:ring-1 focus-visible:ring-[#16587B] focus-visible:border-[#16587B] shadow-none"
                 placeholder="Buscar por nombre..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
               />
               {isSearchLoading && (
-                <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4 animate-spin" />
+                <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 text-[#16587B] size-4 animate-spin" />
               )}
             </form>
 
-            {/* Status Filter */}
             <Select
               value={currentStatus}
               onValueChange={(value) => {
@@ -231,7 +216,7 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
                 })
               }}
             >
-              <SelectTrigger className="w-40 bg-muted border-none text-sm">
+              <SelectTrigger className="w-40 bg-[#F5EEDD] border border-[#DFD5C0] rounded-[4px] text-sm text-[#0C354C]">
                 <SelectValue placeholder="Estado" />
               </SelectTrigger>
               <SelectContent>
@@ -247,29 +232,29 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
         {/* Table */}
         <div className="relative overflow-x-auto">
           {isFilteringStatus && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/50 backdrop-blur-[1px]">
-              <Loader2 className="h-8 w-8 text-primary animate-spin" />
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#FAF7F0]/70 backdrop-blur-[1px]">
+              <Loader2 className="size-8 text-[#16587B] animate-spin" />
             </div>
           )}
           <Table className="w-full text-left">
             <TableHeader>
-              <TableRow className="bg-muted/50 hover:bg-muted/50">
-                <TableHead className="px-8 py-4 font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+              <TableRow className="bg-[#F5EEDD]/80 hover:bg-[#F5EEDD]/80 border-b border-[#DFD5C0]">
+                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
                   Organización
                 </TableHead>
-                <TableHead className="px-8 py-4 font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
                   Categoría
                 </TableHead>
-                <TableHead className="px-8 py-4 font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
                   Ubicación
                 </TableHead>
-                <TableHead className="px-8 py-4 font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
                   Fecha
                 </TableHead>
-                <TableHead className="px-8 py-4 font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
                   Estado
                 </TableHead>
-                <TableHead className="px-8 py-4 font-semibold text-muted-foreground text-xs uppercase tracking-wider text-right">
+                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em] text-right">
                   Acciones
                 </TableHead>
               </TableRow>
@@ -277,11 +262,13 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
             <TableBody>
               {suggestions.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="px-8 py-16 text-center text-muted-foreground">
+                  <TableCell colSpan={6} className="px-8 py-16 text-center text-[#0C354C]/65">
                     <div className="flex flex-col items-center gap-2">
-                      <ClipboardList className="h-8 w-8 opacity-40" />
-                      <p className="text-sm font-medium">No se encontraron sugerencias</p>
-                      <p className="text-xs text-muted-foreground/70">
+                      <ClipboardList className="size-8 opacity-40" strokeWidth={1.5} />
+                      <p className="text-sm font-medium text-[#0C354C]">
+                        No se encontraron sugerencias
+                      </p>
+                      <p className="text-xs text-[#0C354C]/60">
                         Las sugerencias enviadas por la comunidad aparecerán aquí.
                       </p>
                     </div>
@@ -293,84 +280,84 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
                     SUGG_STATUS_CONFIG[suggestion.status] ?? SUGG_STATUS_CONFIG.PENDING
 
                   return (
-                    <TableRow key={suggestion.id} className="group">
-                      {/* Org Name + URL */}
-                      <TableCell className="px-8 py-5">
+                    <TableRow
+                      key={suggestion.id}
+                      className="group border-b border-[#DFD5C0]/70 hover:bg-[#F5EEDD]/50"
+                    >
+                      <TableCell className="px-6 sm:px-8 py-4">
                         <div className="flex flex-col min-w-0">
-                          <span className="font-bold text-sm text-foreground truncate">
+                          <span className="font-medium text-sm text-[#0C354C] truncate">
                             {suggestion.orgName}
                           </span>
                           <a
                             href={suggestion.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs text-muted-foreground truncate hover:text-primary transition-colors inline-flex items-center gap-1"
+                            className="text-xs text-[#16587B] truncate hover:underline inline-flex items-center gap-1"
                           >
-                            {suggestion.url.replace(/^https?:\/\//, '').substring(0, 30)}
-                            <ExternalLink className="h-3 w-3 shrink-0" />
+                            {suggestion.url.replace(/^https?:\/\//, '').substring(0, 32)}
+                            <ExternalLink className="size-3 shrink-0" />
                           </a>
                         </div>
                       </TableCell>
 
-                      {/* Category */}
-                      <TableCell className="px-8 py-5">
-                        <span className="px-3 py-1 bg-muted text-foreground text-[11px] font-bold rounded-full uppercase tracking-tighter">
+                      <TableCell className="px-6 sm:px-8 py-4">
+                        <span className="px-2.5 py-0.5 bg-[#EAE1CD] text-[#0C354C] font-mono text-[10px] font-medium rounded-[4px] uppercase tracking-[0.04em]">
                           {CATEGORY_LABELS[suggestion.category] || suggestion.category}
                         </span>
                       </TableCell>
 
-                      {/* Location */}
-                      <TableCell className="px-8 py-5">
-                        <span className="text-sm text-muted-foreground">{suggestion.location}</span>
+                      <TableCell className="px-6 sm:px-8 py-4">
+                        <span className="text-sm text-[#0C354C]/75">{suggestion.location}</span>
                       </TableCell>
 
-                      {/* Date */}
-                      <TableCell className="px-8 py-5">
-                        <span className="text-sm text-muted-foreground">
+                      <TableCell className="px-6 sm:px-8 py-4">
+                        <span className="font-mono text-xs tabular-nums text-[#0C354C]/65">
                           {formatRelativeDate(suggestion.createdAt)}
                         </span>
                       </TableCell>
 
-                      {/* Status */}
-                      <TableCell className="px-8 py-5">
+                      <TableCell className="px-6 sm:px-8 py-4">
                         <div className="flex items-center gap-2">
-                          <span className={`h-2 w-2 rounded-full ${statusCfg.dotColor}`} />
-                          <span className={`text-sm font-medium ${statusCfg.textColor}`}>
+                          <span className={`size-2 rounded-full ${statusCfg.dotColor}`} />
+                          <span className={`text-xs font-medium ${statusCfg.textColor}`}>
                             {statusCfg.label}
                           </span>
                         </div>
                       </TableCell>
 
-                      {/* Actions */}
-                      <TableCell className="px-8 py-5 text-right">
+                      <TableCell className="px-6 sm:px-8 py-4 text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="text-muted-foreground hover:text-foreground transition-colors"
+                              className="text-[#0C354C]/65 hover:text-[#0C354C] hover:bg-[#EAE1CD]"
                             >
-                              <MoreVertical className="h-4 w-4" />
+                              <MoreVertical className="size-4" />
                             </Button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-52">
+                          <DropdownMenuContent
+                            align="end"
+                            className="w-52 bg-[#FAF7F0] border-[#DFD5C0]"
+                          >
                             <DropdownMenuItem onClick={() => openDetail(suggestion)}>
-                              <Eye className="h-4 w-4 mr-2" />
-                              Ver Detalles
+                              <Eye className="size-4 mr-2" />
+                              Ver detalles
                             </DropdownMenuItem>
 
                             {suggestion.status === 'PENDING' && (
                               <>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem onClick={() => openAction(suggestion, 'approve')}>
-                                  <CheckCircle2 className="h-4 w-4 mr-2 text-emerald-600" />
+                                  <CheckCircle2 className="size-4 mr-2 text-[#1E8E68]" />
                                   Aprobar
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
-                                  className="text-red-600 focus:text-red-600"
+                                  className="text-[#C84B31] focus:text-[#C84B31]"
                                   onClick={() => openAction(suggestion, 'reject')}
                                 >
-                                  <XCircle className="h-4 w-4 mr-2" />
+                                  <XCircle className="size-4 mr-2" />
                                   Rechazar
                                 </DropdownMenuItem>
                               </>
@@ -386,11 +373,9 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
           </Table>
         </div>
 
-        {/* Pagination */}
         <AdminPagination meta={meta} />
       </section>
 
-      {/* Detail / Action Dialog */}
       <Dialog
         open={!!detailSuggestion}
         onOpenChange={(open) => {
@@ -401,89 +386,88 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
           }
         }}
       >
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg bg-[#FAF7F0] border-[#DFD5C0] shadow-none rounded-xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              {actionType === 'approve' && <CheckCircle2 className="h-5 w-5 text-emerald-600" />}
-              {actionType === 'reject' && <XCircle className="h-5 w-5 text-red-600" />}
-              {!actionType && <FileText className="h-5 w-5 text-primary" />}
+            <DialogTitle className="flex items-center gap-2 font-sans font-light text-2xl text-[#0C354C]">
+              {actionType === 'approve' && <CheckCircle2 className="size-5 text-[#1E8E68]" />}
+              {actionType === 'reject' && <XCircle className="size-5 text-[#C84B31]" />}
+              {!actionType && <FileText className="size-5 text-[#16587B]" />}
               {actionType === 'approve'
-                ? 'Aprobar Sugerencia'
+                ? 'Aprobar sugerencia'
                 : actionType === 'reject'
-                  ? 'Rechazar Sugerencia'
-                  : 'Detalle de Sugerencia'}
+                  ? 'Rechazar sugerencia'
+                  : 'Detalle de sugerencia'}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-[#0C354C]/70 text-sm">
               {actionType === 'approve'
                 ? 'Se creará una organización en borrador con estos datos.'
                 : actionType === 'reject'
-                  ? 'Esta sugerencia será rechazada permanentemente.'
-                  : 'Información completa de la sugerencia.'}
+                  ? 'Esta sugerencia quedará registrada como rechazada.'
+                  : 'Información completa enviada por la comunidad.'}
             </DialogDescription>
           </DialogHeader>
 
           {detailSuggestion && (
             <div className="space-y-4 py-2">
-              {/* Info cards */}
-              <div className="bg-muted/50 rounded-xl p-4 space-y-3">
+              <div className="bg-[#F5EEDD] border border-[#DFD5C0] rounded-xl p-4 space-y-3">
                 <div className="flex items-start gap-3">
-                  <ClipboardList className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                  <ClipboardList className="size-4 text-[#16587B] mt-0.5 shrink-0" />
                   <div>
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <p className="text-[11px] font-medium text-[#0C354C]/60 uppercase tracking-[0.06em]">
                       Organización
                     </p>
-                    <p className="text-sm font-bold text-foreground">{detailSuggestion.orgName}</p>
+                    <p className="text-sm font-medium text-[#0C354C]">{detailSuggestion.orgName}</p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="flex items-start gap-3">
-                    <Tag className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                    <Tag className="size-4 text-[#16587B] mt-0.5 shrink-0" />
                     <div>
-                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                      <p className="text-[11px] font-medium text-[#0C354C]/60 uppercase tracking-[0.06em]">
                         Categoría
                       </p>
-                      <p className="text-sm text-foreground">
+                      <p className="text-sm text-[#0C354C]">
                         {CATEGORY_LABELS[detailSuggestion.category] || detailSuggestion.category}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
-                    <MapPin className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                    <MapPin className="size-4 text-[#16587B] mt-0.5 shrink-0" />
                     <div>
-                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                      <p className="text-[11px] font-medium text-[#0C354C]/60 uppercase tracking-[0.06em]">
                         Ubicación
                       </p>
-                      <p className="text-sm text-foreground">{detailSuggestion.location}</p>
+                      <p className="text-sm text-[#0C354C]">{detailSuggestion.location}</p>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Globe className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                  <div>
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  <Globe className="size-4 text-[#16587B] mt-0.5 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-medium text-[#0C354C]/60 uppercase tracking-[0.06em]">
                       URL
                     </p>
                     <a
                       href={detailSuggestion.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-primary hover:underline inline-flex items-center gap-1"
+                      className="text-sm text-[#16587B] hover:underline inline-flex items-center gap-1 break-all"
                     >
                       {detailSuggestion.url}
-                      <ExternalLink className="h-3 w-3" />
+                      <ExternalLink className="size-3 shrink-0" />
                     </a>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Clock className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                  <Clock className="size-4 text-[#16587B] mt-0.5 shrink-0" />
                   <div>
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <p className="text-[11px] font-medium text-[#0C354C]/60 uppercase tracking-[0.06em]">
                       Fecha de envío
                     </p>
-                    <p className="text-sm text-foreground">
+                    <p className="font-mono text-xs tabular-nums text-[#0C354C]">
                       {new Date(detailSuggestion.createdAt).toLocaleDateString('es-MX', {
                         day: 'numeric',
                         month: 'long',
@@ -496,21 +480,19 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
                 </div>
               </div>
 
-              {/* Description */}
               <div className="space-y-1.5">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <p className="text-[11px] font-medium text-[#0C354C]/60 uppercase tracking-[0.06em]">
                   Descripción
                 </p>
-                <p className="text-sm text-foreground leading-relaxed bg-muted/30 rounded-lg p-3">
+                <p className="text-sm text-[#0C354C] leading-relaxed bg-[#F5EEDD]/60 border border-[#DFD5C0] rounded-xl p-3">
                   {detailSuggestion.description}
                 </p>
               </div>
 
-              {/* Status (if already reviewed) */}
               {detailSuggestion.status !== 'PENDING' && (
-                <div className="flex items-center gap-2 py-2 px-3 rounded-lg bg-muted/30">
+                <div className="flex items-center gap-2 py-2 px-3 rounded-xl bg-[#F5EEDD] border border-[#DFD5C0]">
                   <span
-                    className={`h-2 w-2 rounded-full ${SUGG_STATUS_CONFIG[detailSuggestion.status]?.dotColor}`}
+                    className={`size-2 rounded-full ${SUGG_STATUS_CONFIG[detailSuggestion.status]?.dotColor}`}
                   />
                   <span
                     className={`text-sm font-medium ${SUGG_STATUS_CONFIG[detailSuggestion.status]?.textColor}`}
@@ -518,17 +500,16 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
                     {SUGG_STATUS_CONFIG[detailSuggestion.status]?.label}
                   </span>
                   {detailSuggestion.adminNotes && (
-                    <span className="text-xs text-muted-foreground ml-2">
+                    <span className="text-xs text-[#0C354C]/70 ml-2">
                       — {detailSuggestion.adminNotes}
                     </span>
                   )}
                 </div>
               )}
 
-              {/* Admin notes input (for approve/reject) */}
               {actionType && detailSuggestion.status === 'PENDING' && (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  <label className="text-[11px] font-medium text-[#0C354C]/60 uppercase tracking-[0.06em]">
                     Notas del admin (opcional)
                   </label>
                   <Textarea
@@ -539,7 +520,7 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
                     }
                     value={adminNotes}
                     onChange={(e) => setAdminNotes(e.target.value)}
-                    className="min-h-[80px]"
+                    className="min-h-[80px] bg-[#F5EEDD] border-[#DFD5C0]"
                   />
                 </div>
               )}
@@ -551,17 +532,17 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
               <div className="flex gap-2 w-full">
                 <Button
                   variant="outline"
-                  className="flex-1"
+                  className="flex-1 rounded-[4px] border-[#DFD5C0] text-[#0C354C]"
                   onClick={() => setActionType('reject')}
                 >
-                  <XCircle className="h-4 w-4 mr-2 text-red-600" />
+                  <XCircle className="size-4 mr-2 text-[#C84B31]" />
                   Rechazar
                 </Button>
                 <Button
-                  className="flex-1 bg-emerald-600 hover:bg-emerald-700 "
+                  className="flex-1 rounded-[4px] bg-[#1E8E68] hover:bg-[#1E8E68]/90 text-white"
                   onClick={() => setActionType('approve')}
                 >
-                  <CheckCircle2 className="h-4 w-4 mr-2" />
+                  <CheckCircle2 className="size-4 mr-2" />
                   Aprobar
                 </Button>
               </div>
@@ -571,33 +552,33 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
               <div className="flex gap-2 w-full">
                 <Button
                   variant="outline"
-                  className="flex-1"
+                  className="flex-1 rounded-[4px] border-[#DFD5C0]"
                   onClick={() => setActionType(null)}
                   disabled={isActionPending}
                 >
                   Cancelar
                 </Button>
                 <Button
-                  className={`flex-1 ${
+                  className={`flex-1 rounded-[4px] text-white ${
                     actionType === 'approve'
-                      ? 'bg-emerald-600 hover:bg-emerald-700 '
-                      : 'bg-red-600 hover:bg-red-700 '
+                      ? 'bg-[#1E8E68] hover:bg-[#1E8E68]/90'
+                      : 'bg-[#C84B31] hover:bg-[#C84B31]/90'
                   }`}
                   onClick={handleAction}
                   disabled={isActionPending}
                 >
                   {isActionPending ? (
-                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    <Loader2 className="size-4 animate-spin mr-2" />
                   ) : actionType === 'approve' ? (
-                    <CheckCircle2 className="h-4 w-4 mr-2" />
+                    <CheckCircle2 className="size-4 mr-2" />
                   ) : (
-                    <XCircle className="h-4 w-4 mr-2" />
+                    <XCircle className="size-4 mr-2" />
                   )}
                   {isActionPending
                     ? 'Procesando...'
                     : actionType === 'approve'
-                      ? 'Confirmar Aprobación'
-                      : 'Confirmar Rechazo'}
+                      ? 'Confirmar aprobación'
+                      : 'Confirmar rechazo'}
                 </Button>
               </div>
             )}

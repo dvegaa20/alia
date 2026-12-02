@@ -1,4 +1,4 @@
-import { getAdminCategories } from '@/server/actions'
+import { getAdminCategories } from '@/server/queries/categories'
 import { CategoriesTable } from '@/components/admin/categories-table'
 
 export const metadata = {

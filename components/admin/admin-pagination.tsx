@@ -21,7 +21,6 @@ export function AdminPagination({ meta, onPageChange }: AdminPaginationProps) {
   const end = Math.min(page * limit, total)
 
   function pushParams(updates: Record<string, string>) {
-    // If it's a client-side only table, use the callback instead of URL routing
     if (onPageChange && updates.page) {
       onPageChange(Number(updates.page))
       return
@@ -35,35 +34,38 @@ export function AdminPagination({ meta, onPageChange }: AdminPaginationProps) {
   }
 
   return (
-    <div className="px-8 py-4 flex items-center justify-between border-t border-border">
-      <span className="text-xs text-muted-foreground">
-        Mostrando {start} a {end} de {total} resultados
+    <div className="px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#DFD5C0]">
+      <span className="font-mono text-xs tabular-nums text-[#0C354C]/65">
+        Mostrando {start}–{end} de {total} resultados
       </span>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         <button
+          type="button"
           disabled={page <= 1}
           onClick={() => pushParams({ page: String(page - 1) })}
-          className="px-3 py-1 rounded border-none bg-muted text-muted-foreground hover:bg-muted/80 transition-colors text-xs disabled:cursor-not-allowed disabled:opacity-50"
+          className="px-3 py-1 rounded-[4px] border border-[#DFD5C0] bg-[#F5EEDD] text-[#0C354C] hover:bg-[#EAE1CD] transition-colors font-mono text-xs disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
         >
           &lt;
         </button>
         {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
           <button
+            type="button"
             key={p}
             onClick={() => pushParams({ page: String(p) })}
-            className={`px-3 py-1 rounded border-none transition-colors text-xs ${
+            className={`px-3 py-1 rounded-[4px] transition-colors font-mono text-xs tabular-nums cursor-pointer ${
               p === page
-                ? 'bg-muted text-foreground font-bold'
-                : 'text-muted-foreground hover:bg-muted'
+                ? 'bg-[#16587B] text-white font-medium'
+                : 'text-[#0C354C]/75 hover:bg-[#EAE1CD]'
             }`}
           >
             {p}
           </button>
         ))}
         <button
+          type="button"
           disabled={page >= totalPages}
           onClick={() => pushParams({ page: String(page + 1) })}
-          className="px-3 py-1 rounded border-none bg-muted text-muted-foreground hover:bg-muted/80 transition-colors text-xs disabled:cursor-not-allowed disabled:opacity-50"
+          className="px-3 py-1 rounded-[4px] border border-[#DFD5C0] bg-[#F5EEDD] text-[#0C354C] hover:bg-[#EAE1CD] transition-colors font-mono text-xs disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
         >
           &gt;
         </button>

@@ -1,13 +1,10 @@
 // Layout
 export { Navbar } from './layout/navbar'
 export { Footer } from './layout/footer'
-export { FooterCTA } from './layout/footer-cta'
 
 // Home
 export { HeroSection } from './home/hero-section'
 export { HeroVideoCarousel } from './home/hero-video-carousel'
-export { CategoryFilters } from './home/category-filters'
-export { CategoryCarousel } from './home/category-carousel'
 export { UrgentNeedsSection } from './home/urgent-needs-section'
 export { AudiencePathsSection } from './home/audience-paths-section'
 export { ReachSection } from './home/reach-section'

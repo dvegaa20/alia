@@ -48,4 +48,6 @@ export interface SidebarFiltersProps {
   activeState?: string
   activeCity?: string
   activeVerified?: boolean
+  activeDonataria?: boolean
+  totalResults?: number
 }

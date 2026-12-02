@@ -1,9 +1,7 @@
 import type { Metadata } from 'next'
 import { Inter_Tight, Newsreader, JetBrains_Mono } from 'next/font/google'
 import { Toaster } from '@/components/ui/sonner'
-import { SmoothScrolling } from '@/components/providers/smooth-scrolling'
 import { WebsiteJsonLd } from '@/components/seo/json-ld'
-import { GoogleAnalytics } from '@next/third-parties/google'
 import './globals.css'
 
 const interTight = Inter_Tight({
@@ -57,10 +55,9 @@ export default function RootLayout({
         <WebsiteJsonLd />
       </head>
       <body className="font-sans antialiased bg-background text-foreground">
-        <SmoothScrolling>{children}</SmoothScrolling>
+        {children}
         <Toaster position="bottom-right" richColors closeButton />
       </body>
-      <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID as string} />
     </html>
   )
 }

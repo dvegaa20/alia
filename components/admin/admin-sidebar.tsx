@@ -21,7 +21,7 @@ export function AdminSidebar({ pendingCount = 0 }: { pendingCount?: number }) {
 
   const routes = [
     {
-      label: 'Dashboard',
+      label: 'Organizaciones',
       icon: LayoutDashboard,
       href: '/admin',
     },
@@ -44,18 +44,23 @@ export function AdminSidebar({ pendingCount = 0 }: { pendingCount?: number }) {
   ]
 
   return (
-    <Sidebar className="border-r-0">
-      <SidebarHeader className="px-6 py-8 flex flex-col gap-1">
-        <Link href="/" className="mb-2 inline-flex w-fit items-center hover:opacity-80 transition-opacity">
-          <AliaLogo className="h-9 origin-bottom-left scale-[1.8]" />
+    <Sidebar className="border-r border-[#84B3CE]/15 bg-[#0C354C] text-[#F5EEDD]">
+      <SidebarHeader className="px-6 py-7 flex flex-col gap-1 border-b border-[#84B3CE]/15">
+        <Link
+          href="/"
+          className="mb-3 inline-flex w-fit items-center hover:opacity-85 transition-opacity"
+        >
+          <AliaLogo className="h-9 origin-bottom-left scale-[1.7]" />
         </Link>
-        <span className="text-lg font-bold text-sidebar-foreground">Admin Panel</span>
-        <span className="text-xs font-medium text-sidebar-foreground/70 tracking-wide uppercase truncate">
-          {user?.fullName || user?.firstName || 'Digital Curator'}
+        <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#A8CBE0]">
+          Panel de Curaduría
+        </span>
+        <span className="font-sans text-sm font-medium text-white truncate">
+          {user?.fullName || user?.firstName || 'Equipo Alia'}
         </span>
       </SidebarHeader>
 
-      <SidebarContent className="px-3">
+      <SidebarContent className="px-3 py-4">
         <SidebarMenu className="flex flex-col gap-1">
           {routes.map((route) => {
             const isActive =
@@ -68,14 +73,17 @@ export function AdminSidebar({ pendingCount = 0 }: { pendingCount?: number }) {
                   href={route.href}
                   className={
                     isActive
-                      ? 'flex w-full items-center gap-3 px-4 py-3 text-sidebar-accent-foreground font-semibold border-r-4 border-sidebar-primary bg-sidebar-accent rounded-lg text-sm'
-                      : 'flex w-full items-center gap-3 px-4 py-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors duration-200 rounded-lg font-medium text-sm'
+                      ? 'flex w-full items-center gap-3 px-4 py-3 text-white font-medium border-l-2 border-[#84B3CE] bg-[#124866] rounded-[4px] text-sm transition-colors'
+                      : 'flex w-full items-center gap-3 px-4 py-3 text-[#F5EEDD]/80 hover:bg-[#124866]/60 hover:text-white transition-colors duration-200 rounded-[4px] font-normal text-sm'
                   }
                 >
-                  <route.icon className="h-5 w-5" />
+                  <route.icon
+                    className={`size-4 shrink-0 ${isActive ? 'text-[#84B3CE]' : 'text-[#A8CBE0]/75'}`}
+                    strokeWidth={1.75}
+                  />
                   <span className="flex-1">{route.label}</span>
                   {'badge' in route && route.badge !== undefined && route.badge > 0 && (
-                    <span className="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 bg-red-500 text-[11px] font-bold rounded-full animate-pulse">
+                    <span className="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 bg-[#C84B31] text-white font-mono text-[11px] font-medium tabular-nums rounded-full">
                       {route.badge > 99 ? '99+' : route.badge}
                     </span>
                   )}
@@ -86,13 +94,16 @@ export function AdminSidebar({ pendingCount = 0 }: { pendingCount?: number }) {
         </SidebarMenu>
       </SidebarContent>
 
-      <SidebarFooter className="p-3 border-t border-border bg-sidebar-accent/30">
+      <SidebarFooter className="p-3 border-t border-[#84B3CE]/15">
         <SidebarMenu className="flex flex-col gap-1">
           <SidebarMenuItem>
             <SignOutButton redirectUrl="/">
-              <button className="flex w-full items-center gap-3 px-4 py-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors duration-200 rounded-lg font-medium text-sm">
-                <LogOut className="h-5 w-5" />
-                Cerrar Sesión
+              <button
+                type="button"
+                className="flex w-full items-center gap-3 px-4 py-3 text-[#F5EEDD]/80 hover:bg-[#124866]/70 hover:text-white transition-colors duration-200 rounded-[4px] font-medium text-sm cursor-pointer"
+              >
+                <LogOut className="size-4 text-[#A8CBE0]" strokeWidth={1.75} />
+                Cerrar sesión
               </button>
             </SignOutButton>
           </SidebarMenuItem>

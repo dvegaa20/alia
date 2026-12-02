@@ -18,6 +18,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { upsertAdminCategory } from '@/server/actions'
+import { INPUT_CX, LABEL_CX } from '@/lib/styles'
 
 const categorySchema = z.object({
   id: z.string().optional(),
@@ -44,7 +45,6 @@ export function CategoryFormDialog({ open, onOpenChange, initialData }: Props) {
       name: initialData?.name || '',
       description: initialData?.description || '',
     },
-    // Reset form when initialData changes
     values: initialData || { id: '', name: '', description: '' },
   })
 
@@ -53,10 +53,8 @@ export function CategoryFormDialog({ open, onOpenChange, initialData }: Props) {
     startTransition(async () => {
       const res = await upsertAdminCategory(data)
       if (!res.success) {
-        // If it's a unique constraint error on slug, we could catch it specially,
-        // but for now display the generic message
         setError(
-          'Ocurrió un error al guardar la categoría. (Es posible que el nombre/slug ya exista)'
+          'Ocurrió un error al guardar la categoría. (Es posible que el nombre o slug ya exista)'
         )
         return
       }
@@ -67,27 +65,32 @@ export function CategoryFormDialog({ open, onOpenChange, initialData }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[460px] bg-[#FAF7F0] border-[#DFD5C0] shadow-none rounded-xl">
         <DialogHeader>
-          <DialogTitle>{initialData ? 'Editar Categoría' : 'Nueva Categoría'}</DialogTitle>
-          <DialogDescription>
+          <DialogTitle className="font-sans font-light text-2xl text-[#0C354C]">
+            {initialData ? 'Editar categoría' : 'Nueva categoría'}
+          </DialogTitle>
+          <DialogDescription className="text-[#0C354C]/70 text-sm">
             {initialData
               ? 'Modifica los detalles de la categoría. El slug se actualizará automáticamente.'
               : 'Ingresa el nombre de la nueva categoría. El slug se generará automáticamente.'}
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="pt-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="pt-2">
           <FieldGroup>
             <Controller
               name="name"
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="category-name">Nombre *</FieldLabel>
+                  <FieldLabel htmlFor="category-name" className={LABEL_CX}>
+                    Nombre *
+                  </FieldLabel>
                   <Input
                     placeholder="Ej. Medio Ambiente"
                     disabled={isPending}
+                    className={INPUT_CX}
                     {...field}
                     id="category-name"
                     aria-invalid={fieldState.invalid}
@@ -102,10 +105,12 @@ export function CategoryFormDialog({ open, onOpenChange, initialData }: Props) {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="category-description">Descripción (Opcional)</FieldLabel>
+                  <FieldLabel htmlFor="category-description" className={LABEL_CX}>
+                    Descripción (Opcional)
+                  </FieldLabel>
                   <Textarea
                     placeholder="Breve descripción de la categoría..."
-                    className="resize-none"
+                    className={`${INPUT_CX} resize-none min-h-24`}
                     disabled={isPending}
                     {...field}
                     id="category-description"
@@ -116,7 +121,7 @@ export function CategoryFormDialog({ open, onOpenChange, initialData }: Props) {
               )}
             />
 
-            {error && <p className="text-sm font-medium text-destructive">{error}</p>}
+            {error && <p className="text-sm font-medium text-[#C84B31]">{error}</p>}
 
             <div className="flex justify-end pt-4 gap-2">
               <Button
@@ -124,11 +129,16 @@ export function CategoryFormDialog({ open, onOpenChange, initialData }: Props) {
                 variant="outline"
                 onClick={() => onOpenChange(false)}
                 disabled={isPending}
+                className="rounded-[4px] border-[#DFD5C0] text-[#0C354C] hover:bg-[#EAE1CD]"
               >
                 Cancelar
               </Button>
-              <Button type="submit" disabled={isPending}>
-                {isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              <Button
+                type="submit"
+                disabled={isPending}
+                className="rounded-[4px] bg-[#16587B] hover:bg-[#0C354C] text-white"
+              >
+                {isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
                 {initialData ? 'Guardar cambios' : 'Crear categoría'}
               </Button>
             </div>

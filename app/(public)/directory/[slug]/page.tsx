@@ -1,17 +1,10 @@
 import { notFound } from 'next/navigation'
 import { type Metadata } from 'next'
 import { cache } from 'react'
-import { HeroCover, OrgHeader, OrgTabs } from '@/components/public'
-import { OrganizationProfileJsonLd } from '@/components/seo/json-ld'
-import { getOrgBySlug } from '@/server/actions'
-import type {
-  NeedItem,
-  VolunteeringInfo,
-  OrgEventItem,
-  ImpactHighlight,
-  ImpactTestimony,
-  OfficeHours,
-} from '@/types'
+import { ContactSidebar, HeroCover, OrgHeader, OrgTabs } from '@/components/public'
+import { BreadcrumbJsonLd, OrganizationProfileJsonLd } from '@/components/seo/json-ld'
+import { getOrgBySlug } from '@/server/queries/organizations'
+import { parseOrganizationJson } from '@/lib/schemas'
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -54,6 +47,7 @@ export default async function OrganizationProfilePage({ params }: PageProps) {
   }
 
   const locationString = org.location ? `${org.location.city}, ${org.location.state}` : 'México'
+  const parsed = parseOrganizationJson(org)
 
   return (
     <div
@@ -61,6 +55,14 @@ export default async function OrganizationProfilePage({ params }: PageProps) {
       className="pt-28 pb-20 max-w-[1440px] mx-auto px-6 md:px-10 lg:px-14"
     >
       <OrganizationProfileJsonLd org={org} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: 'Inicio', path: '/' },
+          { name: 'Directorio', path: '/directory' },
+          { name: org.name, path: `/directory/${org.slug}` },
+        ]}
+      />
+
       <HeroCover
         coverImageUrl={org.coverImageUrl || '/images/landscape3.jpg'}
         logoUrl={org.logoUrl || ''}
@@ -72,47 +74,50 @@ export default async function OrganizationProfilePage({ params }: PageProps) {
         verified={org.verified}
         causeType={org.causeType as 'ONG' | 'YOUTH_INITIATIVE'}
         isDonatariaAutorizada={org.isDonatariaAutorizada}
+        foundedYear={org.foundedYear}
         categories={org.categories || []}
         orgId={org.id}
         donationLink={org.donationLink}
       />
 
-      <OrgTabs
-        name={org.name}
-        fullDescription={org.fullDescription}
-        galleryImages={org.galleryImages || []}
-        email={org.email}
-        phone={org.phone}
-        whatsapp={org.whatsapp}
-        address={org.address}
-        website={org.website}
-        location={locationString}
-        coordinates={
-          org.location?.latitude && org.location?.longitude
-            ? { lat: org.location.latitude, lng: org.location.longitude }
-            : null
-        }
-        googleMapsUrl={org.location?.googleMapsUrl}
-        impactCurrent={org.impactCurrent}
-        impactGoal={org.impactGoal}
-        impactType={org.impactType}
-        relevantLinks={org.relevantLinks || []}
-        needs={(org.needs ?? undefined) as unknown as NeedItem[] | undefined}
-        howToDonate={org.howToDonate}
-        isDonatariaAutorizada={org.isDonatariaAutorizada}
-        causeType={org.causeType as 'ONG' | 'YOUTH_INITIATIVE'}
-        volunteering={(org.volunteering ?? undefined) as unknown as VolunteeringInfo | undefined}
-        events={(org.events ?? undefined) as unknown as OrgEventItem[] | undefined}
-        impactHighlights={
-          (org.impactHighlights ?? undefined) as unknown as ImpactHighlight[] | undefined
-        }
-        impactTestimony={
-          (org.impactTestimony ?? undefined) as unknown as ImpactTestimony | undefined
-        }
-        foundedYear={org.foundedYear}
-        officeHours={(org.officeHours ?? undefined) as unknown as OfficeHours | undefined}
-        verified={org.verified}
-      />
+      <div className="mt-10 grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-10 lg:gap-12 items-start">
+        <div className="min-w-0">
+          <OrgTabs
+            name={org.name}
+            shortDescription={org.shortDescription}
+            fullDescription={org.fullDescription}
+            galleryImages={org.galleryImages || []}
+            whatsapp={org.whatsapp}
+            address={org.address}
+            location={locationString}
+            coordinates={
+              org.location?.latitude != null && org.location?.longitude != null
+                ? { lat: org.location.latitude, lng: org.location.longitude }
+                : null
+            }
+            googleMapsUrl={org.location?.googleMapsUrl}
+            needs={parsed.needs}
+            howToDonate={org.howToDonate}
+            isDonatariaAutorizada={org.isDonatariaAutorizada}
+            volunteering={parsed.volunteering}
+            events={parsed.events}
+            impactTestimony={parsed.impactTestimony}
+            officeHours={parsed.officeHours}
+          />
+        </div>
+
+        <ContactSidebar
+          orgName={org.name}
+          location={locationString}
+          address={org.address}
+          googleMapsUrl={org.location?.googleMapsUrl}
+          email={org.email}
+          phone={org.phone}
+          whatsapp={org.whatsapp}
+          website={org.website}
+          socialLinks={org.socialLinks || []}
+        />
+      </div>
     </div>
   )
 }

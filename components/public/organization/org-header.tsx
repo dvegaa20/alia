@@ -2,16 +2,19 @@
 
 import Link from 'next/link'
 import { motion } from 'framer-motion'
+import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { ArrowLeft, BadgeCheck, Heart, Sparkles } from 'lucide-react'
+import { ArrowLeft, BadgeCheck, Calendar, Heart, Share2, Sparkles } from 'lucide-react'
 import { trackDonationClick } from '@/server/actions'
+import { trackSocialLead } from '@/lib/analytics'
 
 interface OrgHeaderProps {
   name: string
   verified: boolean
   causeType?: 'ONG' | 'YOUTH_INITIATIVE'
   isDonatariaAutorizada?: boolean
+  foundedYear?: number | null
   categories: { id: string; name: string }[]
   donationLink?: string | null
   orgId: string
@@ -22,12 +25,37 @@ export function OrgHeader({
   verified,
   causeType,
   isDonatariaAutorizada,
+  foundedYear,
   categories,
   donationLink,
   orgId,
 }: OrgHeaderProps) {
-  const handleDonateClick = async () => {
+  const handleDonateClick = () => {
+    trackSocialLead('click_donate', name)
     trackDonationClick(orgId).catch(() => {})
+  }
+
+  const handleShare = async () => {
+    trackSocialLead('share_org', name)
+    if (typeof window === 'undefined') return
+
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({ title: name, url: window.location.href })
+        return
+      } catch {
+        // Ignore abort or fall through to clipboard
+      }
+    }
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(window.location.href)
+        toast.success('Enlace copiado al portapapeles')
+      } catch {
+        toast.error('No se pudo copiar el enlace')
+      }
+    }
   }
 
   return (
@@ -41,7 +69,7 @@ export function OrgHeader({
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <Link
             href="/directory"
-            className="inline-flex items-center gap-2 text-foreground-muted hover:text-primary transition-colors  text-xs font-medium uppercase tracking-[0.04em] group"
+            className="inline-flex items-center gap-2 text-foreground-muted hover:text-primary transition-colors text-xs font-medium uppercase tracking-[0.04em] group"
           >
             <ArrowLeft
               className="size-4 transition-transform group-hover:-translate-x-1"
@@ -51,20 +79,26 @@ export function OrgHeader({
           </Link>
 
           <div className="flex items-center gap-2 flex-wrap">
+            {foundedYear && (
+              <Badge className="bg-surface text-foreground-secondary border border-border px-3 py-1 rounded-full font-mono text-[11px] font-medium uppercase tracking-[0.05em] h-auto gap-1.5 tabular-nums">
+                <Calendar className="size-3" strokeWidth={1.5} />
+                Desde {foundedYear}
+              </Badge>
+            )}
             {causeType === 'YOUTH_INITIATIVE' && (
-              <Badge className="bg-[#124866] text-[#84B3CE] border border-[#124866] px-3 py-1 rounded-full  text-[11px] font-medium uppercase tracking-[0.05em] h-auto gap-1.5">
+              <Badge className="bg-[#124866] text-[#84B3CE] border border-[#124866] px-3 py-1 rounded-full text-[11px] font-medium uppercase tracking-[0.05em] h-auto gap-1.5">
                 <Sparkles className="size-3.5" strokeWidth={1.5} />
                 Iniciativa Joven
               </Badge>
             )}
             {isDonatariaAutorizada && (
-              <Badge className="bg-[#1E8E68]/12 text-[#1E8E68] border border-[#1E8E68]/25 px-3 py-1 rounded-full  text-[11px] font-medium uppercase tracking-[0.05em] h-auto gap-1.5">
+              <Badge className="bg-[#1E8E68]/12 text-[#1E8E68] border border-[#1E8E68]/25 px-3 py-1 rounded-full text-[11px] font-medium uppercase tracking-[0.05em] h-auto gap-1.5">
                 <BadgeCheck className="size-3.5" strokeWidth={1.5} />
                 Donataria ISR
               </Badge>
             )}
             {verified && (
-              <Badge className="bg-[#1E8E68]/10 text-[#1E8E68] border border-[#1E8E68]/25 px-3 py-1 rounded-full  text-[11px] font-medium uppercase tracking-[0.05em] h-auto gap-1.5">
+              <Badge className="bg-[#1E8E68]/10 text-[#1E8E68] border border-[#1E8E68]/25 px-3 py-1 rounded-full text-[11px] font-medium uppercase tracking-[0.05em] h-auto gap-1.5">
                 <BadgeCheck className="size-3.5" strokeWidth={1.5} />
                 Verificada
               </Badge>
@@ -89,7 +123,7 @@ export function OrgHeader({
             {categories.map((cat) => (
               <Badge
                 key={cat.id}
-                className="bg-surface text-foreground-secondary border border-border px-3 py-1 h-auto rounded-full  text-xs font-medium uppercase tracking-[0.04em]"
+                className="bg-surface text-foreground-secondary border border-border px-3 py-1 h-auto rounded-full text-xs font-medium uppercase tracking-[0.04em]"
               >
                 {cat.name}
               </Badge>
@@ -97,19 +131,31 @@ export function OrgHeader({
           </div>
         </div>
 
-        {/* Donate CTA */}
-        {donationLink && (
+        {/* Donate + Share CTAs */}
+        <div className="flex items-center gap-3 self-start md:self-auto">
+          {donationLink && (
+            <Button
+              className="px-6 py-3 h-auto bg-primary hover:bg-primary-hover text-primary-foreground rounded-full font-sans font-medium text-[15px] transition-colors gap-2"
+              onClick={handleDonateClick}
+              asChild
+            >
+              <a href={donationLink} target="_blank" rel="noopener noreferrer">
+                <Heart className="size-4" strokeWidth={1.5} />
+                Hacer una donación
+              </a>
+            </Button>
+          )}
           <Button
-            className="px-6 py-3 h-auto bg-primary hover:bg-primary-hover text-primary-foreground rounded-full font-sans font-medium text-[15px] transition-colors gap-2 self-start md:self-auto"
-            onClick={handleDonateClick}
-            asChild
+            type="button"
+            variant="outline"
+            onClick={handleShare}
+            aria-label="Compartir perfil"
+            className="h-11 px-4 rounded-full border-border bg-surface text-foreground-secondary hover:border-rock-blue hover:text-primary gap-2"
           >
-            <a href={donationLink} target="_blank" rel="noopener noreferrer">
-              <Heart className="size-4" strokeWidth={1.5} />
-              Hacer una donación
-            </a>
+            <Share2 className="size-4" strokeWidth={1.5} />
+            <span className="text-sm font-medium">Compartir</span>
           </Button>
-        )}
+        </div>
       </motion.div>
     </section>
   )

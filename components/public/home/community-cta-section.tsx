@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { GsapReveal } from '@/components/public/motion/gsap-reveal'
 import { SectionTransition } from '@/components/public/motion/section-transition'
 import { SuggestOrgDialog } from '@/components/public/suggest/suggest-org-dialog'
+import { isOptimizableImageSrc } from '@/lib/image'
 import type { FeaturedTestimony } from '@/server/data/public-stats'
 
 interface CommunityCtaSectionProps {
@@ -31,6 +32,7 @@ export function CommunityCtaSection({ testimony }: CommunityCtaSectionProps) {
                   src={imageSrc}
                   alt={imageAlt}
                   fill
+                  unoptimized={!isOptimizableImageSrc(imageSrc)}
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover"
                 />

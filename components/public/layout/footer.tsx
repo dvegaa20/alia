@@ -37,7 +37,6 @@ const socialLinks = [
 export function Footer() {
   return (
     <footer data-nav-theme="dark" className="w-full bg-[#0C354C] text-[#F5EEDD]">
-
       <div className="max-w-[1440px] mx-auto px-6 md:px-10 lg:px-14 py-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
         <div className="space-y-3">
           <Link

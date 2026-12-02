@@ -15,7 +15,7 @@ export function ImpactHero({ stats, updatedLabel }: ImpactHeroProps) {
       icon: 'shield',
       label: 'Organizaciones verificadas',
       value: stats.verifiedOrgs,
-      href: '/directory?type=ONG',
+      href: '/directory?verified=true',
     },
     {
       key: 'youth',
@@ -41,10 +41,7 @@ export function ImpactHero({ stats, updatedLabel }: ImpactHeroProps) {
   ]
 
   return (
-    <section
-      data-nav-theme="light"
-      className="w-full bg-[#F5EEDD] pt-28 pb-16 lg:pt-36 lg:pb-24"
-    >
+    <section data-nav-theme="light" className="w-full bg-[#F5EEDD] pt-28 pb-16 lg:pt-36 lg:pb-24">
       <div className="max-w-[1440px] mx-auto px-6 md:px-10 lg:px-14">
         <GsapReveal className="text-center mb-10 space-y-4">
           <p className="text-xs font-medium uppercase tracking-[0.06em] text-[#16587B]">

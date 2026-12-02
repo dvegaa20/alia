@@ -8,16 +8,14 @@ interface ProseProps {
 }
 
 const sizeClasses = {
-  sm: 'prose-sm',
-  base: 'prose-base',
-  lg: 'prose-lg',
-  xl: 'prose-xl',
+  sm: 'text-sm',
+  base: 'text-[15px]',
+  lg: 'text-base',
+  xl: 'text-lg',
 }
 
 /**
- * Renders markdown content with consistent Tailwind Typography styling.
- * Safe by default — no dangerouslySetInnerHTML.
- * Supports bold, italic, lists, links, and line breaks from admin input.
+ * Renders markdown content with Tailwind v4 editorial styling and safe link sanitization.
  */
 export function Prose({ content, size = 'base', className }: ProseProps) {
   if (!content) return null
@@ -25,18 +23,34 @@ export function Prose({ content, size = 'base', className }: ProseProps) {
   return (
     <div
       className={cn(
-        'prose dark:prose-invert max-w-none',
-        'prose-p:text-foreground-secondary prose-p:leading-relaxed',
-        'prose-strong:text-foreground prose-strong:font-semibold',
-        'prose-a:text-primary prose-a:no-underline hover:prose-a:underline',
-        'prose-li:text-foreground-secondary',
-        'prose-headings:text-foreground prose-headings:font-sans prose-headings:font-semibold',
-        'prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5',
+        'max-w-none font-sans leading-relaxed text-foreground-secondary',
+        '[&_p]:text-foreground-secondary [&_p]:leading-relaxed [&_p+p]:mt-3.5',
+        '[&_strong]:text-foreground [&_strong]:font-semibold',
+        '[&_em]:italic',
+        '[&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1 [&_li]:text-foreground-secondary',
+        '[&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-5',
+        '[&_h1]:font-sans [&_h1]:font-semibold [&_h1]:text-foreground [&_h1]:mt-4 [&_h1]:mb-2',
+        '[&_h2]:font-sans [&_h2]:font-semibold [&_h2]:text-foreground [&_h2]:mt-4 [&_h2]:mb-2',
+        '[&_h3]:font-sans [&_h3]:font-semibold [&_h3]:text-foreground [&_h3]:mt-3 [&_h3]:mb-1.5',
+        '[&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-primary-hover',
         sizeClasses[size],
         className
       )}
     >
-      <ReactMarkdown>{content}</ReactMarkdown>
+      <ReactMarkdown
+        components={{
+          a: ({ href, children }) => {
+            const safeHref = href && /^https?:\/\/|^mailto:|^tel:/i.test(href) ? href : '#'
+            return (
+              <a href={safeHref} target="_blank" rel="noopener noreferrer">
+                {children}
+              </a>
+            )
+          },
+        }}
+      >
+        {content}
+      </ReactMarkdown>
     </div>
   )
 }
