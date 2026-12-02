@@ -77,11 +77,11 @@ export async function approveSuggestion(id: string, adminNotes?: string) {
     try {
       const suggestion = await prisma.suggestion.findUnique({ where: { id } })
       if (!suggestion) {
-        return { success: false, error: 'Suggestion not found' }
+        return { success: false, error: 'Sugerencia no encontrada.' }
       }
 
       if (suggestion.status !== SuggestionStatus.PENDING) {
-        return { success: false, error: 'Suggestion already reviewed' }
+        return { success: false, error: 'Esta sugerencia ya fue revisada.' }
       }
 
       const result = await prisma.$transaction(async (tx: TxClient) => {
@@ -155,10 +155,7 @@ export async function approveSuggestion(id: string, adminNotes?: string) {
       return { success: true, data: result }
     } catch (error) {
       console.error('[approveSuggestion] Error:', error)
-      if (error instanceof Error) {
-        return { success: false, error: error.message }
-      }
-      return { success: false, error: 'Failed to approve suggestion' }
+      return { success: false, error: 'No se pudo aprobar la sugerencia.' }
     }
   })
 }
@@ -171,11 +168,11 @@ export async function rejectSuggestion(id: string, adminNotes?: string) {
     try {
       const suggestion = await prisma.suggestion.findUnique({ where: { id } })
       if (!suggestion) {
-        return { success: false, error: 'Suggestion not found' }
+        return { success: false, error: 'Sugerencia no encontrada.' }
       }
 
       if (suggestion.status !== SuggestionStatus.PENDING) {
-        return { success: false, error: 'Suggestion already reviewed' }
+        return { success: false, error: 'Esta sugerencia ya fue revisada.' }
       }
 
       await prisma.$transaction(async (tx: TxClient) => {
@@ -201,7 +198,7 @@ export async function rejectSuggestion(id: string, adminNotes?: string) {
       return { success: true }
     } catch (error) {
       console.error('[rejectSuggestion] Error:', error)
-      return { success: false, error: 'Failed to reject suggestion' }
+      return { success: false, error: 'No se pudo rechazar la sugerencia.' }
     }
   })
 }

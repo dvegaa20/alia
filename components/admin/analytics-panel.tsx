@@ -50,9 +50,13 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   CREATE: 'Creación',
   UPDATE: 'Actualización',
   DELETE: 'Eliminación',
+  SOFT_DELETE: 'Archivada',
   UPDATE_STATUS: 'Cambio de estado',
+  TOGGLE_FEATURED: 'Destacada actualizada',
   APPROVE_SUGGESTION: 'Sugerencia aprobada',
   REJECT_SUGGESTION: 'Sugerencia rechazada',
+  SUGGESTION_APPROVED: 'Sugerencia aprobada',
+  SUGGESTION_REJECTED: 'Sugerencia rechazada',
 }
 
 function getChannels(breakdown: Ga4EventBreakdown) {

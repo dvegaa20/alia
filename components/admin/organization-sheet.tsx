@@ -42,8 +42,28 @@ import { Skeleton } from '@/components/ui/skeleton'
 import type { OrgWithAllRelations, OrganizationSheetProps } from '@/types'
 export type { OrgWithAllRelations }
 
-import { DEFAULT_OFFICE_HOURS, TAB_FIELD_MAP, TAB_LABELS, DAYS } from '@/lib/constants'
+import {
+  DEFAULT_OFFICE_HOURS,
+  TAB_FIELD_MAP,
+  TAB_LABELS,
+  ORG_FIELD_LABELS,
+  DAYS,
+} from '@/lib/constants'
 import { LABEL_CX, INPUT_CX } from '@/lib/styles'
+
+function countLeafErrors(err: unknown): number {
+  if (!err || typeof err !== 'object') return 0
+  if (Array.isArray(err)) {
+    return err.reduce((sum, item) => sum + countLeafErrors(item), 0)
+  }
+  const record = err as Record<string, unknown>
+  if (typeof record.message === 'string') return 1
+  return Object.entries(record).reduce((sum, [key, value]) => {
+    if (key === 'ref' || key === 'type' || !value || typeof value !== 'object') return sum
+    if ('nodeType' in (value as object)) return sum
+    return sum + countLeafErrors(value)
+  }, 0)
+}
 
 const SHEET_TAB_TRIGGER_CX =
   'rounded-[4px] px-4 py-2 text-xs sm:text-sm font-medium text-[#0C354C]/70 data-[state=active]:bg-[#16587B] data-[state=active]:text-white data-[state=active]:shadow-none transition-colors cursor-pointer whitespace-nowrap'
@@ -59,6 +79,7 @@ export function OrganizationSheet({
   const [isPending, setIsPending] = React.useState(false)
   const [savedSuccess, setSavedSuccess] = React.useState(false)
   const [slugManuallyEdited, setSlugManuallyEdited] = React.useState(false)
+  const [activeTab, setActiveTab] = React.useState<'proposito' | 'apoyar' | 'contacto'>('proposito')
 
   const defaultValues: OrgFormValues = React.useMemo(() => {
     if (!organization) {
@@ -182,6 +203,7 @@ export function OrganizationSheet({
     control,
     watch,
     setValue,
+    setError,
     reset,
     formState: { errors },
   } = useForm<OrgFormValues>({
@@ -195,6 +217,14 @@ export function OrganizationSheet({
   const nameValue = watch('name')
   const shortDescValue = watch('shortDescription') || ''
   const officeHoursWatch = watch('officeHours')
+  const statusValue = watch('status')
+  const featuredValue = watch('featured')
+
+  React.useEffect(() => {
+    if (statusValue !== 'PUBLISHED' && featuredValue) {
+      setValue('featured', false)
+    }
+  }, [statusValue, featuredValue, setValue])
 
   React.useEffect(() => {
     if (!organization?.id && !slugManuallyEdited && nameValue) {
@@ -207,6 +237,7 @@ export function OrganizationSheet({
       reset(defaultValues)
       setSavedSuccess(false)
       setSlugManuallyEdited(false)
+      setActiveTab('proposito')
     }
   }, [open, defaultValues, reset])
 
@@ -246,21 +277,44 @@ export function OrganizationSheet({
     name: 'events',
   })
 
+  function focusFirstInvalidField() {
+    setTimeout(() => {
+      const firstInvalid = document.querySelector(
+        '#org-form [data-invalid="true"], #org-form [aria-invalid="true"]'
+      )
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 60)
+  }
+
   function onFormError(formErrors: FieldErrors<OrgFormValues>) {
-    const tabsWithErrors = new Set<string>()
+    const tabOrder = ['proposito', 'apoyar', 'contacto'] as const
+    const fieldsByTab: Record<(typeof tabOrder)[number], string[]> = {
+      proposito: [],
+      apoyar: [],
+      contacto: [],
+    }
+
     Object.keys(formErrors).forEach((key) => {
-      const tab = TAB_FIELD_MAP[key]
-      if (tab) tabsWithErrors.add(tab)
+      const tab = TAB_FIELD_MAP[key] as (typeof tabOrder)[number] | undefined
+      if (tab && tab in fieldsByTab) {
+        fieldsByTab[tab].push(ORG_FIELD_LABELS[key] || key)
+      }
     })
 
-    const tabNames = Array.from(tabsWithErrors).map((t) => TAB_LABELS[t] || t)
+    const firstErrorTab = tabOrder.find((tab) => fieldsByTab[tab].length > 0)
+    if (firstErrorTab) {
+      setActiveTab(firstErrorTab)
+      focusFirstInvalidField()
+    }
+
+    const summaryParts = tabOrder
+      .filter((tab) => fieldsByTab[tab].length > 0)
+      .map((tab) => `${TAB_LABELS[tab] || tab}: ${fieldsByTab[tab].join(', ')}`)
 
     toast.error('Hay errores en el formulario', {
       description:
-        tabNames.length > 0
-          ? `Revisa los campos en: ${tabNames.join(', ')}`
-          : 'Revisa los campos marcados en rojo.',
-      duration: 5000,
+        summaryParts.length > 0 ? summaryParts.join(' · ') : 'Revisa los campos marcados en rojo.',
+      duration: 6000,
     })
   }
 
@@ -298,6 +352,21 @@ export function OrganizationSheet({
       setTimeout(() => setSavedSuccess(false), 2500)
     } else {
       console.error(result.error)
+      if (result.fieldErrors) {
+        let firstTab: 'proposito' | 'apoyar' | 'contacto' | null = null
+        Object.entries(result.fieldErrors).forEach(([field, message]) => {
+          setError(field as keyof OrgFormValues, { type: 'server', message })
+          const rootKey = field.split('.')[0]
+          const tab = TAB_FIELD_MAP[rootKey] as 'proposito' | 'apoyar' | 'contacto' | undefined
+          if (tab && !firstTab) {
+            firstTab = tab
+          }
+        })
+        if (firstTab) {
+          setActiveTab(firstTab)
+          focusFirstInvalidField()
+        }
+      }
       toast.error('Error al guardar', {
         description: result.error || 'Algo salió mal. Intenta de nuevo.',
         duration: 5000,
@@ -366,7 +435,11 @@ export function OrganizationSheet({
                 </div>
               </div>
             ) : (
-              <Tabs defaultValue="proposito" className="w-full">
+              <Tabs
+                value={activeTab}
+                onValueChange={(v) => setActiveTab(v as 'proposito' | 'apoyar' | 'contacto')}
+                className="w-full"
+              >
                 {/* Sticky Tab Bar */}
                 {(() => {
                   const errorKeys = Object.keys(errors)
@@ -377,7 +450,9 @@ export function OrganizationSheet({
                   }
                   errorKeys.forEach((key) => {
                     const tab = TAB_FIELD_MAP[key]
-                    if (tab && tab in tabErrors) tabErrors[tab]++
+                    if (tab && tab in tabErrors) {
+                      tabErrors[tab] += countLeafErrors(errors[key as keyof OrgFormValues]) || 1
+                    }
                   })
                   return (
                     <div className="sticky top-0 z-20 bg-[#FAF7F0]/95 backdrop-blur-sm border-b border-[#DFD5C0] px-6 sm:px-8 py-3 overflow-x-auto scrollbar-none">
@@ -411,24 +486,26 @@ export function OrganizationSheet({
                   {/* TAB 1: PROPÓSITO Y GENERAL */}
                   <TabsContent value="proposito" className="space-y-8 mt-0">
                     <div className="grid grid-cols-1 @md:grid-cols-2 gap-6">
-                      <Field>
+                      <Field data-invalid={Boolean(errors.name)}>
                         <FieldLabel className={LABEL_CX}>Nombre *</FieldLabel>
                         <FieldContent>
                           <Input
                             className={INPUT_CX}
                             placeholder="Ej. TECHO México"
+                            aria-invalid={Boolean(errors.name)}
                             {...register('name')}
                           />
                           <FieldError errors={[errors.name]} />
                         </FieldContent>
                       </Field>
 
-                      <Field>
+                      <Field data-invalid={Boolean(errors.slug)}>
                         <FieldLabel className={LABEL_CX}>Slug (URL amigable) *</FieldLabel>
                         <FieldContent>
                           <div className="flex items-center gap-2">
                             <Input
                               placeholder="techo-mexico"
+                              aria-invalid={Boolean(errors.slug)}
                               {...register('slug', {
                                 onChange: () => setSlugManuallyEdited(true),
                               })}
@@ -454,16 +531,20 @@ export function OrganizationSheet({
                         </FieldContent>
                       </Field>
 
-                      <Field className="@md:col-span-2">
+                      <Field
+                        className="@md:col-span-2"
+                        data-invalid={Boolean(errors.shortDescription)}
+                      >
                         <div className="flex items-center justify-between gap-2">
                           <FieldLabel className={LABEL_CX}>Descripción Corta *</FieldLabel>
                           <span className="font-mono text-[11px] tabular-nums text-[#0C354C]/60">
-                            {shortDescValue.length}/160
+                            {shortDescValue.length}/160 (mín. 10)
                           </span>
                         </div>
                         <FieldContent>
                           <Textarea
                             placeholder="Resumen de máximo 160 caracteres..."
+                            aria-invalid={Boolean(errors.shortDescription)}
                             {...register('shortDescription')}
                             maxLength={160}
                             className={INPUT_CX}
@@ -472,12 +553,16 @@ export function OrganizationSheet({
                         </FieldContent>
                       </Field>
 
-                      <Field className="@md:col-span-2">
+                      <Field
+                        className="@md:col-span-2"
+                        data-invalid={Boolean(errors.fullDescription)}
+                      >
                         <FieldLabel className={LABEL_CX}>Propósito / Historia completa</FieldLabel>
                         <FieldContent>
                           <Textarea
                             placeholder="Descripción detallada de la organización y su labor..."
                             className={`${INPUT_CX} min-h-36`}
+                            aria-invalid={Boolean(errors.fullDescription)}
                             {...register('fullDescription')}
                           />
                           <FieldDescription className="text-xs text-[#0C354C]/65 mt-1">
@@ -502,37 +587,40 @@ export function OrganizationSheet({
 
                     {/* Media & Metadata */}
                     <div className="grid grid-cols-1 @md:grid-cols-2 gap-6 pt-6 border-t border-[#DFD5C0]">
-                      <Field>
+                      <Field data-invalid={Boolean(errors.logoUrl)}>
                         <FieldLabel className={LABEL_CX}>URL del Logo</FieldLabel>
                         <FieldContent>
                           <Input
                             className={INPUT_CX}
                             placeholder="https://..."
+                            aria-invalid={Boolean(errors.logoUrl)}
                             {...register('logoUrl')}
                           />
                           <FieldError errors={[errors.logoUrl]} />
                         </FieldContent>
                       </Field>
 
-                      <Field>
+                      <Field data-invalid={Boolean(errors.coverImageUrl)}>
                         <FieldLabel className={LABEL_CX}>URL Imagen de Portada</FieldLabel>
                         <FieldContent>
                           <Input
                             className={INPUT_CX}
                             placeholder="https://..."
+                            aria-invalid={Boolean(errors.coverImageUrl)}
                             {...register('coverImageUrl')}
                           />
                           <FieldError errors={[errors.coverImageUrl]} />
                         </FieldContent>
                       </Field>
 
-                      <Field>
+                      <Field data-invalid={Boolean(errors.foundedYear)}>
                         <FieldLabel className={LABEL_CX}>Año de fundación</FieldLabel>
                         <FieldContent>
                           <Input
                             className={INPUT_CX}
                             type="number"
                             placeholder="Ej. 2016"
+                            aria-invalid={Boolean(errors.foundedYear)}
                             {...register('foundedYear', {
                               setValueAs: (v) =>
                                 v === '' || v === null || v === undefined ? undefined : Number(v),
@@ -542,7 +630,7 @@ export function OrganizationSheet({
                         </FieldContent>
                       </Field>
 
-                      <Field>
+                      <Field data-invalid={Boolean(errors.causeType)}>
                         <FieldLabel className={LABEL_CX}>Tipo de Causa</FieldLabel>
                         <FieldContent>
                           <Controller
@@ -550,7 +638,10 @@ export function OrganizationSheet({
                             name="causeType"
                             render={({ field }) => (
                               <Select onValueChange={field.onChange} value={field.value || 'ONG'}>
-                                <SelectTrigger className={INPUT_CX}>
+                                <SelectTrigger
+                                  className={INPUT_CX}
+                                  aria-invalid={Boolean(errors.causeType)}
+                                >
                                   <SelectValue placeholder="Selecciona tipo..." />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -571,7 +662,7 @@ export function OrganizationSheet({
 
                     {/* Status & Verification Switches */}
                     <div className="grid grid-cols-1 @md:grid-cols-2 @xl:grid-cols-4 gap-4 pt-6 border-t border-[#DFD5C0]">
-                      <Field>
+                      <Field data-invalid={Boolean(errors.status)}>
                         <FieldLabel className={LABEL_CX}>Estado</FieldLabel>
                         <FieldContent>
                           <Controller
@@ -579,7 +670,10 @@ export function OrganizationSheet({
                             name="status"
                             render={({ field }) => (
                               <Select onValueChange={field.onChange} value={field.value}>
-                                <SelectTrigger className={INPUT_CX}>
+                                <SelectTrigger
+                                  className={INPUT_CX}
+                                  aria-invalid={Boolean(errors.status)}
+                                >
                                   <SelectValue placeholder="Selecciona..." />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -590,26 +684,36 @@ export function OrganizationSheet({
                               </Select>
                             )}
                           />
+                          <FieldError errors={[errors.status]} />
                         </FieldContent>
                       </Field>
 
                       <Field
                         orientation="horizontal"
-                        className="bg-[#F5EEDD] p-4 rounded-xl border border-[#DFD5C0]"
+                        data-disabled={statusValue !== 'PUBLISHED'}
+                        className={`bg-[#F5EEDD] p-4 rounded-xl border border-[#DFD5C0] ${
+                          statusValue !== 'PUBLISHED' ? 'opacity-65' : ''
+                        }`}
                       >
                         <FieldContent>
                           <FieldLabel className="pointer-events-none p-0 border-none bg-transparent font-medium text-sm text-[#0C354C]">
                             Destacada
                           </FieldLabel>
                           <FieldDescription className="text-xs text-[#0C354C]/65">
-                            Prioridad en portada.
+                            {statusValue !== 'PUBLISHED'
+                              ? 'Solo disponible al publicar.'
+                              : 'Prioridad en portada.'}
                           </FieldDescription>
                         </FieldContent>
                         <Controller
                           control={control}
                           name="featured"
                           render={({ field }) => (
-                            <Switch checked={field.value} onCheckedChange={field.onChange} />
+                            <Switch
+                              checked={Boolean(field.value)}
+                              onCheckedChange={field.onChange}
+                              disabled={statusValue !== 'PUBLISHED'}
+                            />
                           )}
                         />
                       </Field>
@@ -698,6 +802,7 @@ export function OrganizationSheet({
                           />
                         ))}
                       </div>
+                      <FieldError errors={[errors.categoryIds]} className="mt-2" />
                     </div>
 
                     {/* Gallery */}
@@ -711,11 +816,12 @@ export function OrganizationSheet({
                       </p>
                       <div className="grid grid-cols-1 @md:grid-cols-2 gap-4">
                         {[0, 1, 2, 3].map((index) => (
-                          <Field key={index}>
+                          <Field key={index} data-invalid={Boolean(errors.galleryImages?.[index])}>
                             <FieldLabel className={LABEL_CX}>Imagen {index + 1}</FieldLabel>
                             <Input
                               className={INPUT_CX}
                               placeholder="https://..."
+                              aria-invalid={Boolean(errors.galleryImages?.[index])}
                               {...register(`galleryImages.${index}`)}
                             />
                             <FieldError errors={[errors.galleryImages?.[index]]} />
@@ -734,30 +840,36 @@ export function OrganizationSheet({
                         y portada.
                       </p>
                       <div className="space-y-4">
-                        <Field>
+                        <Field data-invalid={Boolean(errors.impactTestimony?.quote)}>
                           <FieldLabel className={LABEL_CX}>Cita</FieldLabel>
                           <Textarea
                             className={`${INPUT_CX} min-h-24`}
                             placeholder="Ej. Gracias al taller comunitario nuestros hijos..."
+                            aria-invalid={Boolean(errors.impactTestimony?.quote)}
                             {...register('impactTestimony.quote')}
                           />
+                          <FieldError errors={[errors.impactTestimony?.quote]} />
                         </Field>
                         <div className="grid grid-cols-1 @md:grid-cols-2 gap-4">
-                          <Field>
+                          <Field data-invalid={Boolean(errors.impactTestimony?.author)}>
                             <FieldLabel className={LABEL_CX}>Autor</FieldLabel>
                             <Input
                               className={INPUT_CX}
                               placeholder="Ej. María González"
+                              aria-invalid={Boolean(errors.impactTestimony?.author)}
                               {...register('impactTestimony.author')}
                             />
+                            <FieldError errors={[errors.impactTestimony?.author]} />
                           </Field>
-                          <Field>
+                          <Field data-invalid={Boolean(errors.impactTestimony?.role)}>
                             <FieldLabel className={LABEL_CX}>Rol / Comunidad</FieldLabel>
                             <Input
                               className={INPUT_CX}
                               placeholder="Ej. Voluntaria en Querétaro"
+                              aria-invalid={Boolean(errors.impactTestimony?.role)}
                               {...register('impactTestimony.role')}
                             />
+                            <FieldError errors={[errors.impactTestimony?.role]} />
                           </Field>
                         </div>
                       </div>
@@ -767,19 +879,20 @@ export function OrganizationSheet({
                   {/* TAB 2: CÓMO APOYAR */}
                   <TabsContent value="apoyar" className="space-y-8 mt-0">
                     <div className="grid grid-cols-1 gap-6">
-                      <Field>
+                      <Field data-invalid={Boolean(errors.donationLink)}>
                         <FieldLabel className={LABEL_CX}>Link de Donación Directa</FieldLabel>
                         <FieldContent>
                           <Input
                             className={INPUT_CX}
                             placeholder="https://..."
+                            aria-invalid={Boolean(errors.donationLink)}
                             {...register('donationLink')}
                           />
                           <FieldError errors={[errors.donationLink]} />
                         </FieldContent>
                       </Field>
 
-                      <Field>
+                      <Field data-invalid={Boolean(errors.howToDonate)}>
                         <FieldLabel className={LABEL_CX}>
                           ¿Cómo donar? (CLABE, centros de acopio o instrucciones)
                         </FieldLabel>
@@ -787,6 +900,7 @@ export function OrganizationSheet({
                           <Textarea
                             className={`${INPUT_CX} min-h-28`}
                             placeholder="Ej. Puedes entregar donativos en especie o transferir a CLABE..."
+                            aria-invalid={Boolean(errors.howToDonate)}
                             {...register('howToDonate')}
                           />
                           <FieldDescription className="text-xs text-[#0C354C]/65 mt-1">
@@ -823,14 +937,17 @@ export function OrganizationSheet({
                             </Button>
 
                             <div className="grid grid-cols-1 @md:grid-cols-2 gap-4 pr-8">
-                              <Field>
+                              <Field data-invalid={Boolean(errors.needs?.[index]?.category)}>
                                 <FieldLabel className={LABEL_CX}>Categoría</FieldLabel>
                                 <Controller
                                   control={control}
                                   name={`needs.${index}.category`}
                                   render={({ field: f }) => (
                                     <Select onValueChange={f.onChange} value={f.value || 'otro'}>
-                                      <SelectTrigger className={INPUT_CX}>
+                                      <SelectTrigger
+                                        className={INPUT_CX}
+                                        aria-invalid={Boolean(errors.needs?.[index]?.category)}
+                                      >
                                         <SelectValue placeholder="Selecciona..." />
                                       </SelectTrigger>
                                       <SelectContent>
@@ -846,16 +963,20 @@ export function OrganizationSheet({
                                     </Select>
                                   )}
                                 />
+                                <FieldError errors={[errors.needs?.[index]?.category]} />
                               </Field>
 
-                              <Field>
+                              <Field data-invalid={Boolean(errors.needs?.[index]?.urgency)}>
                                 <FieldLabel className={LABEL_CX}>Urgencia</FieldLabel>
                                 <Controller
                                   control={control}
                                   name={`needs.${index}.urgency`}
                                   render={({ field: f }) => (
                                     <Select onValueChange={f.onChange} value={f.value || 'media'}>
-                                      <SelectTrigger className={INPUT_CX}>
+                                      <SelectTrigger
+                                        className={INPUT_CX}
+                                        aria-invalid={Boolean(errors.needs?.[index]?.urgency)}
+                                      >
                                         <SelectValue placeholder="Selecciona..." />
                                       </SelectTrigger>
                                       <SelectContent>
@@ -868,35 +989,51 @@ export function OrganizationSheet({
                                     </Select>
                                   )}
                                 />
+                                <FieldError errors={[errors.needs?.[index]?.urgency]} />
                               </Field>
 
-                              <Field className="@md:col-span-2">
+                              <Field
+                                className="@md:col-span-2"
+                                data-invalid={Boolean(errors.needs?.[index]?.title)}
+                              >
                                 <FieldLabel className={LABEL_CX}>Título *</FieldLabel>
                                 <Input
                                   className={INPUT_CX}
                                   placeholder="Ej. Cobijas e insumos de invierno"
+                                  aria-invalid={Boolean(errors.needs?.[index]?.title)}
                                   {...register(`needs.${index}.title`)}
                                 />
+                                <FieldError errors={[errors.needs?.[index]?.title]} />
                               </Field>
 
-                              <Field className="@md:col-span-2">
+                              <Field
+                                className="@md:col-span-2"
+                                data-invalid={Boolean(errors.needs?.[index]?.description)}
+                              >
                                 <FieldLabel className={LABEL_CX}>Descripción</FieldLabel>
                                 <Textarea
                                   className={`${INPUT_CX} min-h-20`}
                                   placeholder="Detalle de lo que se necesita..."
+                                  aria-invalid={Boolean(errors.needs?.[index]?.description)}
                                   {...register(`needs.${index}.description`)}
                                 />
+                                <FieldError errors={[errors.needs?.[index]?.description]} />
                               </Field>
 
-                              <Field className="@md:col-span-2">
+                              <Field
+                                className="@md:col-span-2"
+                                data-invalid={Boolean(errors.needs?.[index]?.quantity)}
+                              >
                                 <FieldLabel className={LABEL_CX}>
                                   Cantidad Esperada (Opcional)
                                 </FieldLabel>
                                 <Input
                                   className={INPUT_CX}
                                   placeholder="Ej. 200 piezas / 15 voluntarios"
+                                  aria-invalid={Boolean(errors.needs?.[index]?.quantity)}
                                   {...register(`needs.${index}.quantity`)}
                                 />
+                                <FieldError errors={[errors.needs?.[index]?.quantity]} />
                               </Field>
                             </div>
                           </div>
@@ -936,45 +1073,61 @@ export function OrganizationSheet({
                       </div>
 
                       <div className="grid grid-cols-1 @md:grid-cols-2 gap-5 p-5 bg-[#F5EEDD] rounded-xl border border-[#DFD5C0]">
-                        <Field className="@md:col-span-2">
+                        <Field
+                          className="@md:col-span-2"
+                          data-invalid={Boolean(errors.volunteering?.description)}
+                        >
                           <FieldLabel className={LABEL_CX}>¿De qué trata?</FieldLabel>
                           <Textarea
                             className={`${INPUT_CX} min-h-24`}
                             placeholder="Ej. Nuestros voluntarios participan en brigadas..."
+                            aria-invalid={Boolean(errors.volunteering?.description)}
                             {...register('volunteering.description')}
                           />
+                          <FieldError errors={[errors.volunteering?.description]} />
                         </Field>
 
-                        <Field className="@md:col-span-2">
+                        <Field
+                          className="@md:col-span-2"
+                          data-invalid={Boolean(errors.volunteering?.ageRequirement)}
+                        >
                           <FieldLabel className={LABEL_CX}>
                             ¿Quién puede ayudar? / Edades
                           </FieldLabel>
                           <Input
                             className={INPUT_CX}
                             placeholder="Ej. Mayores de 18 años / Estudiantes 15+"
+                            aria-invalid={Boolean(errors.volunteering?.ageRequirement)}
                             {...register('volunteering.ageRequirement')}
                           />
+                          <FieldError errors={[errors.volunteering?.ageRequirement]} />
                         </Field>
 
                         <div className="@md:col-span-2 space-y-3">
                           <FieldLabel className={LABEL_CX}>Lista de Actividades</FieldLabel>
                           <div className="space-y-3">
                             {activityFields.map((actField, actIdx) => (
-                              <div key={actField.id} className="flex items-center gap-3">
-                                <Input
-                                  className={`${INPUT_CX} flex-1`}
-                                  placeholder={`Actividad ${actIdx + 1}`}
-                                  {...register(`volunteering.activities.${actIdx}`)}
-                                />
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  onClick={() => removeActivity(actIdx)}
-                                  className="text-[#0C354C]/60 hover:text-[#C84B31]"
-                                >
-                                  <Trash2 className="size-4" />
-                                </Button>
+                              <div key={actField.id} className="space-y-1">
+                                <div className="flex items-center gap-3">
+                                  <Input
+                                    className={`${INPUT_CX} flex-1`}
+                                    placeholder={`Actividad ${actIdx + 1}`}
+                                    aria-invalid={Boolean(
+                                      errors.volunteering?.activities?.[actIdx]
+                                    )}
+                                    {...register(`volunteering.activities.${actIdx}`)}
+                                  />
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => removeActivity(actIdx)}
+                                    className="text-[#0C354C]/60 hover:text-[#C84B31]"
+                                  >
+                                    <Trash2 className="size-4" />
+                                  </Button>
+                                </div>
+                                <FieldError errors={[errors.volunteering?.activities?.[actIdx]]} />
                               </div>
                             ))}
                             <Button
@@ -995,7 +1148,7 @@ export function OrganizationSheet({
                   {/* TAB 3: EVENTOS, UBICACIÓN Y CONTACTO */}
                   <TabsContent value="contacto" className="space-y-8 mt-0">
                     <div className="grid grid-cols-1 @md:grid-cols-2 gap-6">
-                      <Field>
+                      <Field data-invalid={Boolean(errors.email)}>
                         <FieldLabel className={LABEL_CX}>
                           Email Principal (obligatorio al publicar)
                         </FieldLabel>
@@ -1004,37 +1157,46 @@ export function OrganizationSheet({
                             className={INPUT_CX}
                             type="email"
                             placeholder="contacto@organizacion.org"
+                            aria-invalid={Boolean(errors.email)}
                             {...register('email')}
                           />
                           <FieldError errors={[errors.email]} />
                         </FieldContent>
                       </Field>
 
-                      <Field>
+                      <Field data-invalid={Boolean(errors.phone)}>
                         <FieldLabel className={LABEL_CX}>Teléfono</FieldLabel>
                         <FieldContent>
-                          <Input className={INPUT_CX} placeholder="+52..." {...register('phone')} />
+                          <Input
+                            className={INPUT_CX}
+                            placeholder="+52..."
+                            aria-invalid={Boolean(errors.phone)}
+                            {...register('phone')}
+                          />
+                          <FieldError errors={[errors.phone]} />
                         </FieldContent>
                       </Field>
 
-                      <Field>
+                      <Field data-invalid={Boolean(errors.whatsapp)}>
                         <FieldLabel className={LABEL_CX}>WhatsApp Directo</FieldLabel>
                         <FieldContent>
                           <Input
                             className={INPUT_CX}
                             placeholder="Ej. +52 442 123 4567"
+                            aria-invalid={Boolean(errors.whatsapp)}
                             {...register('whatsapp')}
                           />
                           <FieldError errors={[errors.whatsapp]} />
                         </FieldContent>
                       </Field>
 
-                      <Field>
+                      <Field data-invalid={Boolean(errors.website)}>
                         <FieldLabel className={LABEL_CX}>Sitio Web</FieldLabel>
                         <FieldContent>
                           <Input
                             className={INPUT_CX}
                             placeholder="https://..."
+                            aria-invalid={Boolean(errors.website)}
                             {...register('website')}
                           />
                           <FieldError errors={[errors.website]} />
@@ -1049,44 +1211,53 @@ export function OrganizationSheet({
                       </h3>
                       <div className="space-y-3">
                         {socialFields.map((field, index) => (
-                          <div
-                            key={field.id}
-                            className="flex flex-col @sm:flex-row items-stretch @sm:items-center gap-3"
-                          >
-                            <Controller
-                              control={control}
-                              name={`socialLinks.${index}.platform`}
-                              render={({ field: f }) => (
-                                <Select onValueChange={f.onChange} value={f.value}>
-                                  <SelectTrigger className={`@sm:w-44 ${INPUT_CX}`}>
-                                    <SelectValue placeholder="Plataforma" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="INSTAGRAM">Instagram</SelectItem>
-                                    <SelectItem value="FACEBOOK">Facebook</SelectItem>
-                                    <SelectItem value="LINKEDIN">LinkedIn</SelectItem>
-                                    <SelectItem value="TIKTOK">TikTok</SelectItem>
-                                    <SelectItem value="X">X (Twitter)</SelectItem>
-                                    <SelectItem value="YOUTUBE">YouTube</SelectItem>
-                                    <SelectItem value="OTHER">Otro</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              )}
+                          <div key={field.id} className="space-y-1.5">
+                            <div className="flex flex-col @sm:flex-row items-stretch @sm:items-center gap-3">
+                              <Controller
+                                control={control}
+                                name={`socialLinks.${index}.platform`}
+                                render={({ field: f }) => (
+                                  <Select onValueChange={f.onChange} value={f.value}>
+                                    <SelectTrigger
+                                      className={`@sm:w-44 ${INPUT_CX}`}
+                                      aria-invalid={Boolean(errors.socialLinks?.[index]?.platform)}
+                                    >
+                                      <SelectValue placeholder="Plataforma" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="INSTAGRAM">Instagram</SelectItem>
+                                      <SelectItem value="FACEBOOK">Facebook</SelectItem>
+                                      <SelectItem value="LINKEDIN">LinkedIn</SelectItem>
+                                      <SelectItem value="TIKTOK">TikTok</SelectItem>
+                                      <SelectItem value="X">X (Twitter)</SelectItem>
+                                      <SelectItem value="YOUTUBE">YouTube</SelectItem>
+                                      <SelectItem value="OTHER">Otro</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                )}
+                              />
+                              <Input
+                                className={`${INPUT_CX} flex-1`}
+                                placeholder="https://..."
+                                aria-invalid={Boolean(errors.socialLinks?.[index]?.url)}
+                                {...register(`socialLinks.${index}.url`)}
+                              />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => removeSocial(index)}
+                                className="text-[#0C354C]/60 hover:text-[#C84B31] self-end @sm:self-auto"
+                              >
+                                <Trash2 className="size-4" />
+                              </Button>
+                            </div>
+                            <FieldError
+                              errors={[
+                                errors.socialLinks?.[index]?.platform,
+                                errors.socialLinks?.[index]?.url,
+                              ]}
                             />
-                            <Input
-                              className={`${INPUT_CX} flex-1`}
-                              placeholder="https://..."
-                              {...register(`socialLinks.${index}.url`)}
-                            />
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => removeSocial(index)}
-                              className="text-[#0C354C]/60 hover:text-[#C84B31] self-end @sm:self-auto"
-                            >
-                              <Trash2 className="size-4" />
-                            </Button>
                           </div>
                         ))}
                         <Button
@@ -1107,7 +1278,7 @@ export function OrganizationSheet({
                         Ubicación Física y Mapa
                       </h3>
                       <div className="grid grid-cols-1 @md:grid-cols-2 gap-6">
-                        <Field className="@md:col-span-2">
+                        <Field className="@md:col-span-2" data-invalid={Boolean(errors.address)}>
                           <FieldLabel className={LABEL_CX}>
                             Dirección Física (Calle, número, colonia, C.P.)
                           </FieldLabel>
@@ -1115,13 +1286,14 @@ export function OrganizationSheet({
                             <Input
                               className={INPUT_CX}
                               placeholder="Ej. Av. Constituyentes 120, Centro, Querétaro"
+                              aria-invalid={Boolean(errors.address)}
                               {...register('address')}
                             />
                             <FieldError errors={[errors.address]} />
                           </FieldContent>
                         </Field>
 
-                        <Field>
+                        <Field data-invalid={Boolean(errors.location?.state)}>
                           <FieldLabel className={LABEL_CX}>Estado</FieldLabel>
                           <FieldContent>
                             <Controller
@@ -1129,7 +1301,10 @@ export function OrganizationSheet({
                               name="location.state"
                               render={({ field }) => (
                                 <Select onValueChange={field.onChange} value={field.value || ''}>
-                                  <SelectTrigger className={INPUT_CX}>
+                                  <SelectTrigger
+                                    className={INPUT_CX}
+                                    aria-invalid={Boolean(errors.location?.state)}
+                                  >
                                     <SelectValue placeholder="Selecciona estado..." />
                                   </SelectTrigger>
                                   <SelectContent>
@@ -1146,27 +1321,35 @@ export function OrganizationSheet({
                           </FieldContent>
                         </Field>
 
-                        <Field>
+                        <Field data-invalid={Boolean(errors.location?.city)}>
                           <FieldLabel className={LABEL_CX}>Ciudad / Municipio</FieldLabel>
                           <FieldContent>
-                            <Input className={INPUT_CX} {...register('location.city')} />
+                            <Input
+                              className={INPUT_CX}
+                              aria-invalid={Boolean(errors.location?.city)}
+                              {...register('location.city')}
+                            />
                             <FieldError errors={[errors.location?.city]} />
                           </FieldContent>
                         </Field>
 
-                        <Field className="@md:col-span-2">
+                        <Field
+                          className="@md:col-span-2"
+                          data-invalid={Boolean(errors.location?.googleMapsUrl)}
+                        >
                           <FieldLabel className={LABEL_CX}>Google Maps URL</FieldLabel>
                           <FieldContent>
                             <Input
                               className={INPUT_CX}
                               placeholder="https://maps.app.goo.gl/..."
+                              aria-invalid={Boolean(errors.location?.googleMapsUrl)}
                               {...register('location.googleMapsUrl')}
                             />
                             <FieldError errors={[errors.location?.googleMapsUrl]} />
                           </FieldContent>
                         </Field>
 
-                        <Field>
+                        <Field data-invalid={Boolean(errors.location?.latitude)}>
                           <FieldLabel className={LABEL_CX}>Latitud (Opcional)</FieldLabel>
                           <FieldContent>
                             <Input
@@ -1174,6 +1357,7 @@ export function OrganizationSheet({
                               type="number"
                               step="any"
                               placeholder="Ej. 20.5888"
+                              aria-invalid={Boolean(errors.location?.latitude)}
                               {...register('location.latitude', {
                                 setValueAs: (v) =>
                                   v === '' || v === null || v === undefined ? null : Number(v),
@@ -1183,7 +1367,7 @@ export function OrganizationSheet({
                           </FieldContent>
                         </Field>
 
-                        <Field>
+                        <Field data-invalid={Boolean(errors.location?.longitude)}>
                           <FieldLabel className={LABEL_CX}>Longitud (Opcional)</FieldLabel>
                           <FieldContent>
                             <Input
@@ -1191,6 +1375,7 @@ export function OrganizationSheet({
                               type="number"
                               step="any"
                               placeholder="Ej. -100.3899"
+                              aria-invalid={Boolean(errors.location?.longitude)}
                               {...register('location.longitude', {
                                 setValueAs: (v) =>
                                   v === '' || v === null || v === undefined ? null : Number(v),
@@ -1283,6 +1468,9 @@ export function OrganizationSheet({
                           })}
                         </div>
                       )}
+                      {errors.officeHours && (
+                        <FieldError errors={[{ message: 'Revisa los horarios ingresados.' }]} />
+                      )}
                     </div>
 
                     {/* Events */}
@@ -1315,21 +1503,23 @@ export function OrganizationSheet({
                             <input type="hidden" {...register(`events.${evIdx}.id`)} />
 
                             <div className="grid grid-cols-1 @md:grid-cols-2 gap-4 pr-8">
-                              <Field>
+                              <Field data-invalid={Boolean(errors.events?.[evIdx]?.title)}>
                                 <FieldLabel className={LABEL_CX}>Título *</FieldLabel>
                                 <Input
                                   className={INPUT_CX}
                                   placeholder="Ej. Colecta Invernal 2026"
+                                  aria-invalid={Boolean(errors.events?.[evIdx]?.title)}
                                   {...register(`events.${evIdx}.title`)}
                                 />
                                 <FieldError errors={[errors.events?.[evIdx]?.title]} />
                               </Field>
 
-                              <Field>
+                              <Field data-invalid={Boolean(errors.events?.[evIdx]?.date)}>
                                 <FieldLabel className={LABEL_CX}>Fecha o Periodo *</FieldLabel>
                                 <Input
                                   className={INPUT_CX}
                                   placeholder="Ej. 15 de Diciembre, 2026"
+                                  aria-invalid={Boolean(errors.events?.[evIdx]?.date)}
                                   {...register(`events.${evIdx}.date`)}
                                 />
                                 <FieldError errors={[errors.events?.[evIdx]?.date]} />
@@ -1359,22 +1549,31 @@ export function OrganizationSheet({
                                 />
                               </Field>
 
-                              <Field className="@md:col-span-2">
+                              <Field
+                                className="@md:col-span-2"
+                                data-invalid={Boolean(errors.events?.[evIdx]?.description)}
+                              >
                                 <FieldLabel className={LABEL_CX}>Descripción / Reseña</FieldLabel>
                                 <Textarea
                                   className={`${INPUT_CX} min-h-20`}
                                   placeholder="Describe de qué tratará el evento o qué impacto se logró..."
+                                  aria-invalid={Boolean(errors.events?.[evIdx]?.description)}
                                   {...register(`events.${evIdx}.description`)}
                                 />
+                                <FieldError errors={[errors.events?.[evIdx]?.description]} />
                               </Field>
 
-                              <Field className="@md:col-span-2">
+                              <Field
+                                className="@md:col-span-2"
+                                data-invalid={Boolean(errors.events?.[evIdx]?.imageUrl)}
+                              >
                                 <FieldLabel className={LABEL_CX}>
                                   URL de Imagen del Evento (Opcional)
                                 </FieldLabel>
                                 <Input
                                   className={INPUT_CX}
                                   placeholder="https://..."
+                                  aria-invalid={Boolean(errors.events?.[evIdx]?.imageUrl)}
                                   {...register(`events.${evIdx}.imageUrl`)}
                                 />
                                 <FieldError errors={[errors.events?.[evIdx]?.imageUrl]} />

@@ -11,7 +11,7 @@ import type {
 export const httpUrlSchema = z.url({
   protocol: /^https?$/,
   hostname: z.regexes.domain,
-  error: 'Debe ser una URL válida (http:// o https://)',
+  error: 'Ingresa una URL válida que empiece con https:// o http:// (ej. https://ejemplo.org)',
 })
 
 export const optionalHttpUrlSchema = httpUrlSchema.optional().or(z.literal(''))
@@ -29,8 +29,8 @@ const nullableCoord = (min: number, max: number, label: string) =>
   )
 
 export const locationSchema = z.object({
-  city: z.string().trim().min(2, 'La ciudad es obligatoria'),
-  state: z.string().trim().min(2, 'El estado es obligatorio'),
+  city: z.string().trim().min(2, 'Ingresa la ciudad o municipio (mínimo 2 caracteres)'),
+  state: z.string().trim().min(2, 'Selecciona un estado de la lista'),
   googleMapsUrl: optionalHttpUrlSchema,
   latitude: nullableCoord(-90, 90, 'Latitud'),
   longitude: nullableCoord(-180, 180, 'Longitud'),
@@ -48,7 +48,7 @@ export const needItemSchema = z.object({
     .enum(['material', 'voluntariado', 'economica', 'alimentos', 'servicios', 'otro'])
     .default('otro'),
   urgency: z.enum(['alta', 'media', 'baja']).default('media'),
-  title: z.string().trim().min(1, 'El título es obligatorio'),
+  title: z.string().trim().min(1, 'El título de la necesidad es obligatorio'),
   description: z.string().trim().default(''),
   quantity: z.string().trim().optional().default(''),
 })
@@ -63,13 +63,13 @@ export const orgEventSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1, 'El título del evento es obligatorio'),
   description: z.string().default(''),
-  date: z.string().min(1, 'La fecha del evento es obligatoria'),
+  date: z.string().min(1, 'La fecha o periodo del evento es obligatorio'),
   isPast: z.boolean().default(false),
   imageUrl: optionalHttpUrlSchema,
 })
 
 export const impactTestimonySchema = z.object({
-  quote: z.string().trim(),
+  quote: z.string().trim().min(1, 'Si agregas autor o rol, la cita del testimonio es obligatoria'),
   author: z.string().trim(),
   role: z.string().trim(),
 })
@@ -88,8 +88,11 @@ export const orgFormSchema = z
     slug: z
       .string()
       .min(2, 'El slug debe tener al menos 2 caracteres')
-      .regex(/^[a-z0-9-]+$/, 'El slug solo puede contener letras minúsculas, números y guiones'),
-    name: z.string().min(2, 'El nombre es obligatorio'),
+      .regex(
+        /^[a-z0-9-]+$/,
+        'Usa solo letras minúsculas, números y guiones (sin espacios ni acentos)'
+      ),
+    name: z.string().min(2, 'El nombre es obligatorio (mínimo 2 caracteres)'),
     shortDescription: z
       .string()
       .min(10, 'La descripción corta debe tener al menos 10 caracteres')
@@ -105,7 +108,10 @@ export const orgFormSchema = z
     featured: z.boolean().default(false),
     verified: z.boolean().default(false),
     website: optionalHttpUrlSchema,
-    email: z.email('Ingresa un email válido').optional().or(z.literal('')),
+    email: z
+      .email('Ingresa un correo electrónico válido (ej. contacto@org.mx)')
+      .optional()
+      .or(z.literal('')),
     phone: z.string().optional(),
     donationLink: optionalHttpUrlSchema,
 
@@ -123,8 +129,8 @@ export const orgFormSchema = z
           : Number(val),
       z
         .number()
-        .int('Debe ser un año válido')
-        .min(1800, 'El año debe ser mayor a 1800')
+        .int('Debe ser un año entero (ej. 2016)')
+        .min(1800, 'El año debe ser igual o posterior a 1800')
         .max(new Date().getFullYear(), `El año no puede ser mayor a ${new Date().getFullYear()}`)
         .optional()
     ),
@@ -142,11 +148,14 @@ export const orgFormSchema = z
     impactTestimony: z.preprocess((val) => {
       if (!val || typeof val !== 'object' || Array.isArray(val)) return null
       const obj = val as { quote?: unknown; author?: unknown; role?: unknown }
-      if (typeof obj.quote !== 'string' || !obj.quote.trim()) return null
+      const quote = typeof obj.quote === 'string' ? obj.quote.trim() : ''
+      const author = typeof obj.author === 'string' ? obj.author.trim() : ''
+      const role = typeof obj.role === 'string' ? obj.role.trim() : ''
+      if (!quote && !author && !role) return null
       return {
-        quote: obj.quote.trim(),
-        author: typeof obj.author === 'string' ? obj.author.trim() : '',
-        role: typeof obj.role === 'string' ? obj.role.trim() : '',
+        quote,
+        author,
+        role,
       }
     }, impactTestimonySchema.nullable().optional()),
 
@@ -162,10 +171,27 @@ export const orgFormSchema = z
     // Relations
     location: z.preprocess((val) => {
       if (!val || typeof val !== 'object' || Array.isArray(val)) return undefined
-      const obj = val as { city?: unknown; state?: unknown }
+      const obj = val as {
+        city?: unknown
+        state?: unknown
+        googleMapsUrl?: unknown
+        latitude?: unknown
+        longitude?: unknown
+      }
       const city = typeof obj.city === 'string' ? obj.city.trim() : ''
       const state = typeof obj.state === 'string' ? obj.state.trim() : ''
-      if (!city && !state) return undefined
+      const googleMapsUrl = typeof obj.googleMapsUrl === 'string' ? obj.googleMapsUrl.trim() : ''
+      const hasLat =
+        obj.latitude !== undefined &&
+        obj.latitude !== null &&
+        obj.latitude !== '' &&
+        !Number.isNaN(Number(obj.latitude))
+      const hasLng =
+        obj.longitude !== undefined &&
+        obj.longitude !== null &&
+        obj.longitude !== '' &&
+        !Number.isNaN(Number(obj.longitude))
+      if (!city && !state && !googleMapsUrl && !hasLat && !hasLng) return undefined
       return val
     }, locationSchema.optional()),
     socialLinks: z.array(socialLinkSchema).default([]),
@@ -176,7 +202,8 @@ export const orgFormSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['email'],
-        message: 'El email es obligatorio para publicar una organización',
+        message:
+          'El email principal es obligatorio para publicar (pestaña Eventos, Ubicación y Contacto)',
       })
     }
   })

@@ -13,6 +13,7 @@ import {
   Eye,
   CheckCircle2,
   EyeOff,
+  RotateCcw,
   Trash2,
   Building2,
   Loader2,
@@ -53,6 +54,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
 import { toast } from 'sonner'
 import {
   toggleOrgStatus,
@@ -85,6 +87,8 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
     id: string
     name: string
   } | null>(null)
+  const [pendingOrgId, setPendingOrgId] = useState<string | null>(null)
+  const [isArchiving, setIsArchiving] = useState(false)
 
   const [sheetOpen, setSheetOpen] = useState(false)
   const [isLoadingOrg, setIsLoadingOrg] = useState(false)
@@ -181,24 +185,84 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
     })
   }
 
-  async function handleToggleFeatured(id: string) {
-    startTransition(async () => {
-      await toggleOrgFeatured(id)
-    })
+  async function handleToggleFeatured(org: Props['organizations'][number]) {
+    setPendingOrgId(org.id)
+    try {
+      const res = await toggleOrgFeatured(org.id)
+      if (res.success) {
+        toast.success(org.featured ? 'Se quitó de destacadas' : 'Organización destacada', {
+          description: org.name,
+        })
+      } else {
+        toast.error('No se pudo actualizar destacada', {
+          description: res.error || 'Intenta de nuevo.',
+        })
+      }
+    } catch {
+      toast.error('No se pudo actualizar destacada', {
+        description: 'Ocurrió un error al comunicarse con el servidor.',
+      })
+    } finally {
+      setPendingOrgId(null)
+    }
   }
 
-  async function handleChangeStatus(id: string, status: OrganizationStatus) {
-    startTransition(async () => {
-      await toggleOrgStatus(id, status)
-    })
+  async function handleChangeStatus(
+    org: Props['organizations'][number],
+    status: OrganizationStatus
+  ) {
+    setPendingOrgId(org.id)
+    try {
+      const res = await toggleOrgStatus(org.id, status)
+      if (res.success) {
+        if (status === 'PUBLISHED') {
+          toast.success('Organización publicada', {
+            description: `${org.name} ya es visible en el directorio público.`,
+          })
+        } else if (status === 'DRAFT') {
+          toast.success(
+            org.status === 'ARCHIVED'
+              ? 'Organización restaurada a borrador'
+              : 'Organización pasada a borrador',
+            { description: org.name }
+          )
+        }
+      } else {
+        toast.error('No se pudo cambiar el estado', {
+          description: res.error || 'Intenta de nuevo.',
+        })
+      }
+    } catch {
+      toast.error('No se pudo cambiar el estado', {
+        description: 'Ocurrió un error al comunicarse con el servidor.',
+      })
+    } finally {
+      setPendingOrgId(null)
+    }
   }
 
   async function handleDelete() {
     if (!deleteTarget) return
-    startTransition(async () => {
-      await deleteOrganization(deleteTarget.id)
-      setDeleteTarget(null)
-    })
+    setIsArchiving(true)
+    try {
+      const res = await deleteOrganization(deleteTarget.id)
+      if (res.success) {
+        toast.success('Organización archivada', {
+          description: `${deleteTarget.name} dejó de mostrarse en el directorio público.`,
+        })
+        setDeleteTarget(null)
+      } else {
+        toast.error('No se pudo archivar la organización', {
+          description: res.error || 'Intenta de nuevo.',
+        })
+      }
+    } catch {
+      toast.error('No se pudo archivar la organización', {
+        description: 'Ocurrió un error al comunicarse con el servidor.',
+      })
+    } finally {
+      setIsArchiving(false)
+    }
   }
 
   return (
@@ -315,7 +379,7 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                   Organización
                 </TableHead>
                 <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
-                  Categoría
+                  Categorías
                 </TableHead>
                 <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
                   Ubicación
@@ -344,6 +408,11 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                 organizations.map((org) => {
                   const statusCfg = ORG_STATUS_CONFIG[org.status] ?? ORG_STATUS_CONFIG.DRAFT
                   const isPublished = org.status === 'PUBLISHED'
+                  const isArchived = org.status === 'ARCHIVED'
+                  const isDraft = org.status === 'DRAFT'
+                  const hasEmail = Boolean(org.email?.trim())
+                  const isRowPending = pendingOrgId === org.id
+                  const extraCategories = org.categories.slice(1)
 
                   return (
                     <TableRow
@@ -384,9 +453,43 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
 
                       <TableCell className="px-6 sm:px-8 py-4">
                         {org.categories.length > 0 ? (
-                          <span className="inline-block px-2.5 py-0.5 bg-[#EAE1CD] text-[#0C354C] font-mono text-[10px] font-medium rounded-[4px] uppercase tracking-[0.04em]">
-                            {org.categories[0].name}
-                          </span>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="inline-block px-2.5 py-0.5 bg-[#EAE1CD] text-[#0C354C] font-mono text-[10px] font-medium rounded-[4px] uppercase tracking-[0.04em]">
+                              {org.categories[0].name}
+                            </span>
+                            {extraCategories.length > 0 && (
+                              <HoverCard openDelay={150} closeDelay={100}>
+                                <HoverCardTrigger asChild>
+                                  <button
+                                    type="button"
+                                    aria-label={`Ver ${extraCategories.length} categorías adicionales`}
+                                    className="inline-flex items-center px-2 py-0.5 bg-[#16587B]/10 text-[#16587B] border border-[#16587B]/25 hover:bg-[#16587B]/20 font-mono text-[10px] font-semibold rounded-[4px] tabular-nums transition-colors cursor-default focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#16587B]"
+                                  >
+                                    +{extraCategories.length}
+                                  </button>
+                                </HoverCardTrigger>
+                                <HoverCardContent
+                                  align="start"
+                                  sideOffset={6}
+                                  className="w-60 bg-[#FAF7F0] border-[#DFD5C0] p-3"
+                                >
+                                  <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#0C354C]/65 mb-2">
+                                    Otras categorías ({extraCategories.length})
+                                  </p>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {extraCategories.map((cat) => (
+                                      <span
+                                        key={cat.id}
+                                        className="inline-block px-2.5 py-0.5 bg-[#EAE1CD] text-[#0C354C] font-mono text-[10px] font-medium rounded-[4px] uppercase tracking-[0.04em]"
+                                      >
+                                        {cat.name}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </HoverCardContent>
+                              </HoverCard>
+                            )}
+                          </div>
                         ) : (
                           <span className="text-xs text-[#0C354C]/50 italic">Sin categoría</span>
                         )}
@@ -413,33 +516,46 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                             <Button
                               variant="ghost"
                               size="icon"
+                              disabled={isRowPending}
                               className="text-[#0C354C]/65 hover:text-[#0C354C] hover:bg-[#EAE1CD]"
                             >
-                              <MoreVertical className="size-4" />
+                              {isRowPending ? (
+                                <Loader2 className="size-4 animate-spin" />
+                              ) : (
+                                <MoreVertical className="size-4" />
+                              )}
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent
                             align="end"
-                            className="w-52 bg-[#FAF7F0] border-[#DFD5C0]"
+                            className="w-56 bg-[#FAF7F0] border-[#DFD5C0]"
                           >
-                            <DropdownMenuItem onClick={() => handleEditClick(org.id)}>
+                            <DropdownMenuItem
+                              disabled={isRowPending}
+                              onClick={() => handleEditClick(org.id)}
+                            >
                               <Pencil className="size-4 mr-2" />
                               Editar perfil
                             </DropdownMenuItem>
 
-                            <DropdownMenuItem onClick={() => handleToggleFeatured(org.id)}>
-                              {org.featured ? (
-                                <>
-                                  <StarOff className="size-4 mr-2" />
-                                  Quitar destacada
-                                </>
-                              ) : (
-                                <>
-                                  <Star className="size-4 mr-2" />
-                                  Destacar
-                                </>
-                              )}
-                            </DropdownMenuItem>
+                            {isPublished && (
+                              <DropdownMenuItem
+                                disabled={isRowPending}
+                                onClick={() => handleToggleFeatured(org)}
+                              >
+                                {org.featured ? (
+                                  <>
+                                    <StarOff className="size-4 mr-2" />
+                                    Quitar destacada
+                                  </>
+                                ) : (
+                                  <>
+                                    <Star className="size-4 mr-2" />
+                                    Destacar
+                                  </>
+                                )}
+                              </DropdownMenuItem>
+                            )}
 
                             {isPublished && (
                               <DropdownMenuItem asChild>
@@ -456,19 +572,11 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
 
                             <DropdownMenuSeparator />
 
-                            {!isPublished ? (
+                            {isPublished && (
                               <DropdownMenuItem
+                                disabled={isRowPending}
                                 onClick={() =>
-                                  handleChangeStatus(org.id, 'PUBLISHED' as OrganizationStatus)
-                                }
-                              >
-                                <CheckCircle2 className="size-4 mr-2 text-[#1E8E68]" />
-                                Publicar
-                              </DropdownMenuItem>
-                            ) : (
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  handleChangeStatus(org.id, 'DRAFT' as OrganizationStatus)
+                                  handleChangeStatus(org, 'DRAFT' as OrganizationStatus)
                                 }
                               >
                                 <EyeOff className="size-4 mr-2" />
@@ -476,15 +584,54 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                               </DropdownMenuItem>
                             )}
 
-                            <DropdownMenuSeparator />
+                            {isDraft && (
+                              <DropdownMenuItem
+                                disabled={!hasEmail || isRowPending}
+                                onClick={() =>
+                                  handleChangeStatus(org, 'PUBLISHED' as OrganizationStatus)
+                                }
+                              >
+                                <CheckCircle2 className="size-4 mr-2 text-[#1E8E68]" />
+                                {hasEmail ? 'Publicar' : 'Publicar (requiere email)'}
+                              </DropdownMenuItem>
+                            )}
 
-                            <DropdownMenuItem
-                              className="text-[#C84B31] focus:text-[#C84B31]"
-                              onClick={() => setDeleteTarget({ id: org.id, name: org.name })}
-                            >
-                              <Trash2 className="size-4 mr-2" />
-                              Archivar
-                            </DropdownMenuItem>
+                            {isArchived && (
+                              <>
+                                <DropdownMenuItem
+                                  disabled={isRowPending}
+                                  onClick={() =>
+                                    handleChangeStatus(org, 'DRAFT' as OrganizationStatus)
+                                  }
+                                >
+                                  <RotateCcw className="size-4 mr-2 text-[#16587B]" />
+                                  Restaurar a borrador
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  disabled={!hasEmail || isRowPending}
+                                  onClick={() =>
+                                    handleChangeStatus(org, 'PUBLISHED' as OrganizationStatus)
+                                  }
+                                >
+                                  <CheckCircle2 className="size-4 mr-2 text-[#1E8E68]" />
+                                  {hasEmail ? 'Publicar' : 'Publicar (requiere email)'}
+                                </DropdownMenuItem>
+                              </>
+                            )}
+
+                            {!isArchived && (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  disabled={isRowPending}
+                                  className="text-[#C84B31] focus:text-[#C84B31]"
+                                  onClick={() => setDeleteTarget({ id: org.id, name: org.name })}
+                                >
+                                  <Trash2 className="size-4 mr-2" />
+                                  Archivar
+                                </DropdownMenuItem>
+                              </>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -499,7 +646,10 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
         <AdminPagination meta={meta} />
       </section>
 
-      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => !open && !isArchiving && setDeleteTarget(null)}
+      >
         <AlertDialogContent className="bg-[#FAF7F0] border-[#DFD5C0]">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-sans text-lg font-semibold text-[#0C354C]">
@@ -512,14 +662,18 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-[4px] border-[#DFD5C0]">
+            <AlertDialogCancel disabled={isArchiving} className="rounded-[4px] border-[#DFD5C0]">
               Cancelar
             </AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleDelete}
+              disabled={isArchiving}
+              onClick={(e) => {
+                e.preventDefault()
+                handleDelete()
+              }}
               className="rounded-[4px] bg-[#C84B31] hover:bg-[#C84B31]/90 text-white"
             >
-              {isPending ? 'Archivando...' : 'Archivar'}
+              {isArchiving ? 'Archivando...' : 'Archivar'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

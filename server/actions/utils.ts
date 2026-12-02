@@ -21,7 +21,10 @@ export async function withAuth<T>(
   if (!session.ok) {
     return {
       success: false,
-      error: session.reason === 'forbidden' ? 'Forbidden' : 'Unauthorized',
+      error:
+        session.reason === 'forbidden'
+          ? 'No tienes permisos para realizar esta acción.'
+          : 'Tu sesión expiró. Inicia sesión de nuevo.',
     }
   }
 

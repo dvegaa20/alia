@@ -50,6 +50,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { toast } from 'sonner'
 import { approveSuggestion, rejectSuggestion } from '@/server/actions'
 import { AdminPagination } from './admin-pagination'
 import type { SuggestionRow as Suggestion, SuggestionsTableProps as Props } from '@/types'
@@ -150,10 +151,29 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
     setIsActionPending(true)
 
     try {
+      const res =
+        actionType === 'approve'
+          ? await approveSuggestion(detailSuggestion.id, adminNotes || undefined)
+          : await rejectSuggestion(detailSuggestion.id, adminNotes || undefined)
+
+      if (!res.success) {
+        toast.error(
+          actionType === 'approve'
+            ? 'No se pudo aprobar la sugerencia'
+            : 'No se pudo rechazar la sugerencia',
+          { description: res.error || 'Intenta de nuevo.' }
+        )
+        return
+      }
+
       if (actionType === 'approve') {
-        await approveSuggestion(detailSuggestion.id, adminNotes || undefined)
+        toast.success('Sugerencia aprobada', {
+          description: `Se creó "${detailSuggestion.orgName}" como borrador en Organizaciones.`,
+        })
       } else {
-        await rejectSuggestion(detailSuggestion.id, adminNotes || undefined)
+        toast.success('Sugerencia rechazada', {
+          description: `"${detailSuggestion.orgName}" fue marcada como rechazada.`,
+        })
       }
 
       setDetailSuggestion(null)
@@ -165,6 +185,9 @@ export function SuggestionsTable({ suggestions, meta }: Props) {
       })
     } catch (error) {
       console.error('Action failed:', error)
+      toast.error('Error inesperado', {
+        description: 'No se pudo completar la operación.',
+      })
     } finally {
       setIsActionPending(false)
     }

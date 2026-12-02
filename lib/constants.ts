@@ -92,6 +92,37 @@ export const TAB_LABELS: Record<string, string> = {
   contacto: 'Eventos, Ubicación y Contacto',
 }
 
+export const ORG_FIELD_LABELS: Record<string, string> = {
+  name: 'Nombre',
+  slug: 'Slug',
+  shortDescription: 'Descripción corta',
+  fullDescription: 'Historia completa',
+  logoUrl: 'URL del logo',
+  coverImageUrl: 'Imagen de portada',
+  foundedYear: 'Año de fundación',
+  causeType: 'Tipo de causa',
+  status: 'Estado',
+  featured: 'Destacada',
+  verified: 'Verificada',
+  isDonatariaAutorizada: 'Donataria ISR',
+  categoryIds: 'Categorías',
+  galleryImages: 'Galería de imágenes',
+  impactTestimony: 'Testimonio',
+  donationLink: 'Link de donación',
+  howToDonate: 'Cómo donar',
+  needs: 'Necesidades',
+  volunteering: 'Voluntariado',
+  email: 'Email principal',
+  phone: 'Teléfono',
+  whatsapp: 'WhatsApp',
+  website: 'Sitio web',
+  socialLinks: 'Redes sociales',
+  address: 'Dirección',
+  location: 'Ubicación',
+  officeHours: 'Horarios',
+  events: 'Eventos',
+}
+
 export const DAYS = [
   { key: 'monday', label: 'Lunes' },
   { key: 'tuesday', label: 'Martes' },

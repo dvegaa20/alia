@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
 import {
   MoreVertical,
   Pencil,
@@ -44,14 +44,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { toast } from 'sonner'
 import { deleteAdminCategory } from '@/server/actions'
 import { CategoryFormDialog } from './category-form-dialog'
 import { AdminPagination } from './admin-pagination'
 import type { CategoryWithCount, CategoriesTableProps as Props } from '@/types'
 
 export function CategoriesTable({ categories }: Props) {
-  const [isPending, startTransition] = useTransition()
-
   const [search, setSearch] = useState('')
   const [sortField, setSortField] = useState<'name' | 'count'>('name')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc')
@@ -60,7 +59,12 @@ export function CategoriesTable({ categories }: Props) {
 
   const [editCategory, setEditCategory] = useState<CategoryWithCount | null>(null)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
-  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string
+    name: string
+    orgCount: number
+  } | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const filteredCategories = (
     search.trim() === ''
@@ -85,10 +89,26 @@ export function CategoriesTable({ categories }: Props) {
 
   async function handleDelete() {
     if (!deleteTarget) return
-    startTransition(async () => {
-      await deleteAdminCategory(deleteTarget.id)
-      setDeleteTarget(null)
-    })
+    setIsDeleting(true)
+    try {
+      const res = await deleteAdminCategory(deleteTarget.id)
+      if (res.success) {
+        toast.success('Categoría eliminada', {
+          description: `"${deleteTarget.name}" fue eliminada permanentemente.`,
+        })
+        setDeleteTarget(null)
+      } else {
+        toast.error('No se pudo eliminar la categoría', {
+          description: res.error || 'Intenta de nuevo.',
+        })
+      }
+    } catch {
+      toast.error('No se pudo eliminar la categoría', {
+        description: 'Ocurrió un error al comunicarse con el servidor.',
+      })
+    } finally {
+      setIsDeleting(false)
+    }
   }
 
   return (
@@ -261,7 +281,13 @@ export function CategoriesTable({ categories }: Props) {
 
                           <DropdownMenuItem
                             className="text-[#C84B31] focus:text-[#C84B31]"
-                            onClick={() => setDeleteTarget({ id: cat.id, name: cat.name })}
+                            onClick={() =>
+                              setDeleteTarget({
+                                id: cat.id,
+                                name: cat.name,
+                                orgCount: cat._count.organizations,
+                              })
+                            }
                           >
                             <Trash2 className="size-4 mr-2" />
                             Eliminar
@@ -296,7 +322,10 @@ export function CategoriesTable({ categories }: Props) {
         }
       />
 
-      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => !open && !isDeleting && setDeleteTarget(null)}
+      >
         <AlertDialogContent className="bg-[#FAF7F0] border-[#DFD5C0]">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-sans text-lg font-semibold text-[#0C354C]">
@@ -306,17 +335,28 @@ export function CategoriesTable({ categories }: Props) {
               La categoría{' '}
               <span className="font-semibold text-[#0C354C]">{deleteTarget?.name}</span> será
               eliminada permanentemente. Las organizaciones asociadas conservarán su perfil.
+              {deleteTarget && deleteTarget.orgCount > 0 && (
+                <span className="block mt-2 font-medium text-[#C84B31]">
+                  Atención: {deleteTarget.orgCount}{' '}
+                  {deleteTarget.orgCount === 1 ? 'organización perderá' : 'organizaciones perderán'}{' '}
+                  esta categoría asignada.
+                </span>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-[4px] border-[#DFD5C0]">
+            <AlertDialogCancel disabled={isDeleting} className="rounded-[4px] border-[#DFD5C0]">
               Cancelar
             </AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleDelete}
+              disabled={isDeleting}
+              onClick={(e) => {
+                e.preventDefault()
+                handleDelete()
+              }}
               className="rounded-[4px] bg-[#C84B31] hover:bg-[#C84B31]/90 text-white"
             >
-              {isPending ? 'Eliminando...' : 'Eliminar'}
+              {isDeleting ? 'Eliminando...' : 'Eliminar'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

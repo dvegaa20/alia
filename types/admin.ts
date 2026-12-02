@@ -54,5 +54,8 @@ export interface OrganizationSheetProps {
   organization?: import('./organization').OrgWithAllRelations | null
   isLoading?: boolean
   categories: { id: string; name: string }[]
-  onSave: (data: OrgFormValues, id?: string) => Promise<{ success: boolean; error?: string }>
+  onSave: (
+    data: OrgFormValues,
+    id?: string
+  ) => Promise<{ success: boolean; error?: string; fieldErrors?: Record<string, string> }>
 }

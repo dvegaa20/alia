@@ -5,6 +5,7 @@ import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
 import { Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
 
 import {
   Dialog,
@@ -48,23 +49,43 @@ export function CategoryFormDialog({ open, onOpenChange, initialData }: Props) {
     values: initialData || { id: '', name: '', description: '' },
   })
 
+  function handleOpenChange(nextOpen: boolean) {
+    setError(null)
+    onOpenChange(nextOpen)
+  }
+
   function onSubmit(data: CategoryFormValues) {
     setError(null)
     startTransition(async () => {
-      const res = await upsertAdminCategory(data)
-      if (!res.success) {
-        setError(
-          'Ocurrió un error al guardar la categoría. (Es posible que el nombre o slug ya exista)'
-        )
-        return
+      try {
+        const res = await upsertAdminCategory(data)
+        if (!res.success) {
+          const msg =
+            res.error ||
+            'Ocurrió un error al guardar la categoría. (Es posible que el nombre o slug ya exista)'
+          setError(msg)
+          toast.error('Error al guardar categoría', {
+            description: msg,
+          })
+          return
+        }
+        toast.success(initialData ? 'Categoría actualizada' : 'Categoría creada', {
+          description: data.name,
+        })
+        form.reset()
+        onOpenChange(false)
+      } catch {
+        const msg = 'Ocurrió un error al comunicarse con el servidor.'
+        setError(msg)
+        toast.error('Error al guardar categoría', {
+          description: msg,
+        })
       }
-      form.reset()
-      onOpenChange(false)
     })
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[460px] bg-[#FAF7F0] border-[#DFD5C0] shadow-none rounded-xl">
         <DialogHeader>
           <DialogTitle className="font-sans font-light text-2xl text-[#0C354C]">

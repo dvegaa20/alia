@@ -1,8 +1,9 @@
 'use server'
 
+import * as z from 'zod'
 import prisma from '@/lib/prisma'
 import { orgFormSchema, type OrgFormValues } from '@/lib/schemas'
-import { OrganizationStatus } from '@/prisma/generated/client'
+import { OrganizationStatus, Prisma } from '@/prisma/generated/client'
 import {
   getAvailableCitiesQuery,
   getOrganizationByIdQuery,
@@ -68,6 +69,7 @@ export async function upsertOrganization(data: OrgFormValues, id?: string) {
       const { location, socialLinks, categoryIds, ...orgData } = validatedData
       const normalizedOrgData = {
         ...orgData,
+        featured: orgData.status === OrganizationStatus.PUBLISHED ? orgData.featured : false,
         email: orgData.email ?? '',
         impactTestimony: orgData.impactTestimony ?? undefined,
         officeHours: orgData.officeHours ?? undefined,
@@ -151,10 +153,28 @@ export async function upsertOrganization(data: OrgFormValues, id?: string) {
       return { success: true, data: result }
     } catch (error) {
       console.error('[upsertOrganization] Error:', error)
-      if (error instanceof Error) {
-        return { success: false, error: error.message }
+      if (error instanceof z.ZodError) {
+        const fieldErrors: Record<string, string> = {}
+        for (const issue of error.issues) {
+          const path = issue.path.join('.')
+          if (path && !fieldErrors[path]) {
+            fieldErrors[path] = issue.message
+          }
+        }
+        return {
+          success: false,
+          error: 'Hay campos inválidos en el formulario. Revisa los mensajes marcados.',
+          fieldErrors,
+        }
       }
-      return { success: false, error: 'An unexpected error occurred' }
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        return {
+          success: false,
+          error: 'Ya existe una organización con ese slug. Elige uno diferente.',
+          fieldErrors: { slug: 'Este slug ya está en uso por otra organización' },
+        }
+      }
+      return { success: false, error: 'No se pudo guardar la organización. Intenta de nuevo.' }
     }
   })
 }
@@ -162,28 +182,53 @@ export async function upsertOrganization(data: OrgFormValues, id?: string) {
 export async function toggleOrgStatus(id: string, status: OrganizationStatus) {
   return withAuth(async () => {
     try {
-      const result = await prisma.$transaction(async (tx: TxClient) => {
+      const outcome = await prisma.$transaction(async (tx: TxClient) => {
+        const existing = await tx.organization.findUnique({
+          where: { id },
+          select: { status: true, email: true, slug: true },
+        })
+        if (!existing) {
+          return { ok: false as const, error: 'Organización no encontrada.' }
+        }
+        if (existing.status === status) {
+          return { ok: false as const, error: 'La organización ya tiene ese estado.' }
+        }
+        if (status === OrganizationStatus.PUBLISHED && !existing.email?.trim()) {
+          return {
+            ok: false as const,
+            error:
+              'No se puede publicar sin un correo electrónico principal. Edita el perfil para agregarlo.',
+          }
+        }
+
         const org = await tx.organization.update({
           where: { id },
-          data: { status },
+          data: {
+            status,
+            ...(status !== OrganizationStatus.PUBLISHED ? { featured: false } : {}),
+          },
         })
 
         await tx.auditLog.create({
           data: {
             action: 'UPDATE_STATUS',
             entityId: id,
-            details: { newStatus: status },
+            details: { previousStatus: existing.status, newStatus: status },
           },
         })
 
-        return org
+        return { ok: true as const, org }
       })
 
-      revalidateOrganizationPaths(result.slug)
-      return { success: true, data: result }
+      if (!outcome.ok) {
+        return { success: false, error: outcome.error }
+      }
+
+      revalidateOrganizationPaths(outcome.org.slug)
+      return { success: true, data: outcome.org }
     } catch (error) {
       console.error('[toggleOrgStatus] Error:', error)
-      return { success: false, error: 'Failed to toggle status' }
+      return { success: false, error: 'No se pudo cambiar el estado de la organización.' }
     }
   })
 }
@@ -193,10 +238,16 @@ export async function toggleOrgFeatured(id: string) {
     try {
       const org = await prisma.organization.findUnique({
         where: { id },
-        select: { featured: true },
+        select: { featured: true, status: true },
       })
       if (!org) {
-        return { success: false, error: 'Organization not found' }
+        return { success: false, error: 'Organización no encontrada.' }
+      }
+      if (org.status === OrganizationStatus.ARCHIVED) {
+        return { success: false, error: 'No se puede destacar una organización archivada.' }
+      }
+      if (org.status !== OrganizationStatus.PUBLISHED) {
+        return { success: false, error: 'Solo se pueden destacar organizaciones publicadas.' }
       }
 
       const result = await prisma.$transaction(async (tx: TxClient) => {
@@ -220,7 +271,7 @@ export async function toggleOrgFeatured(id: string) {
       return { success: true, data: result }
     } catch (error) {
       console.error('[toggleOrgFeatured] Error:', error)
-      return { success: false, error: 'Failed to toggle featured' }
+      return { success: false, error: 'No se pudo actualizar el estado de destacada.' }
     }
   })
 }
@@ -228,18 +279,21 @@ export async function toggleOrgFeatured(id: string) {
 export async function deleteOrganization(id: string) {
   return withAuth(async () => {
     try {
-      const result = await prisma.$transaction(async (tx: TxClient) => {
+      const outcome = await prisma.$transaction(async (tx: TxClient) => {
         const existing = await tx.organization.findUnique({
           where: { id },
           select: { status: true, slug: true },
         })
         if (!existing) {
-          throw new Error('Organization not found')
+          return { ok: false as const, error: 'Organización no encontrada.' }
+        }
+        if (existing.status === OrganizationStatus.ARCHIVED) {
+          return { ok: false as const, error: 'La organización ya está archivada.' }
         }
 
         const org = await tx.organization.update({
           where: { id },
-          data: { status: OrganizationStatus.ARCHIVED },
+          data: { status: OrganizationStatus.ARCHIVED, featured: false },
         })
 
         await tx.auditLog.create({
@@ -253,14 +307,18 @@ export async function deleteOrganization(id: string) {
           },
         })
 
-        return org
+        return { ok: true as const, org }
       })
 
-      revalidateOrganizationPaths(result.slug)
-      return { success: true, data: result }
+      if (!outcome.ok) {
+        return { success: false, error: outcome.error }
+      }
+
+      revalidateOrganizationPaths(outcome.org.slug)
+      return { success: true, data: outcome.org }
     } catch (error) {
       console.error('[deleteOrganization] Error:', error)
-      return { success: false, error: 'Failed to delete organization' }
+      return { success: false, error: 'No se pudo archivar la organización.' }
     }
   })
 }
