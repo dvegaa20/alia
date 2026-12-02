@@ -66,7 +66,7 @@ function countLeafErrors(err: unknown): number {
 }
 
 const SHEET_TAB_TRIGGER_CX =
-  'rounded-[4px] px-4 py-2 text-xs sm:text-sm font-medium text-[#0C354C]/70 data-[state=active]:bg-[#16587B] data-[state=active]:text-white data-[state=active]:shadow-none transition-colors cursor-pointer whitespace-nowrap'
+  'flex-none h-full rounded-full border-0 px-3 sm:px-3.5 py-1.5 text-xs sm:text-[13px] font-medium text-[#0C354C]/75 hover:text-[#0C354C] data-[state=active]:bg-[#16587B] data-[state=active]:text-white data-[state=active]:hover:text-white data-[state=active]:shadow-none cursor-pointer transition-none gap-1.5 shrink-0'
 
 export function OrganizationSheet({
   open,
@@ -385,63 +385,46 @@ export function OrganizationSheet({
         data-lenis-prevent
         className="h-full flex flex-col p-0 bg-[#FAF7F0] text-[#0C354C] border-l border-[#DFD5C0] shadow-none"
       >
-        <SheetHeader className="px-6 sm:px-8 py-5 border-b border-[#DFD5C0] bg-[#FAF7F0] shrink-0">
-          <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#16587B]">
-            Ficha de organización
-          </p>
-          <SheetTitle className="font-sans font-light text-2xl text-[#0C354C]">
-            {organization ? (
-              <>
-                Editar <span className="font-serif italic font-normal text-[#16587B]">perfil</span>
-              </>
-            ) : (
-              <>
-                Nueva{' '}
-                <span className="font-serif italic font-normal text-[#16587B]">organización</span>
-              </>
-            )}
-          </SheetTitle>
-          <SheetDescription className="text-sm text-[#0C354C]/70">
-            {organization
-              ? 'Actualiza la información pública, necesidades, eventos y canales de contacto.'
-              : 'Completa la ficha editorial para publicar o guardar en borrador.'}
-          </SheetDescription>
-        </SheetHeader>
-
-        <form
-          id="org-form"
-          onSubmit={handleSubmit(onSubmit, onFormError)}
-          className="flex-1 overflow-hidden flex flex-col min-h-0"
+        <Tabs
+          value={activeTab}
+          onValueChange={(v) => setActiveTab(v as 'proposito' | 'apoyar' | 'contacto')}
+          className="flex-1 flex flex-col gap-0 min-h-0 overflow-hidden"
         >
-          <div className="flex-1 overflow-y-auto @container">
-            {isLoading ? (
-              <div className="p-6 sm:p-8 space-y-8">
+          <SheetHeader className="px-6 sm:px-8 pt-5 pb-4 border-b border-[#DFD5C0] bg-[#FAF7F0] shrink-0">
+            <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#16587B]">
+              Ficha de organización
+            </p>
+            <SheetTitle className="font-sans font-light text-2xl text-[#0C354C]">
+              {organization ? (
+                <>
+                  Editar <span className="font-serif italic font-normal text-[#16587B]">perfil</span>
+                </>
+              ) : (
+                <>
+                  Nueva{' '}
+                  <span className="font-serif italic font-normal text-[#16587B]">organización</span>
+                </>
+              )}
+            </SheetTitle>
+            <SheetDescription className="text-sm text-[#0C354C]/70">
+              {organization
+                ? 'Actualiza la información pública, necesidades, eventos y canales de contacto.'
+                : 'Completa la ficha editorial para publicar o guardar en borrador.'}
+            </SheetDescription>
+
+            <div className="pt-2.5 overflow-x-auto scrollbar-none">
+              {isLoading ? (
                 <div className="flex gap-2">
-                  {[150, 120, 180].map((w, i) => (
+                  {[150, 120, 210].map((w, i) => (
                     <Skeleton
                       key={i}
-                      className="h-9 rounded-[4px] bg-[#EAE1CD]"
+                      className="h-8 rounded-full bg-[#EAE1CD]"
                       style={{ width: w }}
                     />
                   ))}
                 </div>
-                <div className="grid grid-cols-1 @md:grid-cols-2 gap-6">
-                  {Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="space-y-2">
-                      <Skeleton className="h-3 w-24 bg-[#EAE1CD]" />
-                      <Skeleton className="h-11 w-full rounded-xl bg-[#EAE1CD]" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <Tabs
-                value={activeTab}
-                onValueChange={(v) => setActiveTab(v as 'proposito' | 'apoyar' | 'contacto')}
-                className="w-full"
-              >
-                {/* Sticky Tab Bar */}
-                {(() => {
+              ) : (
+                (() => {
                   const errorKeys = Object.keys(errors)
                   const tabErrors: Record<string, number> = {
                     proposito: 0,
@@ -455,33 +438,52 @@ export function OrganizationSheet({
                     }
                   })
                   return (
-                    <div className="sticky top-0 z-20 bg-[#FAF7F0]/95 backdrop-blur-sm border-b border-[#DFD5C0] px-6 sm:px-8 py-3 overflow-x-auto scrollbar-none">
-                      <TabsList className="p-1 flex w-fit bg-[#EAE1CD]/80 border border-[#DFD5C0] rounded-[6px] gap-1">
-                        {(
-                          [
-                            { value: 'proposito', label: 'Propósito y General' },
-                            { value: 'apoyar', label: 'Cómo apoyar' },
-                            { value: 'contacto', label: 'Eventos, Ubicación y Contacto' },
-                          ] as const
-                        ).map((tab) => (
-                          <TabsTrigger
-                            key={tab.value}
-                            value={tab.value}
-                            className={`relative ${SHEET_TAB_TRIGGER_CX}`}
-                          >
-                            {tab.label}
-                            {tabErrors[tab.value] > 0 && (
-                              <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C84B31] font-mono text-[10px] font-medium text-white px-1">
-                                {tabErrors[tab.value]}
-                              </span>
-                            )}
-                          </TabsTrigger>
-                        ))}
-                      </TabsList>
-                    </div>
+                    <TabsList className="bg-[#FAF7F0] border border-[#DFD5C0] rounded-full p-0 overflow-x-auto overflow-y-hidden scrollbar-none h-auto group-data-horizontal/tabs:h-auto inline-flex flex-nowrap gap-0 max-w-full w-fit">
+                      {(
+                        [
+                          { value: 'proposito', label: 'Propósito y General' },
+                          { value: 'apoyar', label: 'Cómo apoyar' },
+                          { value: 'contacto', label: 'Eventos, Ubicación y Contacto' },
+                        ] as const
+                      ).map((tab) => (
+                        <TabsTrigger
+                          key={tab.value}
+                          value={tab.value}
+                          className={`group ${SHEET_TAB_TRIGGER_CX}`}
+                        >
+                          {tab.label}
+                          {tabErrors[tab.value] > 0 && (
+                            <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C84B31] font-mono text-[10px] font-medium text-white px-1">
+                              {tabErrors[tab.value]}
+                            </span>
+                          )}
+                        </TabsTrigger>
+                      ))}
+                    </TabsList>
                   )
-                })()}
+                })()
+              )}
+            </div>
+          </SheetHeader>
 
+          <form
+            id="org-form"
+            onSubmit={handleSubmit(onSubmit, onFormError)}
+            className="flex-1 overflow-hidden flex flex-col min-h-0"
+          >
+            <div className="flex-1 overflow-y-auto @container">
+              {isLoading ? (
+                <div className="p-6 sm:p-8 space-y-8">
+                  <div className="grid grid-cols-1 @md:grid-cols-2 gap-6">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                      <div key={i} className="space-y-2">
+                        <Skeleton className="h-3 w-24 bg-[#EAE1CD]" />
+                        <Skeleton className="h-11 w-full rounded-xl bg-[#EAE1CD]" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
                 <div className="p-6 sm:p-8 max-w-5xl">
                   {/* TAB 1: PROPÓSITO Y GENERAL */}
                   <TabsContent value="proposito" className="space-y-8 mt-0">
@@ -1607,9 +1609,8 @@ export function OrganizationSheet({
                     </div>
                   </TabsContent>
                 </div>
-              </Tabs>
-            )}
-          </div>
+              )}
+            </div>
 
           <SheetFooter className="flex-row items-center justify-end gap-3 px-6 sm:px-8 py-4 border-t border-[#DFD5C0] shrink-0 bg-[#FAF7F0]">
             <Button
@@ -1638,8 +1639,9 @@ export function OrganizationSheet({
                     ? 'Guardar cambios'
                     : 'Crear organización'}
             </Button>
-          </SheetFooter>
-        </form>
+            </SheetFooter>
+          </form>
+        </Tabs>
       </SheetContent>
     </Sheet>
   )
