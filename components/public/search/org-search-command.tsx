@@ -3,7 +3,8 @@
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, BadgeCheck, Compass, Loader2, MapPin, Search, Sparkles } from 'lucide-react'
-import { getSearchableOrgs, type SearchableOrg } from '@/server/actions'
+import { getSearchableOrgs } from '@/server/actions'
+import type { SearchableOrg } from '@/types'
 import { trackDirectorySearch, trackSocialLead } from '@/lib/analytics'
 import { Button } from '@/components/ui/button'
 import {

@@ -81,6 +81,18 @@ export type OrgWithRelations = {
 // Public-facing Organization Types
 // ============================================================================
 
+/** Minimal organization shape used by the global command palette search (⌘K) */
+export interface SearchableOrg {
+  slug: string
+  name: string
+  shortDescription: string
+  categories: string[]
+  location: string
+  verified: boolean
+  causeType: 'ONG' | 'YOUTH_INITIATIVE'
+  isDonatariaAutorizada: boolean
+}
+
 /** Props for the OrganizationCard component in the directory */
 export interface OrganizationCardProps {
   slug: string

@@ -1,7 +1,7 @@
 import prisma from '@/lib/prisma'
 import { OrganizationStatus, Prisma } from '@/prisma/generated/client'
 import { verifyAdminSession } from '@/server/auth/require-admin'
-import type { MapPoint } from '@/types'
+import type { MapPoint, SearchableOrg } from '@/types'
 
 export interface PublicOrgFilters {
   categorySlug?: string
@@ -180,17 +180,6 @@ export async function getPublishedMapPoints(
     console.error('[getPublishedMapPoints] Error:', error)
     return { success: false, error: 'Failed to fetch map points' }
   }
-}
-
-export interface SearchableOrg {
-  slug: string
-  name: string
-  shortDescription: string
-  categories: string[]
-  location: string
-  verified: boolean
-  causeType: 'ONG' | 'YOUTH_INITIATIVE'
-  isDonatariaAutorizada: boolean
 }
 
 export async function getSearchableOrgsQuery(): Promise<{

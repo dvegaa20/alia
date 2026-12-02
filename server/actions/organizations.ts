@@ -7,12 +7,9 @@ import {
   getAvailableCitiesQuery,
   getOrganizationByIdQuery,
   getSearchableOrgsQuery,
-  type SearchableOrg,
 } from '@/server/queries/organizations'
 import { checkRateLimit } from '@/server/security/rate-limit'
 import { type TxClient, withAuth, revalidateOrganizationPaths } from './utils'
-
-export type { SearchableOrg }
 
 export async function trackDonationClick(organizationId: string) {
   if (!organizationId || typeof organizationId !== 'string' || organizationId.length > 64) {

@@ -53,6 +53,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { toast } from 'sonner'
 import {
   toggleOrgStatus,
   toggleOrgFeatured,
@@ -105,11 +106,25 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
     setIsLoadingOrg(true)
     setSheetOpen(true)
 
-    const result = await getOrganizationById(id)
-    if (result.success && result.data) {
-      setEditingOrg(result.data)
+    try {
+      const result = await getOrganizationById(id)
+      if (result.success && result.data) {
+        setEditingOrg(result.data)
+      } else {
+        setSheetOpen(false)
+        toast.error('No se pudo cargar la organización', {
+          description: result.error || 'Intenta de nuevo en unos momentos.',
+        })
+      }
+    } catch (error) {
+      console.error('[handleEditClick] Error:', error)
+      setSheetOpen(false)
+      toast.error('Error al cargar la organización', {
+        description: 'Ocurrió un problema al consultar el servidor.',
+      })
+    } finally {
+      setIsLoadingOrg(false)
     }
-    setIsLoadingOrg(false)
   }
 
   const pushParams = useCallback(
