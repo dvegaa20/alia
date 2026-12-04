@@ -83,6 +83,24 @@ export const dayHoursSchema = z
 
 export const officeHoursSchema = z.record(z.string(), dayHoursSchema)
 
+export function hasOrganizationContact(org: {
+  email?: string | null
+  phone?: string | null
+  whatsapp?: string | null
+  website?: string | null
+  socialLinks?: { url?: string | null }[] | null
+  _count?: { socialLinks?: number } | null
+}): boolean {
+  return Boolean(
+    org.email?.trim() ||
+    org.phone?.trim() ||
+    org.whatsapp?.trim() ||
+    org.website?.trim() ||
+    (org.socialLinks && org.socialLinks.some((link) => Boolean(link.url?.trim()))) ||
+    (org._count?.socialLinks ?? 0) > 0
+  )
+}
+
 export const orgFormSchema = z
   .object({
     slug: z
@@ -198,12 +216,12 @@ export const orgFormSchema = z
     categoryIds: z.array(z.string()).default([]),
   })
   .superRefine((data, ctx) => {
-    if (data.status === 'PUBLISHED' && (!data.email || !data.email.trim())) {
+    if (data.status === 'PUBLISHED' && !hasOrganizationContact(data)) {
       ctx.addIssue({
         code: 'custom',
         path: ['email'],
         message:
-          'El email principal es obligatorio para publicar (pestaña Eventos, Ubicación y Contacto)',
+          'Agrega al menos un medio de contacto (email, teléfono, WhatsApp, sitio web o red social) para publicar',
       })
     }
   })

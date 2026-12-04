@@ -2,7 +2,7 @@
 
 import * as z from 'zod'
 import prisma from '@/lib/prisma'
-import { orgFormSchema, type OrgFormValues } from '@/lib/schemas'
+import { hasOrganizationContact, orgFormSchema, type OrgFormValues } from '@/lib/schemas'
 import { OrganizationStatus, Prisma } from '@/prisma/generated/client'
 import {
   getAvailableCitiesQuery,
@@ -185,7 +185,15 @@ export async function toggleOrgStatus(id: string, status: OrganizationStatus) {
       const outcome = await prisma.$transaction(async (tx: TxClient) => {
         const existing = await tx.organization.findUnique({
           where: { id },
-          select: { status: true, email: true, slug: true },
+          select: {
+            status: true,
+            email: true,
+            phone: true,
+            whatsapp: true,
+            website: true,
+            slug: true,
+            _count: { select: { socialLinks: true } },
+          },
         })
         if (!existing) {
           return { ok: false as const, error: 'Organización no encontrada.' }
@@ -193,11 +201,11 @@ export async function toggleOrgStatus(id: string, status: OrganizationStatus) {
         if (existing.status === status) {
           return { ok: false as const, error: 'La organización ya tiene ese estado.' }
         }
-        if (status === OrganizationStatus.PUBLISHED && !existing.email?.trim()) {
+        if (status === OrganizationStatus.PUBLISHED && !hasOrganizationContact(existing)) {
           return {
             ok: false as const,
             error:
-              'No se puede publicar sin un correo electrónico principal. Edita el perfil para agregarlo.',
+              'No se puede publicar sin al menos un medio de contacto (email, teléfono, WhatsApp, sitio web o red social). Edita el perfil para agregarlo.',
           }
         }
 

@@ -1151,9 +1151,7 @@ export function OrganizationSheet({
                   <TabsContent value="contacto" className="space-y-8 mt-0">
                     <div className="grid grid-cols-1 @md:grid-cols-2 gap-6">
                       <Field data-invalid={Boolean(errors.email)}>
-                        <FieldLabel className={LABEL_CX}>
-                          Email Principal (obligatorio al publicar)
-                        </FieldLabel>
+                        <FieldLabel className={LABEL_CX}>Email Principal</FieldLabel>
                         <FieldContent>
                           <Input
                             className={INPUT_CX}

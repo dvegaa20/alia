@@ -64,6 +64,7 @@ import {
   upsertOrganization,
 } from '@/server/actions'
 import { isOptimizableImageSrc } from '@/lib/image'
+import { hasOrganizationContact } from '@/lib/schemas'
 import type { OrganizationStatus } from '@/prisma/generated/enums'
 import { OrganizationSheet } from './organization-sheet'
 import { AdminPagination } from './admin-pagination'
@@ -410,7 +411,7 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                   const isPublished = org.status === 'PUBLISHED'
                   const isArchived = org.status === 'ARCHIVED'
                   const isDraft = org.status === 'DRAFT'
-                  const hasEmail = Boolean(org.email?.trim())
+                  const hasContact = hasOrganizationContact(org)
                   const isRowPending = pendingOrgId === org.id
                   const extraCategories = org.categories.slice(1)
 
@@ -445,7 +446,13 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                               )}
                             </div>
                             <span className="text-xs text-[#0C354C]/60 truncate">
-                              {org.website || org.email || 'Sin contacto'}
+                              {org.website ||
+                                org.email ||
+                                org.phone ||
+                                org.whatsapp ||
+                                ((org._count?.socialLinks ?? 0) > 0
+                                  ? 'Redes sociales'
+                                  : 'Sin contacto')}
                             </span>
                           </div>
                         </div>
@@ -586,13 +593,13 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
 
                             {isDraft && (
                               <DropdownMenuItem
-                                disabled={!hasEmail || isRowPending}
+                                disabled={!hasContact || isRowPending}
                                 onClick={() =>
                                   handleChangeStatus(org, 'PUBLISHED' as OrganizationStatus)
                                 }
                               >
                                 <CheckCircle2 className="size-4 mr-2 text-[#1E8E68]" />
-                                {hasEmail ? 'Publicar' : 'Publicar (requiere email)'}
+                                {hasContact ? 'Publicar' : 'Publicar (requiere contacto)'}
                               </DropdownMenuItem>
                             )}
 
@@ -608,13 +615,13 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                                   Restaurar a borrador
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
-                                  disabled={!hasEmail || isRowPending}
+                                  disabled={!hasContact || isRowPending}
                                   onClick={() =>
                                     handleChangeStatus(org, 'PUBLISHED' as OrganizationStatus)
                                   }
                                 >
                                   <CheckCircle2 className="size-4 mr-2 text-[#1E8E68]" />
-                                  {hasEmail ? 'Publicar' : 'Publicar (requiere email)'}
+                                  {hasContact ? 'Publicar' : 'Publicar (requiere contacto)'}
                                 </DropdownMenuItem>
                               </>
                             )}

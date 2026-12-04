@@ -71,10 +71,13 @@ export type OrgWithRelations = {
   logoUrl: string | null
   website: string | null
   email: string
+  phone?: string | null
+  whatsapp?: string | null
   status: OrganizationStatus
   featured: boolean
   location: { city: string; state: string } | null
   categories: { id: string; name: string; slug: string }[]
+  _count?: { socialLinks: number }
 }
 
 // ============================================================================

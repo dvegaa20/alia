@@ -339,6 +339,9 @@ export async function getAdminOrganizations(filters?: {
         include: {
           location: true,
           categories: true,
+          _count: {
+            select: { socialLinks: true },
+          },
         },
         skip,
         take: limit,

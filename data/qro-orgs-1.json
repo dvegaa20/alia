@@ -1,0 +1,468 @@
+{
+  "organizations": [
+    {
+      "name": "APAC Querétaro, I.A.P.",
+      "slug": "apac-queretaro-iap",
+      "causeType": "ONG",
+      "shortDescription": "Brinda habilitación y rehabilitación integral con enfoque de derechos humanos a personas con discapacidad y parálisis cerebral en Querétaro.",
+      "fullDescription": "**APAC Querétaro, I.A.P.** es una Institución de Asistencia Privada certificada ante la JAPEQ y acreditada por el CEMEFI que ofrece servicios de habilitación y rehabilitación integral para personas con discapacidad y parálisis cerebral, desde la infancia hasta la etapa adulta.\n\nSus programas principales con enfoque de derechos humanos incluyen atención temprana y preescolar, terapia física, terapia acuática, apoyos para la comunicación y el lenguaje, atención psicológica, acompañamiento para la participación escolar, talleres de preparación para el trabajo y desarrollo de habilidades para la vida independiente.\n\nAdemás del trabajo directo con beneficiarios, la institución brinda orientación y acompañamiento continuo a familias y personas cuidadoras en Querétaro, y cuenta con reconocimiento de transparencia institucional por parte de Confío y autorización vigente como Donataria Autorizada en el Anexo 14 de la RMF 2026.",
+      "categorySlugs": ["derechos-humanos"],
+      "isDonatariaAutorizada": true,
+      "website": "https://apacqueretaro.com/",
+      "email": null,
+      "phone": "+52 442 219 0372",
+      "whatsapp": null,
+      "address": null,
+      "howToDonate": null,
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [
+        {
+          "platform": "facebook",
+          "url": "https://www.facebook.com/apac.queretaro"
+        }
+      ],
+      "sourceUrl": "https://noticiasdequeretaro.com.mx/2025/02/11/visita-adriana-olvera-apac-queretaro-iap-y-corazones-magicos/"
+    },
+    {
+      "name": "Unión de Minusválidos de Querétaro, I.A.P.",
+      "slug": "union-de-minusvalidos-de-queretaro-iap",
+      "causeType": "ONG",
+      "shortDescription": "Impulsa la autonomía e inclusión educativa, laboral y social de personas ciegas y con baja visión mediante Braille, movilidad y albergue en Querétaro.",
+      "fullDescription": "La **Unión de Minusválidos de Querétaro, I.A.P.** es una organización certificada por la JAPEQ dedicada a dignificar y potenciar las capacidades de personas ciegas y con debilidad visual en el estado de Querétaro, promoviendo su participación activa en los ámbitos educativo, laboral, familiar y cultural.\n\nA través de su Escuela de Ciegos y Débiles Visuales y su espacio de albergue en el Centro Histórico de Santiago de Querétaro, ofrece enseñanza del sistema Braille, entrenamiento en orientación y movilidad, rehabilitación integral y talleres orientados al desarrollo de autonomía personal.\n\nSu labor sostenida ha consolidado espacios seguros de aprendizaje y acompañamiento para jóvenes y adultos con discapacidad visual, contribuyendo a derribar barreras de acceso y fomentar la inclusión plena en la comunidad queretana.",
+      "categorySlugs": ["derechos-humanos", "educacion"],
+      "isDonatariaAutorizada": false,
+      "website": "https://ciegosumq.org.mx/",
+      "email": "contacto@ciegosumq.org.mx",
+      "phone": "+52 442 212 5752",
+      "whatsapp": null,
+      "address": "Calle 15 de Mayo No. 109-A, Col. Centro Histórico, C.P. 76000, Santiago de Querétaro, Qro.",
+      "howToDonate": "Reciben donativos económicos a través de su sitio web oficial (ciegosumq.org.mx) y atención a donantes mediante el correo contacto@ciegosumq.org.mx.",
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [],
+      "sourceUrl": "https://ciegosumq.org.mx/quienes_somos/"
+    },
+    {
+      "name": "Asilo San Sebastián, I.A.P.",
+      "slug": "asilo-san-sebastian-iap",
+      "causeType": "ONG",
+      "shortDescription": "Proporciona albergue, alimentación, vestimenta, atención médica y acompañamiento integral a más de 40 adultos mayores en situación vulnerable en Querétaro.",
+      "fullDescription": "El **Asilo San Sebastián, I.A.P.** es una institución histórica de asistencia privada en el tradicional Barrio de San Sebastián en Santiago de Querétaro, certificada por la JAPEQ y con autorización vigente ante el SAT como Donataria Autorizada.\n\nSu misión consiste en ofrecer un hogar digno y atención integral a más de 40 personas adultas mayores de escasos recursos o en situación de vulnerabilidad, cubriendo sus necesidades de hospedaje, alimentación, vestimenta, servicios médicos, cuidados cotidianos y acompañamiento afectivo.\n\nAl operar gracias a la solidaridad de la sociedad civil queretana, realiza campañas permanentes de acopio en especie, mantenimiento de instalaciones y procuración de fondos para asegurar la calidad de vida de sus residentes.",
+      "categorySlugs": ["derechos-humanos"],
+      "isDonatariaAutorizada": true,
+      "website": null,
+      "email": null,
+      "phone": "+52 442 212 1861",
+      "whatsapp": null,
+      "address": "Calle Otoño No. 17, Col. Guadalupe Victoria, Barrio de San Sebastián, Santiago de Querétaro, Qro.",
+      "howToDonate": "Reciben donativos en especie (como alimentos en buen estado) directamente en las instalaciones del asilo o coordinando recolección al teléfono 442 212 1861. Para donativos económicos: Banco Banorte, Cuenta 0536700885, CLABE 072680005367008855.",
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [],
+      "sourceUrl": "https://noticiasdequeretaro.com.mx/2025/12/15/asilo-san-sebastian-recibe-donaciones-para-la-atencion-de-adultos-mayores/"
+    },
+    {
+      "name": "Estancia del Migrante González y Martínez, A.C.",
+      "slug": "estancia-del-migrante-gonzalez-y-martinez-ac",
+      "causeType": "ONG",
+      "shortDescription": "Defiende los derechos humanos y brinda asistencia humanitaria a personas migrantes en tránsito por el estado de Querétaro desde Tequisquiapan.",
+      "fullDescription": "La **Estancia del Migrante González y Martínez, A.C.** es una organización defensora de derechos humanos con sede en Tequisquiapan, Querétaro, integrante de la Red Nacional de Organismos Civiles de Derechos Humanos Todos los Derechos para Todas, Todos y Todes (Red TDT).\n\nSu labor se enfoca en brindar asistencia humanitaria, acompañamiento y protección a personas migrantes en tránsito a su paso por la ruta ferroviaria en Querétaro, así como en documentar y visibilizar violaciones a los derechos humanos que enfrenta la población en contexto de movilidad.\n\nEn articulación con redes nacionales de derechos humanos, impulsa acciones de incidencia pública, denuncia y monitoreo de política migratoria para garantizar un trato digno y seguro a las personas migrantes en la región.",
+      "categorySlugs": ["derechos-humanos"],
+      "isDonatariaAutorizada": false,
+      "website": null,
+      "email": null,
+      "phone": "+52 414 104 5182",
+      "whatsapp": null,
+      "address": "Antigua Estación a Bernal, Tequisquiapan, Qro.",
+      "howToDonate": null,
+      "location": {
+        "city": "Tequisquiapan",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [],
+      "sourceUrl": "https://redtdt.org.mx/miembros-de-la-red-tdt-region-centro"
+    },
+    {
+      "name": "Grupo Ecológico Sierra Gorda, I.A.P.",
+      "slug": "grupo-ecologico-sierra-gorda-iap",
+      "causeType": "ONG",
+      "shortDescription": "Lidera la conservación de bosques, biodiversidad, restauración de suelos y educación ambiental comunitaria en la Reserva de la Biósfera Sierra Gorda.",
+      "fullDescription": "El **Grupo Ecológico Sierra Gorda, I.A.P. (GESG)** fue fundado en 1987 en Jalpan de Serra y encabeza la Alianza para la Conservación de la Reserva de la Biósfera Sierra Gorda, área natural protegida que abarca más del 32% del territorio de Querétaro y alberga alrededor de 100,000 habitantes rurales.\n\nSus programas integran educación ambiental para comunidades serranas, restauración de suelos y bosques, pago por servicios ambientales hidrológicos y de biodiversidad, adquisición de reservas naturales privadas para proteger bosques de niebla, manejo de residuos reciclables, turismo rural y compensación voluntaria de carbono.\n\nReconocido a nivel nacional e internacional —incluyendo alianzas con UNESCO, Fundación FEMSA y el premio de Turismo Responsable WTM Latin America 2025—, GESG es Donataria Autorizada vigente en el Anexo 14 de la RMF 2026 y un referente de conservación con participación comunitaria.",
+      "categorySlugs": ["medio-ambiente"],
+      "isDonatariaAutorizada": true,
+      "website": "https://sierragorda.net/",
+      "email": "info@sierragorda.net",
+      "phone": "+52 441 296 0700",
+      "whatsapp": "+52 441 137 9886",
+      "address": "Av. La Presa S/N, Barrio El Panteón, C.P. 76344, Jalpan de Serra, Qro.",
+      "howToDonate": "A través de su portal oficial (sierragorda.net/donar/) con emisión de recibos deducibles de impuestos, mediante programas como 'Alianza Sierra Gorda' (desde $1,500 MXN), 'Educación ambiental para Serranos' y 'Adopta un bosque'.",
+      "location": {
+        "city": "Jalpan de Serra",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [],
+      "sourceUrl": "https://socialestrespuntocero.mx/2026/11/23/grupo-ecologico-sierra-gorda-regalara-calendarios-inspirados-en-la-exposicion-una-economia-entrelazada-con-la-naturaleza/"
+    },
+    {
+      "name": "Amor y Bienestar Animal en Querétaro, A.C. (ABAQ)",
+      "slug": "amor-y-bienestar-animal-en-queretaro-ac",
+      "causeType": "ONG",
+      "shortDescription": "Impulsa el control poblacional ético, campañas de esterilización, vacunación, concientización y adopción responsable de perros y gatos en Querétaro.",
+      "fullDescription": "**Amor y Bienestar Animal en Querétaro, A.C. (ABAQ)** es una asociación civil queretana enfocada en mejorar la salud pública y el bienestar animal mediante el control poblacional responsable de perros y gatos bajo su metodología CANEI: Cuidado, Adopción, Notificación, Esterilización e Identificación.\n\nOrganiza campañas periódicas de esterilización, vacunación, desparasitación e identificación animal en alianza con instituciones educativas, grupos estudiantiles, parques industriales y organizaciones civiles locales, además de vincular perros y gatos rescatados con familias adoptantes.\n\nSu trabajo constante de sensibilización comunitaria y atención preventiva contribuye a reducir la sobrepoblación animal en situación de calle y fomentar una cultura de tutela responsable en Querétaro.",
+      "categorySlugs": ["medio-ambiente"],
+      "isDonatariaAutorizada": false,
+      "website": "https://abaq.org.mx/",
+      "email": "contacto@abaq.org.mx",
+      "phone": "+52 442 547 0822",
+      "whatsapp": null,
+      "address": null,
+      "howToDonate": "Reciben donativos económicos y apoyos para campañas de esterilización, vacunación y adopción responsable; informes y citas a través de contacto@abaq.org.mx o los teléfonos 442 547 0822 y 442 123 8733.",
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [],
+      "sourceUrl": "https://abaq.org.mx/eventos/"
+    },
+    {
+      "name": "Huellitas Seguras, A.C.",
+      "slug": "huellitas-seguras-ac",
+      "causeType": "ONG",
+      "shortDescription": "Refugio canino en Santa Rosa Jáuregui dedicado al rescate, rehabilitación, cuidado integral y promoción de adopciones responsables de perros en Querétaro.",
+      "fullDescription": "**Huellitas Seguras, A.C.** es una organización civil y albergue canino ubicado en la delegación Santa Rosa Jáuregui, en Santiago de Querétaro, enfocado en rescatar, rehabilitar y resguardar a perros en situación de abandono o maltrato.\n\nEl refugio brinda alimentación, atención médica y recuperación a decenas de caninos mientras promueve su integración definitiva a hogares responsables mediante campañas de adopción y vinculación comunitaria con empresas y voluntarios locales.\n\nCon presencia activa en el ecosistema ciudadano y colaboraciones recientes registradas en informes municipales de Querétaro en 2026, depende del respaldo de la ciudadanía para cubrir alimento y cuidados diarios de los animales rescatados.",
+      "categorySlugs": ["medio-ambiente"],
+      "isDonatariaAutorizada": false,
+      "website": null,
+      "email": null,
+      "phone": null,
+      "whatsapp": null,
+      "address": null,
+      "howToDonate": "Solicitan donaciones de alimento para perro y apoyos en especie para los animales resguardados en el albergue, coordinando entregas directamente mediante sus cuentas oficiales en Instagram (@huellitasseguras) y Facebook.",
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [
+        {
+          "platform": "instagram",
+          "url": "https://www.instagram.com/huellitasseguras/"
+        },
+        {
+          "platform": "facebook",
+          "url": "https://www.facebook.com/huellitaseguras/"
+        }
+      ],
+      "sourceUrl": "https://municipiodequeretaro.gob.mx/wp-content/uploads/2026/09/QRO-SIG-2026-Digital.pdf"
+    },
+    {
+      "name": "Elisabetta Redaelli, I.A.P. (Colegio El Girasol)",
+      "slug": "elisabetta-redaelli-iap-colegio-el-girasol",
+      "causeType": "ONG",
+      "shortDescription": "Brinda educación preescolar y primaria de calidad con atención psicopedagógica a niñas y niños en situación vulnerable en Santiago de Querétaro.",
+      "fullDescription": "**Elisabetta Redaelli, I.A.P.**, ampliamente conocida por operar el **Colegio El Girasol**, es una Institución de Asistencia Privada certificada por la JAPEQ y acreditada por el CEMEFI en Querétaro.\n\nSu programa educativo ofrece formación formal en los niveles de preescolar y primaria en la colonia Unidad Nacional, complementada con atención psicopedagógica especializada para impulsar el desarrollo integral de niñas y niños de familias con recursos limitados.\n\nGracias a su modelo de apadrinamiento educativo y a la vinculación con eventos con causa en el estado —como el Querétaro Maratón 2025—, asegura la continuidad escolar y el acompañamiento formativo de sus estudiantes.",
+      "categorySlugs": ["educacion", "infancia"],
+      "isDonatariaAutorizada": false,
+      "website": "https://www.colegioelgirasol.org/",
+      "email": "desarrolloinst@elgirasol.edu.mx",
+      "phone": "+52 442 261 2300",
+      "whatsapp": null,
+      "address": "Calle del Pueblo No. 224, Col. Unidad Nacional, Santiago de Querétaro, Qro.",
+      "howToDonate": "A través de su programa 'Apadrina un niño' con donativos mensuales desde $250 MXN con cargo a tarjeta de crédito o débito, solicitando y enviando el 'Formato Padrino' al correo desarrolloinst@elgirasol.edu.mx.",
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [],
+      "sourceUrl": "https://queretaro.gob.mx/web/indereq/inicio/-/blogs/presenta-indereq-resultados-finales-del-queretaro-maraton-2025"
+    },
+    {
+      "name": "Nuevo Mundo en Educación Especial Querétaro, I.A.P.",
+      "slug": "nuevo-mundo-en-educacion-especial-queretaro-iap",
+      "causeType": "ONG",
+      "shortDescription": "Impulsa la educación especial, autonomía e inclusión social y laboral de personas con discapacidad intelectual y neurodivergentes en Querétaro.",
+      "fullDescription": "**Nuevo Mundo en Educación Especial Querétaro, I.A.P.** es una organización certificada por la JAPEQ que acompaña a personas con discapacidad intelectual y personas neurodivergentes, así como a sus familias, en la construcción de proyectos de vida autónomos e incluyentes.\n\nDesde su sede en Vistas del Cimatario en Santiago de Querétaro, desarrolla programas de educación especial, formación para el desarrollo de habilidades, cursos en línea y vinculación para la inclusión laboral y comunitaria.\n\nGuiada por principios de equidad, solidaridad y transparencia, teje redes entre especialistas, familias y comunidad para favorecer la participación plena y mejorar la calidad de vida de sus beneficiarios.",
+      "categorySlugs": ["educacion", "derechos-humanos"],
+      "isDonatariaAutorizada": false,
+      "website": "https://www.nuevomundoiap.org/",
+      "email": null,
+      "phone": "+52 442 228 2165",
+      "whatsapp": "+52 442 157 7864",
+      "address": "Calle Santiago de Compostela No. 161, Col. Vistas del Cimatario, C.P. 76085, Santiago de Querétaro, Qro.",
+      "howToDonate": null,
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [],
+      "sourceUrl": "https://www.nuevomundoiap.org/contacto"
+    },
+    {
+      "name": "Fundación Roberto Ruiz Obregón, A.C.",
+      "slug": "fundacion-roberto-ruiz-obregon-ac",
+      "causeType": "ONG",
+      "shortDescription": "Promueve becas, cursos de capacitación, cultura, responsabilidad social empresarial y profesionalización del tercer sector en Querétaro.",
+      "fullDescription": "La **Fundación Roberto Ruiz Obregón, A.C.** es una organización civil queretana, Donataria Autorizada vigente en el Anexo 14 de la RMF 2026 y aliada regional del CEMEFI, dedicada a impulsar la enseñanza, la educación, la salud, el bienestar social y el fomento cultural en Querétaro.\n\nEntre sus líneas de trabajo destacan la gestión de becas educativas, una oferta continua de cursos gratuitos y de capacitación en línea y presenciales, programas de responsabilidad social empresarial y fortalecimiento institucional para otras organizaciones de la sociedad civil del estado.\n\nCon sede en el Centro Histórico de Santiago de Querétaro, articula alianzas entre el sector académico, empresarial y filantrópico para ampliar oportunidades de aprendizaje y desarrollo comunitario sostenible.",
+      "categorySlugs": ["educacion"],
+      "isDonatariaAutorizada": true,
+      "website": "https://roberto-ruiz-obregon.github.io/LandingPage/",
+      "email": "mpavon@fooque.com.mx",
+      "phone": null,
+      "whatsapp": null,
+      "address": "Prol. Corregidora Nte. No. 285-A, Col. Centro, C.P. 76000, Santiago de Querétaro, Qro.",
+      "howToDonate": null,
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [],
+      "sourceUrl": "https://roberto-ruiz-obregon.github.io/LandingPage/"
+    },
+    {
+      "name": "Banco de Alimentos de Querétaro (Alimentos para la Vida, I.A.P.)",
+      "slug": "banco-de-alimentos-de-queretaro-alimentos-para-la-vida-iap",
+      "causeType": "ONG",
+      "shortDescription": "Rescata alimentos aptos para consumo y distribuye paquetes alimentarios a miles de familias en situación de inseguridad alimentaria en Querétaro.",
+      "fullDescription": "El **Banco de Alimentos de Querétaro**, constituido legalmente como **Alimentos para la Vida, I.A.P.**, cuenta con 29 años de trayectoria rescatando alimentos aptos para el consumo humano para evitar su desperdicio y canalizarlos a familias en situación de carencia alimentaria.\n\nA través de convenios con comités comunitarios urbanos y rurales, así como con instituciones asistenciales locales, organiza la selección, armado y entrega semanal o quincenal de paquetes alimentarios y promueve talleres comunitarios de educación nutricional.\n\nCertificada por la JAPEQ y con estatus vigente de Donataria Autorizada, moviliza una amplia red de empresas donadoras, aliados logísticos y voluntarios comprometidos con construir un Querétaro con hambre cero.",
+      "categorySlugs": ["salud"],
+      "isDonatariaAutorizada": true,
+      "website": "https://bamxqro.org/",
+      "email": "correo@bamxqro.org",
+      "phone": "+52 442 912 2753",
+      "whatsapp": null,
+      "address": "Priv. Pasteur No. 4, Col. Mercurio, Santiago de Querétaro, Qro.",
+      "howToDonate": "Aceptan donativos económicos deducibles desde $70 MXN (1 paquete alimentario) vía depósito o transferencia a Alimentos para la Vida, I.A.P. en BBVA (Cuenta 0454526198, CLABE 012680004545261983) o Banco Inbursa (Cuenta 50004277579), solicitando recibo deducible a contacto@bamxqro.org. También reciben donativos en especie, voluntariado y servicios profesionales.",
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [],
+      "sourceUrl": "https://bamxqro.org/beneficiarios/"
+    },
+    {
+      "name": "AMANC Querétaro, I.A.P.",
+      "slug": "amanc-queretaro-iap",
+      "causeType": "ONG",
+      "shortDescription": "Acompaña integralmente a niñas, niños y adolescentes con cáncer en Querétaro con medicamentos, suplementos alimenticios, transporte, hospedaje y terapia.",
+      "fullDescription": "La **Asociación Mexicana de Ayuda a Niños con Cáncer en Querétaro, I.A.P. (AMANC Querétaro)** es una organización certificada por la JAPEQ y acreditada por el CEMEFI que trabaja por la supervivencia, el desarrollo y la calidad de vida de la niñez y adolescencia con cáncer en la entidad.\n\nA través de su Modelo de Acompañamiento Integral, apoya a niñas, niños y adolescentes con diagnóstico oncológico y a sus familias mediante medicamentos de soporte, suplementos alimenticios, transporte, hospedaje y alimentación para favorecer la adherencia y continuidad de sus tratamientos médicos.\n\nComplementa esta labor asistencial con un área psicosocial que brinda acompañamiento emocional, programas de resiliencia, terapia psicológica y grupos de apoyo durante y después del tratamiento.",
+      "categorySlugs": ["salud", "infancia"],
+      "isDonatariaAutorizada": false,
+      "website": "https://www.amancqueretaro.org/",
+      "email": null,
+      "phone": "+52 442 224 0290",
+      "whatsapp": null,
+      "address": null,
+      "howToDonate": "Reciben donativos económicos, aportaciones en alcancías y campañas anuales como el Radiotón AMANC, así como donaciones en especie (ropa, calzado y enseres para el hogar).",
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [
+        {
+          "platform": "facebook",
+          "url": "https://www.facebook.com/amanc.queretaro"
+        }
+      ],
+      "sourceUrl": "https://www.cemefi.org/lista-de-organizaciones-acreditadas/"
+    },
+    {
+      "name": "Grupo Reto Querétaro, I.A.P.",
+      "slug": "grupo-reto-queretaro-iap",
+      "causeType": "ONG",
+      "shortDescription": "Impulsa la prevención, detección temprana y acompañamiento integral frente al cáncer de mama para mujeres en Querétaro y municipios cercanos.",
+      "fullDescription": "**Grupo Reto Querétaro, I.A.P.** es una Institución de Asistencia Privada y Donataria Autorizada vigente en Querétaro (Anexo 14 de la RMF 2026) especializada en la prevención, detección oportuna y acompañamiento integral para mujeres que enfrentan el cáncer de mama.\n\nDesde su sede en la colonia Cimatario en Santiago de Querétaro, desarrolla programas de sensibilización, gestión de estudios preventivos —como jornadas de mastografías gratuitas en colaboración con autoridades locales en 2025— y acompañamiento humano para pacientes y sobrevivientes.\n\nSu trayectoria de cerca de tres décadas y su trabajo coordinado en municipios como Santiago de Querétaro y El Marqués la consolidan como un pilar comunitario para la salud femenina en la entidad.",
+      "categorySlugs": ["salud"],
+      "isDonatariaAutorizada": true,
+      "website": null,
+      "email": "grureqro@prodigy.net.mx",
+      "phone": "+52 442 216 7175",
+      "whatsapp": null,
+      "address": "Calle Francisco Eusebio Kino No. 66, Col. Cimatario, C.P. 76030, Santiago de Querétaro, Qro.",
+      "howToDonate": null,
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [],
+      "sourceUrl": "https://elregionaljoven.com/2025/10/27/la-regidora-paulina-aguado-lanza-programa-de-mastografias-gratuitas/"
+    },
+    {
+      "name": "Albergue Guadalupano, I.A.P.",
+      "slug": "albergue-guadalupano-iap",
+      "causeType": "ONG",
+      "shortDescription": "Ofrece tratamiento residencial de ayuda mutua y rehabilitación contra adicciones en Santa Rosa Jáuregui, incluyendo un ala de atención para mujeres jóvenes.",
+      "fullDescription": "**Albergue Guadalupano, I.A.P.** es un centro de rehabilitación certificado por la Junta de Asistencia Privada del Estado de Querétaro (JAPEQ) ubicado en Santa Rosa Jáuregui, enfocado en la atención de personas con problemas de adicciones.\n\nSu modelo asistencial brinda tratamiento residencial basado en ayuda mutua, acompañado de un entorno de contención y recuperación orientado a restablecer la salud física, emocional y social de sus usuarios.\n\nEn noviembre de 2025 la institución expandió su capacidad de atención inaugurando una nueva ala de vivienda y tratamiento especializada para jóvenes mujeres, reforzando su impacto en salud y rehabilitación dentro del municipio de Querétaro.",
+      "categorySlugs": ["salud"],
+      "isDonatariaAutorizada": false,
+      "website": null,
+      "email": null,
+      "phone": "+52 442 405 2394",
+      "whatsapp": null,
+      "address": null,
+      "howToDonate": null,
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [],
+      "sourceUrl": "https://queretaro.gob.mx/web/japeq/galeria"
+    },
+    {
+      "name": "Cáritas de Querétaro, I.A.P.",
+      "slug": "caritas-de-queretaro-iap",
+      "causeType": "ONG",
+      "shortDescription": "Impulsa centros comunitarios, asistencia en alimentos, vestido y medicinas, así como emprendimiento y formación para familias vulnerables en Querétaro.",
+      "fullDescription": "**Cáritas de Querétaro, I.A.P.** es una Institución de Asistencia Privada constituida en 1997, certificada por la JAPEQ, acreditada por el CEMEFI, reconocida por Confío y con autorización vigente como Donataria Autorizada en el Anexo 14 de la RMF 2026.\n\nSu trabajo combina la atención asistencial inmediata —apoyo en alimentación, vestido, medicinas y bazares comunitarios solidarios— con proyectos de infraestructura social y desarrollo comunitario de largo plazo para familias y juventudes en el estado.\n\nEn septiembre de 2025 inició la construcción de la Casa de Atención, Formación y Emprendimiento Comunitario (CAFEC) en el municipio de El Marqués, ampliando su presencia territorial más allá de su sede central en Santiago de Querétaro y sus puntos de acopio en San Juan del Río.",
+      "categorySlugs": ["vivienda", "salud"],
+      "isDonatariaAutorizada": true,
+      "website": "https://caritasqueretaro.org/",
+      "email": "cedona@caritasdequeretaro.org",
+      "phone": "+52 442 212 3319",
+      "whatsapp": null,
+      "address": "Calle Vergara Sur No. 35-A, Col. Centro, C.P. 76000, Santiago de Querétaro, Qro.",
+      "howToDonate": "Aceptan donativos económicos deducibles a través de Cuenta Banorte 0168490000 (Suc. 568) a nombre de Cáritas de Querétaro, I.A.P., así como donativos en especie (alimentos, ropa y medicamentos) en Calle Vergara Sur 35-A y bazares solidarios.",
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [],
+      "sourceUrl": "https://queretaro.gob.mx/web/japeq/galeria"
+    },
+    {
+      "name": "Fundación Causa Querétaro (Fundación Merced Querétaro, A.C.)",
+      "slug": "fundacion-causa-queretaro",
+      "causeType": "ONG",
+      "shortDescription": "Fundación comunitaria que fortalece el desarrollo social y las capacidades de más de 200 organizaciones de la sociedad civil en Querétaro.",
+      "fullDescription": "**Fundación Causa Querétaro** (constituida legalmente como **Fundación Merced Querétaro, A.C.**) es una fundación comunitaria con más de 25 años de trabajo en la entidad dedicada a impulsar el desarrollo comunitario mediante el fortalecimiento técnico, financiero y organizacional del tercer sector.\n\nA través de programas de coinversión social, capacitación, transparencia y vinculación con empresas socialmente responsables, ha movilizado más de 149.5 millones de pesos acumulados; únicamente en 2025 acompañó a 219 organizaciones de la sociedad civil e impactó a 9,208 personas en Querétaro.\n\nCuenta con autorización vigente como Donataria Autorizada para apoyo a donatarias en el Anexo 14 de la RMF 2026 y opera también la plataforma local Sinergias por Querétaro para articular causas y alianzas comunitarias.",
+      "categorySlugs": ["vivienda"],
+      "isDonatariaAutorizada": true,
+      "website": "https://causaqro.org/",
+      "email": "inversionsocial@fundacionmerced.org",
+      "phone": null,
+      "whatsapp": null,
+      "address": null,
+      "howToDonate": "Se reciben aportaciones deducibles de impuestos a través del formulario en causaqro.org/donativos o mediante transferencia a la cuenta de Fundación Merced Querétaro, A.C. (RFC FMQ010314PL2), enviando el comprobante a inversionsocial@fundacionmerced.org para emitir recibo deducible.",
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [],
+      "sourceUrl": "https://codiceinformativo.com/2026/11/mauricio-kuri-entrega-reconocimientos-a-87-empresas-socialmente-responsables-en-queretaro/"
+    },
+    {
+      "name": "Centro Comunitario Montenegro, A.C.",
+      "slug": "centro-comunitario-montenegro-ac",
+      "causeType": "ONG",
+      "shortDescription": "Fortalece el tejido social en la comunidad de Montenegro mediante programas de educación infantil, salud comunitaria, empresas sociales y voluntariado.",
+      "fullDescription": "El **Centro Comunitario Montenegro, A.C. (CCM)** es una organización de desarrollo comunitario que trabaja directamente en la comunidad de Montenegro, en Santiago de Querétaro, para ampliar oportunidades de bienestar y progreso para niñas, niños y sus familias.\n\nSu intervención se estructura en ejes rectores de educación de calidad, salud y empresas sociales, complementados con iniciativas de fortalecimiento familiar como 'Familias en balance', creando espacios seguros de aprendizaje, convivencia y generación de capacidades locales.\n\nCon el apoyo de aliados financieros, donantes y una comunidad activa de voluntarios y prestadores de servicio social, el CCM impulsa soluciones integrales y participativas para mejorar la calidad de vida en su entorno comunitario.",
+      "categorySlugs": ["vivienda", "educacion"],
+      "isDonatariaAutorizada": false,
+      "website": "https://centrocomunitariomontenegro.org.mx/",
+      "email": null,
+      "phone": null,
+      "whatsapp": null,
+      "address": null,
+      "howToDonate": "Reciben donativos económicos en línea mediante el botón de PayPal disponible en su sitio oficial (centrocomunitariomontenegro.org.mx), así como la participación de voluntarios y prestadores de servicio social.",
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [],
+      "sourceUrl": "https://centrocomunitariomontenegro.org.mx/"
+    },
+    {
+      "name": "Puerta Abierta, I.A.P.",
+      "slug": "puerta-abierta-iap",
+      "causeType": "ONG",
+      "shortDescription": "Casa hogar y centro de protección que atiende necesidades básicas, orientación social y capacitación para niñas, niños y adolescentes en Querétaro.",
+      "fullDescription": "**Puerta Abierta, I.A.P.** es una Institución de Asistencia Privada certificada por la JAPEQ y evaluada por Confío en transparencia y buenas prácticas, cuya labor busca garantizar el derecho de niñas, niños, adolescentes y jóvenes a vivir una vida libre de violencia y en condiciones de bienestar.\n\nDesde su sede en la colonia Milenio III en Santiago de Querétaro, cubre necesidades básicas integrales para niñas y jóvenes, ofreciendo hogar seguro, orientación social, acompañamiento formativo y capacitación para el trabajo orientados a su sano desarrollo.\n\nLa institución mantiene una rendición de cuentas activa a través de sus informes anuales públicos y colabora con aliados locales y donantes individuales para sostener sus programas de protección infantil y juvenil.",
+      "categorySlugs": ["infancia"],
+      "isDonatariaAutorizada": false,
+      "website": "https://puerta-abierta.org/",
+      "email": "coordinacion@puerta-abierta.org",
+      "phone": "+52 442 213 1751",
+      "whatsapp": null,
+      "address": "Calle Senda Eterna No. 224, Col. Milenio III, C.P. 76060, Santiago de Querétaro, Qro.",
+      "howToDonate": "A través de su sección de donativos en línea (puerta-abierta.org/donate-now/) o coordinando apoyos al teléfono 442 213 1751 y al correo coordinacion@puerta-abierta.org.",
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [
+        {
+          "platform": "instagram",
+          "url": "https://www.instagram.com/puertaabiertaiap/"
+        }
+      ],
+      "sourceUrl": "https://puerta-abierta.org/wp-content/uploads/2025/10/Informe-Anual-Puerta-Abierta-2024.pdf"
+    },
+    {
+      "name": "La Alegría de los Niños, I.A.P.",
+      "slug": "la-alegria-de-los-ninos-iap",
+      "causeType": "ONG",
+      "shortDescription": "Brinda atención integral con vivienda digna, salud, nutrición, formación académica e integración familiar a niñas y niños en Santiago de Querétaro.",
+      "fullDescription": "**La Alegría de los Niños, I.A.P.** es una casa hogar certificada por la JAPEQ y Donataria Autorizada vigente en Querétaro (Anexo 14 de la RMF 2026) enfocada en la protección y desarrollo integral de infancias en situación de vulnerabilidad.\n\nUbicada en la colonia Villas del Sol en Santiago de Querétaro, su modelo de atención proporciona vivienda digna, alimentación nutritiva, cuidados de salud, formación académica y acompañamiento especializado orientado a la restitución de derechos e integración familiar.\n\nMantiene una sólida vinculación con la comunidad y el sector industrial queretano, celebrando eventos anuales de procuración de fondos como la 17.ª Carrera 'La Alegría de los Niños' en el Parque Industrial El Marqués en septiembre de 2026.",
+      "categorySlugs": ["infancia"],
+      "isDonatariaAutorizada": true,
+      "website": "https://alegriadelosninos.org/",
+      "email": "recaudacion@alegriadelosninos.org",
+      "phone": "+52 442 248 3655",
+      "whatsapp": null,
+      "address": "Calle Sierra de Zimapán No. 40, Col. Villas del Sol, Santiago de Querétaro, Qro.",
+      "howToDonate": "Reciben donativos económicos deducibles de impuestos y apoyos mediante eventos con causa como su carrera anual en El Marqués; para informes y donaciones, contactar a recaudacion@alegriadelosninos.org o al teléfono 442 248 3655.",
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [],
+      "sourceUrl": "https://www.everesp.com/eventos/evento/50/17a-carrera-la-alegria-de-los-ninos-parque-industrial-el-marques-2026"
+    },
+    {
+      "name": "Senderos, I.A.P.",
+      "slug": "senderos-iap",
+      "causeType": "ONG",
+      "shortDescription": "Casa hogar en Querétaro que brinda cuidado, refugio y atención integral a niños y adolescentes en situación de orfandad, vulnerabilidad y discapacidad.",
+      "fullDescription": "**Senderos, I.A.P.** es una Institución de Asistencia Privada fundada en agosto de 1999 en Santiago de Querétaro, reconocida en 2025–2026 por Confío por su compromiso con la transparencia y registrada como Donataria Autorizada vigente en el Anexo 14 de la RMF 2026.\n\nDesde su casa hogar en la colonia El Tintero, ofrece un entorno protector y cuidado integral para niñas, niños y adolescentes en situación de vulnerabilidad, destacando por acoger y atender especialmente a niños en situación de orfandad y con discapacidad.\n\nSu sostenibilidad se fortalece mediante la colaboración con fundaciones donantes, notarías locales y eventos solidarios en Querétaro que canalizan recursos para la alimentación, atención terapéutica y bienestar diario de sus residentes.",
+      "categorySlugs": ["infancia", "derechos-humanos"],
+      "isDonatariaAutorizada": true,
+      "website": "https://www.senderosiap.org/",
+      "email": "coordinacion@senderosiap.org",
+      "phone": null,
+      "whatsapp": null,
+      "address": "Calle Juan Rulfo No. 320, Col. El Tintero, C.P. 76134, Santiago de Querétaro, Qro.",
+      "howToDonate": "Aceptan donativos deducibles de impuestos y apoyos mediante campañas y eventos con causa; para conocer las vías vigentes de donación en efectivo o especie, contactar al correo coordinacion@senderosiap.org.",
+      "location": {
+        "city": "Santiago de Querétaro",
+        "state": "Querétaro",
+        "googleMapsUrl": null
+      },
+      "socialLinks": [],
+      "sourceUrl": "https://oem.com.mx/diariodequeretaro/local/ya-hiciste-tu-testamento-en-queretaro-cuesta-solo-3-mil-pesos-este-mes-25541968"
+    }
+  ]
+}
