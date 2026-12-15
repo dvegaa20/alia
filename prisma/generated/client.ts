@@ -69,3 +69,8 @@ export type AuditLog = Prisma.AuditLogModel
  * Sugerencias de organizaciones enviadas por usuarios anónimos
  */
 export type Suggestion = Prisma.SuggestionModel
+/**
+ * Model MonthlyAnalyticsSnapshot
+ * Snapshot mensual consolidado de analítica (GA4 + Supabase) para meses cerrados
+ */
+export type MonthlyAnalyticsSnapshot = Prisma.MonthlyAnalyticsSnapshotModel

@@ -50,7 +50,7 @@ export function AdminSidebar({ pendingCount = 0 }: { pendingCount?: number }) {
           href="/"
           className="mb-3 inline-flex w-fit items-center hover:opacity-85 transition-opacity"
         >
-          <AliaLogo className="h-9 origin-bottom-left scale-[1.7]" />
+          <AliaLogo className="h-10" />
         </Link>
         <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#A8CBE0]">
           Panel de Curaduría

@@ -183,3 +183,24 @@ model Suggestion {
   @@index([status])
   @@index([createdAt])
 }
+
+/// Snapshot mensual consolidado de analítica (GA4 + Supabase) para meses cerrados
+model MonthlyAnalyticsSnapshot {
+  id              String   @id @default(cuid())
+  month           String   @unique // Formato YYYY-MM (ej. "2026-12")
+  periodStart     DateTime
+  periodEnd       DateTime
+  activeUsers     Int      @default(0)
+  pageViews       Int      @default(0)
+  sessions        Int      @default(0)
+  socialLeads     Int      @default(0)
+  breakdown       Json
+  topOrgs         Json
+  donationClicks  Int      @default(0)
+  topDonationOrgs Json
+  ga4Configured   Boolean  @default(true)
+  capturedAt      DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([month])
+}

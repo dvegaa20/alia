@@ -389,7 +389,8 @@ export const ModelName = {
   Location: 'Location',
   SocialLink: 'SocialLink',
   AuditLog: 'AuditLog',
-  Suggestion: 'Suggestion'
+  Suggestion: 'Suggestion',
+  MonthlyAnalyticsSnapshot: 'MonthlyAnalyticsSnapshot'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -405,7 +406,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "category" | "location" | "socialLink" | "auditLog" | "suggestion"
+    modelProps: "organization" | "category" | "location" | "socialLink" | "auditLog" | "suggestion" | "monthlyAnalyticsSnapshot"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -853,6 +854,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MonthlyAnalyticsSnapshot: {
+      payload: Prisma.$MonthlyAnalyticsSnapshotPayload<ExtArgs>
+      fields: Prisma.MonthlyAnalyticsSnapshotFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MonthlyAnalyticsSnapshotFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAnalyticsSnapshotPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MonthlyAnalyticsSnapshotFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAnalyticsSnapshotPayload>
+        }
+        findFirst: {
+          args: Prisma.MonthlyAnalyticsSnapshotFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAnalyticsSnapshotPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MonthlyAnalyticsSnapshotFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAnalyticsSnapshotPayload>
+        }
+        findMany: {
+          args: Prisma.MonthlyAnalyticsSnapshotFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAnalyticsSnapshotPayload>[]
+        }
+        create: {
+          args: Prisma.MonthlyAnalyticsSnapshotCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAnalyticsSnapshotPayload>
+        }
+        createMany: {
+          args: Prisma.MonthlyAnalyticsSnapshotCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MonthlyAnalyticsSnapshotCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAnalyticsSnapshotPayload>[]
+        }
+        delete: {
+          args: Prisma.MonthlyAnalyticsSnapshotDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAnalyticsSnapshotPayload>
+        }
+        update: {
+          args: Prisma.MonthlyAnalyticsSnapshotUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAnalyticsSnapshotPayload>
+        }
+        deleteMany: {
+          args: Prisma.MonthlyAnalyticsSnapshotDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MonthlyAnalyticsSnapshotUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MonthlyAnalyticsSnapshotUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAnalyticsSnapshotPayload>[]
+        }
+        upsert: {
+          args: Prisma.MonthlyAnalyticsSnapshotUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAnalyticsSnapshotPayload>
+        }
+        aggregate: {
+          args: Prisma.MonthlyAnalyticsSnapshotAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMonthlyAnalyticsSnapshot>
+        }
+        groupBy: {
+          args: Prisma.MonthlyAnalyticsSnapshotGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MonthlyAnalyticsSnapshotGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MonthlyAnalyticsSnapshotCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MonthlyAnalyticsSnapshotCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -992,6 +1067,27 @@ export const SuggestionScalarFieldEnum = {
 export type SuggestionScalarFieldEnum = (typeof SuggestionScalarFieldEnum)[keyof typeof SuggestionScalarFieldEnum]
 
 
+export const MonthlyAnalyticsSnapshotScalarFieldEnum = {
+  id: 'id',
+  month: 'month',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  activeUsers: 'activeUsers',
+  pageViews: 'pageViews',
+  sessions: 'sessions',
+  socialLeads: 'socialLeads',
+  breakdown: 'breakdown',
+  topOrgs: 'topOrgs',
+  donationClicks: 'donationClicks',
+  topDonationOrgs: 'topDonationOrgs',
+  ga4Configured: 'ga4Configured',
+  capturedAt: 'capturedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MonthlyAnalyticsSnapshotScalarFieldEnum = (typeof MonthlyAnalyticsSnapshotScalarFieldEnum)[keyof typeof MonthlyAnalyticsSnapshotScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1006,6 +1102,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -1272,6 +1375,7 @@ export type GlobalOmitConfig = {
   socialLink?: Prisma.SocialLinkOmit
   auditLog?: Prisma.AuditLogOmit
   suggestion?: Prisma.SuggestionOmit
+  monthlyAnalyticsSnapshot?: Prisma.MonthlyAnalyticsSnapshotOmit
 }
 
 /* Types for Logging */

@@ -7,7 +7,7 @@ export default function PublicLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const gaId = process.env.NEXT_PUBLIC_GA_ID
+  const gaId = process.env.NODE_ENV === 'production' ? process.env.NEXT_PUBLIC_GA_ID : undefined
 
   return (
     <SmoothScrolling>

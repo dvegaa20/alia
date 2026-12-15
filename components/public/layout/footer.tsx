@@ -44,7 +44,7 @@ export function Footer() {
             className="inline-flex items-center hover:opacity-85 transition-opacity"
             aria-label="Alia — Inicio"
           >
-            <AliaLogo className="h-10 md:h-11 origin-bottom-left scale-150 md:scale-[1.75]" />
+            <AliaLogo className="h-11 md:h-12" />
           </Link>
           <p className="font-sans text-sm text-[#F5EEDD]/75 leading-relaxed max-w-md">
             Alia es un directorio social transparente y accesible que funciona como un puente

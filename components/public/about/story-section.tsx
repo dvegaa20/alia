@@ -117,8 +117,8 @@ export function StorySection({ founderImageSrc = null }: StorySectionProps) {
               <figure className="rounded-2xl border border-[#DFD5C0] bg-[#FAF7F0] p-8 sm:p-10 lg:p-12 space-y-6">
                 <Quote className="size-10 text-[#16587B]/40" strokeWidth={1.5} aria-hidden="true" />
                 <blockquote className="font-serif italic text-2xl sm:text-3xl leading-[1.3] text-[#0C354C]">
-                  &ldquo;El compromiso social no requiere grandes recursos, sino una visión clara y
-                  la determinación de ejecutarla.&rdquo;
+                  &ldquo;Alia te da una forma de buscar y dar ayuda a causas que son de tu interés
+                  de forma sencilla, rápida y confiable.&rdquo;
                 </blockquote>
                 <figcaption className="pt-2 flex items-center gap-4">
                   <div className="w-10 h-0.5 bg-[#16587B] shrink-0" />

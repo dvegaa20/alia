@@ -10,10 +10,10 @@ export function AliaLogo({ className }: AliaLogoProps) {
     <Image
       src="/images/Alia.svg"
       alt="Alia"
-      width={120}
-      height={60}
+      width={210}
+      height={78}
       priority
-      className={cn('h-11 w-auto object-contain select-none', className)}
+      className={cn('h-10 w-auto object-contain select-none', className)}
     />
   )
 }

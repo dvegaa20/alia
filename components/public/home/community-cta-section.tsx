@@ -81,8 +81,8 @@ export function CommunityCtaSection({ testimony }: CommunityCtaSectionProps) {
               ) : (
                 <figure className="space-y-4">
                   <blockquote className="font-serif italic text-2xl sm:text-3xl leading-[1.3] text-[#0C354C]">
-                    &ldquo;El compromiso social no requiere grandes recursos, sino una visión clara
-                    y la determinación de ejecutarla.&rdquo;
+                    &ldquo;Alia te da una forma de buscar y dar ayuda a causas que son de tu interés
+                    de forma sencilla, rápida y confiable.&rdquo;
                   </blockquote>
                   <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#0C354C]/75">
                     <span className="font-medium text-[#0C354C]">Sofía Vega</span>

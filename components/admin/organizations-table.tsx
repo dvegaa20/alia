@@ -55,6 +55,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { toast } from 'sonner'
 import {
   toggleOrgStatus,
@@ -373,247 +374,241 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
               <Loader2 className="size-8 text-[#16587B] animate-spin" />
             </div>
           )}
-          <Table className="w-full text-left">
-            <TableHeader>
-              <TableRow className="bg-[#F5EEDD]/80 hover:bg-[#F5EEDD]/80 border-b border-[#DFD5C0]">
-                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
-                  Organización
-                </TableHead>
-                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
-                  Categorías
-                </TableHead>
-                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
-                  Ubicación
-                </TableHead>
-                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
-                  Estado
-                </TableHead>
-                <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em] text-right">
-                  Acciones
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {organizations.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="px-8 py-16 text-center text-[#0C354C]/65">
-                    <div className="flex flex-col items-center gap-2">
-                      <Building2 className="size-8 opacity-40" strokeWidth={1.5} />
-                      <p className="text-sm font-medium text-[#0C354C]">
-                        No se encontraron organizaciones
-                      </p>
-                    </div>
-                  </TableCell>
+          <TooltipProvider delayDuration={200}>
+            <Table className="w-full text-left">
+              <TableHeader>
+                <TableRow className="bg-[#F5EEDD]/80 hover:bg-[#F5EEDD]/80 border-b border-[#DFD5C0]">
+                  <TableHead className="max-w-[240px] sm:max-w-[300px] px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
+                    Organización
+                  </TableHead>
+                  <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
+                    Categorías
+                  </TableHead>
+                  <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
+                    Ubicación
+                  </TableHead>
+                  <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
+                    Estado
+                  </TableHead>
+                  <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em] text-right">
+                    Acciones
+                  </TableHead>
                 </TableRow>
-              ) : (
-                organizations.map((org) => {
-                  const statusCfg = ORG_STATUS_CONFIG[org.status] ?? ORG_STATUS_CONFIG.DRAFT
-                  const isPublished = org.status === 'PUBLISHED'
-                  const isArchived = org.status === 'ARCHIVED'
-                  const isDraft = org.status === 'DRAFT'
-                  const hasContact = hasOrganizationContact(org)
-                  const isRowPending = pendingOrgId === org.id
-                  const extraCategories = org.categories.slice(1)
+              </TableHeader>
+              <TableBody>
+                {organizations.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="px-8 py-16 text-center text-[#0C354C]/65">
+                      <div className="flex flex-col items-center gap-2">
+                        <Building2 className="size-8 opacity-40" strokeWidth={1.5} />
+                        <p className="text-sm font-medium text-[#0C354C]">
+                          No se encontraron organizaciones
+                        </p>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  organizations.map((org) => {
+                    const statusCfg = ORG_STATUS_CONFIG[org.status] ?? ORG_STATUS_CONFIG.DRAFT
+                    const isPublished = org.status === 'PUBLISHED'
+                    const isArchived = org.status === 'ARCHIVED'
+                    const isDraft = org.status === 'DRAFT'
+                    const hasContact = hasOrganizationContact(org)
+                    const isRowPending = pendingOrgId === org.id
+                    const extraCategories = org.categories.slice(1)
 
-                  return (
-                    <TableRow
-                      key={org.id}
-                      className="group border-b border-[#DFD5C0]/70 hover:bg-[#F5EEDD]/50"
-                    >
-                      <TableCell className="px-6 sm:px-8 py-4">
-                        <div className="flex items-center gap-3.5">
-                          <div className="size-10 rounded-lg border border-[#DFD5C0] bg-[#F5EEDD] flex items-center justify-center overflow-hidden shrink-0">
-                            {org.logoUrl ? (
-                              <Image
-                                src={org.logoUrl}
-                                alt={`${org.name} Logo`}
-                                width={40}
-                                height={40}
-                                unoptimized={!isOptimizableImageSrc(org.logoUrl)}
-                                className="h-full w-full object-cover"
-                              />
-                            ) : (
-                              <Building2 className="size-4 text-[#16587B]" strokeWidth={1.5} />
-                            )}
-                          </div>
-                          <div className="flex flex-col min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-medium text-sm text-[#0C354C] truncate">
-                                {org.name}
-                              </span>
-                              {org.featured && (
-                                <Star className="size-3.5 text-[#16587B] fill-[#84B3CE] shrink-0" />
+                    return (
+                      <TableRow
+                        key={org.id}
+                        className="group border-b border-[#DFD5C0]/70 hover:bg-[#F5EEDD]/50"
+                      >
+                        <TableCell className="max-w-[240px] sm:max-w-[300px] overflow-hidden px-6 sm:px-8 py-4">
+                          <div className="flex items-center gap-3.5 min-w-0 max-w-[200px] sm:max-w-[260px]">
+                            <div className="size-10 rounded-lg border border-[#DFD5C0] bg-[#F5EEDD] flex items-center justify-center overflow-hidden shrink-0">
+                              {org.logoUrl ? (
+                                <Image
+                                  src={org.logoUrl}
+                                  alt={`${org.name} Logo`}
+                                  width={40}
+                                  height={40}
+                                  unoptimized={!isOptimizableImageSrc(org.logoUrl)}
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <Building2 className="size-4 text-[#16587B]" strokeWidth={1.5} />
                               )}
                             </div>
-                            <span className="text-xs text-[#0C354C]/60 truncate">
-                              {org.website ||
-                                org.email ||
-                                org.phone ||
-                                org.whatsapp ||
-                                ((org._count?.socialLinks ?? 0) > 0
-                                  ? 'Redes sociales'
-                                  : 'Sin contacto')}
-                            </span>
-                          </div>
-                        </div>
-                      </TableCell>
-
-                      <TableCell className="px-6 sm:px-8 py-4">
-                        {org.categories.length > 0 ? (
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="inline-block px-2.5 py-0.5 bg-[#EAE1CD] text-[#0C354C] font-mono text-[10px] font-medium rounded-[4px] uppercase tracking-[0.04em]">
-                              {org.categories[0].name}
-                            </span>
-                            {extraCategories.length > 0 && (
-                              <HoverCard openDelay={150} closeDelay={100}>
-                                <HoverCardTrigger asChild>
-                                  <button
-                                    type="button"
-                                    aria-label={`Ver ${extraCategories.length} categorías adicionales`}
-                                    className="inline-flex items-center px-2 py-0.5 bg-[#16587B]/10 text-[#16587B] border border-[#16587B]/25 hover:bg-[#16587B]/20 font-mono text-[10px] font-semibold rounded-[4px] tabular-nums transition-colors cursor-default focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#16587B]"
+                            <div className="flex flex-col min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <span
+                                      tabIndex={0}
+                                      className="font-medium text-sm text-[#0C354C] truncate block cursor-default focus-visible:outline-none focus-visible:underline"
+                                    >
+                                      {org.name}
+                                    </span>
+                                  </TooltipTrigger>
+                                  <TooltipContent
+                                    side="top"
+                                    align="start"
+                                    sideOffset={6}
+                                    className="max-w-xs bg-[#0C354C] text-[#F5EEDD] text-xs font-normal"
                                   >
-                                    +{extraCategories.length}
-                                  </button>
-                                </HoverCardTrigger>
-                                <HoverCardContent
-                                  align="start"
-                                  sideOffset={6}
-                                  className="w-60 bg-[#FAF7F0] border-[#DFD5C0] p-3"
-                                >
-                                  <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#0C354C]/65 mb-2">
-                                    Otras categorías ({extraCategories.length})
-                                  </p>
-                                  <div className="flex flex-wrap gap-1.5">
-                                    {extraCategories.map((cat) => (
-                                      <span
-                                        key={cat.id}
-                                        className="inline-block px-2.5 py-0.5 bg-[#EAE1CD] text-[#0C354C] font-mono text-[10px] font-medium rounded-[4px] uppercase tracking-[0.04em]"
-                                      >
-                                        {cat.name}
-                                      </span>
-                                    ))}
-                                  </div>
-                                </HoverCardContent>
-                              </HoverCard>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-xs text-[#0C354C]/50 italic">Sin categoría</span>
-                        )}
-                      </TableCell>
-
-                      <TableCell className="px-6 sm:px-8 py-4">
-                        <span className="text-sm text-[#0C354C]/75">
-                          {org.location ? `${org.location.city}, ${org.location.state}` : '—'}
-                        </span>
-                      </TableCell>
-
-                      <TableCell className="px-6 sm:px-8 py-4">
-                        <div className="flex items-center gap-2">
-                          <span className={`size-2 rounded-full ${statusCfg.dotColor}`} />
-                          <span className={`text-xs font-medium ${statusCfg.textColor}`}>
-                            {statusCfg.label}
-                          </span>
-                        </div>
-                      </TableCell>
-
-                      <TableCell className="px-6 sm:px-8 py-4 text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              disabled={isRowPending}
-                              className="text-[#0C354C]/65 hover:text-[#0C354C] hover:bg-[#EAE1CD]"
-                            >
-                              {isRowPending ? (
-                                <Loader2 className="size-4 animate-spin" />
-                              ) : (
-                                <MoreVertical className="size-4" />
-                              )}
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="end"
-                            className="w-56 bg-[#FAF7F0] border-[#DFD5C0]"
-                          >
-                            <DropdownMenuItem
-                              disabled={isRowPending}
-                              onClick={() => handleEditClick(org.id)}
-                            >
-                              <Pencil className="size-4 mr-2" />
-                              Editar perfil
-                            </DropdownMenuItem>
-
-                            {isPublished && (
-                              <DropdownMenuItem
-                                disabled={isRowPending}
-                                onClick={() => handleToggleFeatured(org)}
-                              >
-                                {org.featured ? (
-                                  <>
-                                    <StarOff className="size-4 mr-2" />
-                                    Quitar destacada
-                                  </>
-                                ) : (
-                                  <>
-                                    <Star className="size-4 mr-2" />
-                                    Destacar
-                                  </>
+                                    {org.name}
+                                  </TooltipContent>
+                                </Tooltip>
+                                {org.featured && (
+                                  <Star className="size-3.5 text-[#16587B] fill-[#84B3CE] shrink-0" />
                                 )}
-                              </DropdownMenuItem>
-                            )}
+                              </div>
+                              <span className="text-xs text-[#0C354C]/60 truncate block">
+                                {org.website ||
+                                  org.email ||
+                                  org.phone ||
+                                  org.whatsapp ||
+                                  ((org._count?.socialLinks ?? 0) > 0
+                                    ? 'Redes sociales'
+                                    : 'Sin contacto')}
+                              </span>
+                            </div>
+                          </div>
+                        </TableCell>
 
-                            {isPublished && (
-                              <DropdownMenuItem asChild>
-                                <Link
-                                  href={`/directory/${org.slug}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                >
-                                  <Eye className="size-4 mr-2" />
-                                  Ver perfil público
-                                </Link>
-                              </DropdownMenuItem>
-                            )}
+                        <TableCell className="px-6 sm:px-8 py-4">
+                          {org.categories.length > 0 ? (
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="inline-block px-2.5 py-0.5 bg-[#EAE1CD] text-[#0C354C] font-mono text-[10px] font-medium rounded-[4px] uppercase tracking-[0.04em]">
+                                {org.categories[0].name}
+                              </span>
+                              {extraCategories.length > 0 && (
+                                <HoverCard openDelay={150} closeDelay={100}>
+                                  <HoverCardTrigger asChild>
+                                    <button
+                                      type="button"
+                                      aria-label={`Ver ${extraCategories.length} categorías adicionales`}
+                                      className="inline-flex items-center px-2 py-0.5 bg-[#16587B]/10 text-[#16587B] border border-[#16587B]/25 hover:bg-[#16587B]/20 font-mono text-[10px] font-semibold rounded-[4px] tabular-nums transition-colors cursor-default focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#16587B]"
+                                    >
+                                      +{extraCategories.length}
+                                    </button>
+                                  </HoverCardTrigger>
+                                  <HoverCardContent
+                                    align="start"
+                                    sideOffset={6}
+                                    className="w-60 bg-[#FAF7F0] border-[#DFD5C0] p-3"
+                                  >
+                                    <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#0C354C]/65 mb-2">
+                                      Otras categorías ({extraCategories.length})
+                                    </p>
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {extraCategories.map((cat) => (
+                                        <span
+                                          key={cat.id}
+                                          className="inline-block px-2.5 py-0.5 bg-[#EAE1CD] text-[#0C354C] font-mono text-[10px] font-medium rounded-[4px] uppercase tracking-[0.04em]"
+                                        >
+                                          {cat.name}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  </HoverCardContent>
+                                </HoverCard>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-xs text-[#0C354C]/50 italic">Sin categoría</span>
+                          )}
+                        </TableCell>
 
-                            <DropdownMenuSeparator />
+                        <TableCell className="px-6 sm:px-8 py-4">
+                          <span className="text-sm text-[#0C354C]/75">
+                            {org.location ? `${org.location.city}, ${org.location.state}` : '—'}
+                          </span>
+                        </TableCell>
 
-                            {isPublished && (
+                        <TableCell className="px-6 sm:px-8 py-4">
+                          <div className="flex items-center gap-2">
+                            <span className={`size-2 rounded-full ${statusCfg.dotColor}`} />
+                            <span className={`text-xs font-medium ${statusCfg.textColor}`}>
+                              {statusCfg.label}
+                            </span>
+                          </div>
+                        </TableCell>
+
+                        <TableCell className="px-6 sm:px-8 py-4 text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                disabled={isRowPending}
+                                className="text-[#0C354C]/65 hover:text-[#0C354C] hover:bg-[#EAE1CD]"
+                              >
+                                {isRowPending ? (
+                                  <Loader2 className="size-4 animate-spin" />
+                                ) : (
+                                  <MoreVertical className="size-4" />
+                                )}
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="w-56 bg-[#FAF7F0] border-[#DFD5C0]"
+                            >
                               <DropdownMenuItem
                                 disabled={isRowPending}
-                                onClick={() =>
-                                  handleChangeStatus(org, 'DRAFT' as OrganizationStatus)
-                                }
+                                onClick={() => handleEditClick(org.id)}
                               >
-                                <EyeOff className="size-4 mr-2" />
-                                Pasar a borrador
+                                <Pencil className="size-4 mr-2" />
+                                Editar perfil
                               </DropdownMenuItem>
-                            )}
 
-                            {isDraft && (
-                              <DropdownMenuItem
-                                disabled={!hasContact || isRowPending}
-                                onClick={() =>
-                                  handleChangeStatus(org, 'PUBLISHED' as OrganizationStatus)
-                                }
-                              >
-                                <CheckCircle2 className="size-4 mr-2 text-[#1E8E68]" />
-                                {hasContact ? 'Publicar' : 'Publicar (requiere contacto)'}
-                              </DropdownMenuItem>
-                            )}
+                              {isPublished && (
+                                <DropdownMenuItem
+                                  disabled={isRowPending}
+                                  onClick={() => handleToggleFeatured(org)}
+                                >
+                                  {org.featured ? (
+                                    <>
+                                      <StarOff className="size-4 mr-2" />
+                                      Quitar destacada
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Star className="size-4 mr-2" />
+                                      Destacar
+                                    </>
+                                  )}
+                                </DropdownMenuItem>
+                              )}
 
-                            {isArchived && (
-                              <>
+                              {isPublished && (
+                                <DropdownMenuItem asChild>
+                                  <Link
+                                    href={`/directory/${org.slug}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    <Eye className="size-4 mr-2" />
+                                    Ver perfil público
+                                  </Link>
+                                </DropdownMenuItem>
+                              )}
+
+                              <DropdownMenuSeparator />
+
+                              {isPublished && (
                                 <DropdownMenuItem
                                   disabled={isRowPending}
                                   onClick={() =>
                                     handleChangeStatus(org, 'DRAFT' as OrganizationStatus)
                                   }
                                 >
-                                  <RotateCcw className="size-4 mr-2 text-[#16587B]" />
-                                  Restaurar a borrador
+                                  <EyeOff className="size-4 mr-2" />
+                                  Pasar a borrador
                                 </DropdownMenuItem>
+                              )}
+
+                              {isDraft && (
                                 <DropdownMenuItem
                                   disabled={!hasContact || isRowPending}
                                   onClick={() =>
@@ -623,31 +618,54 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                                   <CheckCircle2 className="size-4 mr-2 text-[#1E8E68]" />
                                   {hasContact ? 'Publicar' : 'Publicar (requiere contacto)'}
                                 </DropdownMenuItem>
-                              </>
-                            )}
+                              )}
 
-                            {!isArchived && (
-                              <>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem
-                                  disabled={isRowPending}
-                                  className="text-[#C84B31] focus:text-[#C84B31]"
-                                  onClick={() => setDeleteTarget({ id: org.id, name: org.name })}
-                                >
-                                  <Trash2 className="size-4 mr-2" />
-                                  Archivar
-                                </DropdownMenuItem>
-                              </>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })
-              )}
-            </TableBody>
-          </Table>
+                              {isArchived && (
+                                <>
+                                  <DropdownMenuItem
+                                    disabled={isRowPending}
+                                    onClick={() =>
+                                      handleChangeStatus(org, 'DRAFT' as OrganizationStatus)
+                                    }
+                                  >
+                                    <RotateCcw className="size-4 mr-2 text-[#16587B]" />
+                                    Restaurar a borrador
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    disabled={!hasContact || isRowPending}
+                                    onClick={() =>
+                                      handleChangeStatus(org, 'PUBLISHED' as OrganizationStatus)
+                                    }
+                                  >
+                                    <CheckCircle2 className="size-4 mr-2 text-[#1E8E68]" />
+                                    {hasContact ? 'Publicar' : 'Publicar (requiere contacto)'}
+                                  </DropdownMenuItem>
+                                </>
+                              )}
+
+                              {!isArchived && (
+                                <>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuItem
+                                    disabled={isRowPending}
+                                    className="text-[#C84B31] focus:text-[#C84B31]"
+                                    onClick={() => setDeleteTarget({ id: org.id, name: org.name })}
+                                  >
+                                    <Trash2 className="size-4 mr-2" />
+                                    Archivar
+                                  </DropdownMenuItem>
+                                </>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </TooltipProvider>
         </div>
 
         <AdminPagination meta={meta} />

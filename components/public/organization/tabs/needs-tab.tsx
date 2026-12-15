@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import {
   Package,
   Users,
@@ -14,6 +15,7 @@ import {
   MessageCircle,
   AlertCircle,
   Repeat,
+  ChevronDown,
 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -61,6 +63,24 @@ function NeedCard({ need }: { need: NeedItem }) {
   const cat = CATEGORY_MAP[need.category || 'otro'] || CATEGORY_MAP.otro
   const urgency = URGENCY_MAP[need.urgency || 'media'] || URGENCY_MAP.media
   const Icon = cat.icon
+  const [isExpanded, setIsExpanded] = useState(false)
+  const [isTruncated, setIsTruncated] = useState(false)
+  const descriptionRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = descriptionRef.current
+    if (!el || isExpanded) return
+
+    const checkOverflow = () => {
+      setIsTruncated(el.scrollHeight > el.clientHeight + 2)
+    }
+
+    checkOverflow()
+
+    const observer = new ResizeObserver(checkOverflow)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [need.description, isExpanded])
 
   return (
     <Card
@@ -92,7 +112,28 @@ function NeedCard({ need }: { need: NeedItem }) {
         </h4>
 
         {need.description && (
-          <Prose content={need.description} size="sm" className="line-clamp-4 flex-1 text-sm" />
+          <div className="flex-1 flex flex-col gap-1.5">
+            <div ref={descriptionRef} className={cn(!isExpanded && 'line-clamp-4')}>
+              <Prose content={need.description} size="sm" className="text-sm" />
+            </div>
+            {(isTruncated || isExpanded) && (
+              <button
+                type="button"
+                onClick={() => setIsExpanded((prev) => !prev)}
+                aria-expanded={isExpanded}
+                className="self-start inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary-hover hover:underline underline-offset-4 transition-colors cursor-pointer"
+              >
+                <span>{isExpanded ? 'Ver menos' : 'Ver más'}</span>
+                <ChevronDown
+                  className={cn(
+                    'size-3.5 transition-transform duration-200',
+                    isExpanded && 'rotate-180'
+                  )}
+                  strokeWidth={1.75}
+                />
+              </button>
+            )}
+          </div>
         )}
 
         {need.quantity && (

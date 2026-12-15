@@ -199,7 +199,7 @@ export function Navbar() {
           className="inline-flex items-center justify-self-start hover:opacity-80 transition-opacity shrink-0"
           aria-label="Alia — Inicio"
         >
-          <AliaLogo className="h-12 origin-left scale-150 md:scale-[1.65]" />
+          <AliaLogo className="h-10 md:h-12" />
         </Link>
 
         {/* Columna 2: Desktop Links perfectamente centrados al viewport */}

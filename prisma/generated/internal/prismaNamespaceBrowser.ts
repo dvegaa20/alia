@@ -56,7 +56,8 @@ export const ModelName = {
   Location: 'Location',
   SocialLink: 'SocialLink',
   AuditLog: 'AuditLog',
-  Suggestion: 'Suggestion'
+  Suggestion: 'Suggestion',
+  MonthlyAnalyticsSnapshot: 'MonthlyAnalyticsSnapshot'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -175,6 +176,27 @@ export const SuggestionScalarFieldEnum = {
 export type SuggestionScalarFieldEnum = (typeof SuggestionScalarFieldEnum)[keyof typeof SuggestionScalarFieldEnum]
 
 
+export const MonthlyAnalyticsSnapshotScalarFieldEnum = {
+  id: 'id',
+  month: 'month',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  activeUsers: 'activeUsers',
+  pageViews: 'pageViews',
+  sessions: 'sessions',
+  socialLeads: 'socialLeads',
+  breakdown: 'breakdown',
+  topOrgs: 'topOrgs',
+  donationClicks: 'donationClicks',
+  topDonationOrgs: 'topDonationOrgs',
+  ga4Configured: 'ga4Configured',
+  capturedAt: 'capturedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MonthlyAnalyticsSnapshotScalarFieldEnum = (typeof MonthlyAnalyticsSnapshotScalarFieldEnum)[keyof typeof MonthlyAnalyticsSnapshotScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -189,6 +211,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
