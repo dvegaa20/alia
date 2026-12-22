@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { GsapReveal } from '@/components/public/motion/gsap-reveal'
 import { SectionTransition } from '@/components/public/motion/section-transition'
 import { SuggestOrgDialog } from '@/components/public/suggest/suggest-org-dialog'
-import { isOptimizableImageSrc } from '@/lib/image'
+import { isOptimizableImageSrc, normalizeImageUrl } from '@/lib/image'
 import type { CategoryCoverage, HomeSpotlight } from '@/server/data/public-stats'
 
 interface UrgentNeedsSectionProps {
@@ -81,7 +81,7 @@ export function UrgentNeedsSection({ spotlight, categories }: UrgentNeedsSection
                 >
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EAE1CD]">
                     <Image
-                      src={org.coverImageUrl || '/images/landscape2.jpg'}
+                      src={normalizeImageUrl(org.coverImageUrl || '/images/landscape2.jpg')}
                       alt={org.name}
                       fill
                       unoptimized={

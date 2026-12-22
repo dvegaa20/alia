@@ -112,12 +112,14 @@ export async function approveSuggestion(id: string, adminNotes?: string) {
             status: OrganizationStatus.DRAFT,
             email: '',
             website: suggestion.url,
-            location: suggestion.location
+            locations: suggestion.location
               ? {
-                  create: {
-                    state: suggestion.location,
-                    city: 'Por definir',
-                  },
+                  create: [
+                    {
+                      state: suggestion.location,
+                      city: 'Por definir',
+                    },
+                  ],
                 }
               : undefined,
             categories: {

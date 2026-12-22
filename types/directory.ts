@@ -6,12 +6,14 @@ import type { CategoryData } from './category'
 // Directory Types (map, grid, filters)
 // ============================================================================
 
-/** A point on the map representing an organization */
+/** A point on the map representing an organization location */
 export interface MapPoint {
+  id: string
   slug: string
   name: string
   categories: string[]
   location: string
+  locationLabel?: string | null
   coordinates: [number, number] // [lng, lat]
   logoImage: string
   verified: boolean

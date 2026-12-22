@@ -3,7 +3,9 @@
 import { Button } from '@/components/ui/button'
 import { MapPin, Mail, Phone, ExternalLink, MessageCircle, Globe, Share2 } from 'lucide-react'
 import { trackSocialLead } from '@/lib/analytics'
+import { buildWhatsAppUrl, getGeneralWhatsAppMessage } from '@/lib/whatsapp'
 import type { SocialPlatform } from '@/prisma/generated/enums'
+import type { OrgLocationItem } from '@/types'
 
 interface SocialLinkItem {
   id: string
@@ -14,6 +16,7 @@ interface SocialLinkItem {
 interface ContactSidebarProps {
   orgName: string
   location?: string | null
+  locations?: OrgLocationItem[]
   address?: string | null
   googleMapsUrl?: string | null
   email?: string | null
@@ -95,6 +98,7 @@ function SocialPlatformIcon({
 export function ContactSidebar({
   orgName,
   location,
+  locations = [],
   address,
   googleMapsUrl,
   email,
@@ -103,10 +107,25 @@ export function ContactSidebar({
   website,
   socialLinks = [],
 }: ContactSidebarProps) {
-  const cleanWhatsapp = whatsapp?.replace(/\D/g, '')
+  const whatsappUrl = buildWhatsAppUrl(whatsapp, getGeneralWhatsAppMessage(orgName))
   const sortedSocialLinks = [...socialLinks].sort(
     (a, b) => (SOCIAL_ORDER[a.platform] ?? 99) - (SOCIAL_ORDER[b.platform] ?? 99)
   )
+
+  const resolvedLocations: OrgLocationItem[] =
+    locations.length > 0
+      ? locations
+      : location || address
+        ? [
+            {
+              label: null,
+              address: address || null,
+              city: location || 'México',
+              state: '',
+              googleMapsUrl: googleMapsUrl || null,
+            },
+          ]
+        : []
 
   return (
     <aside className="lg:sticky lg:top-28 space-y-6">
@@ -121,15 +140,15 @@ export function ContactSidebar({
         </div>
 
         {/* Primary Action Buttons */}
-        {(cleanWhatsapp || website) && (
+        {(whatsappUrl || website) && (
           <div className="space-y-2.5">
-            {cleanWhatsapp && (
+            {whatsappUrl && (
               <Button
                 asChild
                 className="w-full py-3 h-auto bg-verified-emerald hover:bg-verified-emerald/90 text-white font-sans font-medium text-sm rounded-full transition-colors gap-2"
               >
                 <a
-                  href={`https://wa.me/${cleanWhatsapp}`}
+                  href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackSocialLead('click_whatsapp', orgName)}
@@ -143,9 +162,9 @@ export function ContactSidebar({
             {website && (
               <Button
                 asChild
-                variant={cleanWhatsapp ? 'outline' : 'default'}
+                variant={whatsappUrl ? 'outline' : 'default'}
                 className={
-                  cleanWhatsapp
+                  whatsappUrl
                     ? 'w-full py-3 h-auto rounded-full border-border bg-background/50 text-foreground hover:border-primary hover:text-primary font-sans font-medium text-sm gap-2'
                     : 'w-full py-3 h-auto bg-primary hover:bg-primary-hover text-primary-foreground font-sans font-medium text-sm rounded-full transition-colors gap-2'
                 }
@@ -167,40 +186,107 @@ export function ContactSidebar({
 
         {/* Direct Contact Details */}
         <div className="space-y-4 pt-2 border-t border-border">
-          {(location || address) &&
-            (googleMapsUrl ? (
-              <a
-                href={googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackSocialLead('click_maps', orgName)}
-                className="flex items-start gap-3.5 group"
-              >
-                <div className="size-10 rounded-full bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground flex items-center justify-center shrink-0 transition-colors">
-                  <MapPin className="size-4" strokeWidth={1.5} />
+          {resolvedLocations.length === 1 &&
+            (() => {
+              const loc = resolvedLocations[0]
+              const cityState = loc.state ? `${loc.city}, ${loc.state}` : loc.city
+              const primaryLine = loc.address || cityState
+              const secondaryLine = loc.address && cityState ? cityState : null
+              const eyebrow = loc.label?.trim() || 'Ubicación'
+
+              return loc.googleMapsUrl ? (
+                <a
+                  href={loc.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackSocialLead('click_maps', orgName)}
+                  className="flex items-start gap-3.5 group"
+                >
+                  <div className="size-10 rounded-full bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground flex items-center justify-center shrink-0 transition-colors">
+                    <MapPin className="size-4" strokeWidth={1.5} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-medium text-foreground-muted uppercase tracking-[0.04em]">
+                      {eyebrow}
+                    </p>
+                    <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
+                      {primaryLine}
+                    </p>
+                    {secondaryLine && (
+                      <p className="text-xs text-foreground-muted mt-0.5">{secondaryLine}</p>
+                    )}
+                  </div>
+                </a>
+              ) : (
+                <div className="flex items-start gap-3.5">
+                  <div className="size-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                    <MapPin className="size-4" strokeWidth={1.5} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-medium text-foreground-muted uppercase tracking-[0.04em]">
+                      {eyebrow}
+                    </p>
+                    <p className="text-sm font-medium text-foreground">{primaryLine}</p>
+                    {secondaryLine && (
+                      <p className="text-xs text-foreground-muted mt-0.5">{secondaryLine}</p>
+                    )}
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="text-[11px] font-medium text-foreground-muted uppercase tracking-[0.04em]">
-                    Ubicación
-                  </p>
-                  <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
-                    {address || location}
-                  </p>
-                </div>
-              </a>
-            ) : (
-              <div className="flex items-start gap-3.5">
-                <div className="size-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                  <MapPin className="size-4" strokeWidth={1.5} />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[11px] font-medium text-foreground-muted uppercase tracking-[0.04em]">
-                    Ubicación
-                  </p>
-                  <p className="text-sm font-medium text-foreground">{address || location}</p>
-                </div>
+              )
+            })()}
+
+          {resolvedLocations.length > 1 && (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <MapPin className="size-3.5 text-primary shrink-0" strokeWidth={1.5} />
+                <p className="text-[11px] font-medium text-foreground-muted uppercase tracking-[0.04em]">
+                  Ubicaciones ({resolvedLocations.length})
+                </p>
               </div>
-            ))}
+              <div className="space-y-2.5">
+                {resolvedLocations.map((loc, idx) => {
+                  const cityState = loc.state ? `${loc.city}, ${loc.state}` : loc.city
+                  const primaryLine = loc.address || cityState
+                  const secondaryLine = loc.address && cityState ? cityState : null
+
+                  return (
+                    <div
+                      key={loc.id || idx}
+                      className="rounded-xl border border-border bg-background/60 p-3 space-y-1"
+                    >
+                      {loc.label && (
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-primary">
+                          {loc.label}
+                        </p>
+                      )}
+                      <p className="text-sm font-medium text-foreground leading-snug">
+                        {primaryLine}
+                      </p>
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        {secondaryLine ? (
+                          <p className="text-xs text-foreground-muted truncate">{secondaryLine}</p>
+                        ) : (
+                          <span />
+                        )}
+                        {loc.googleMapsUrl && (
+                          <a
+                            href={loc.googleMapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => trackSocialLead('click_maps', orgName)}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline shrink-0"
+                          >
+                            <span>Ver mapa</span>
+                            <ExternalLink className="size-3" strokeWidth={1.5} />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
 
           {email && (
             <a

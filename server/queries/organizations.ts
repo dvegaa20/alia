@@ -71,12 +71,11 @@ export function buildPublishedOrgsWhere(
   }
 
   if (state || city) {
-    whereClause.location = {}
-    if (state) {
-      whereClause.location.state = { contains: state, mode: 'insensitive' }
-    }
-    if (city) {
-      whereClause.location.city = { contains: city, mode: 'insensitive' }
+    whereClause.locations = {
+      some: {
+        ...(state ? { state: { contains: state, mode: 'insensitive' } } : {}),
+        ...(city ? { city: { contains: city, mode: 'insensitive' } } : {}),
+      },
     }
   }
 
@@ -109,7 +108,9 @@ export async function getPublishedOrgs(filters?: PublicOrgFilters) {
       prisma.organization.findMany({
         where: whereClause,
         include: {
-          location: true,
+          locations: {
+            orderBy: { createdAt: 'asc' },
+          },
           categories: true,
         },
         skip,
@@ -139,10 +140,14 @@ export async function getPublishedMapPoints(
   filters?: Omit<PublicOrgFilters, 'page' | 'limit' | 'sort'>
 ): Promise<{ success: boolean; data?: MapPoint[]; error?: string }> {
   const whereClause = buildPublishedOrgsWhere(filters)
-  whereClause.location = {
-    ...(whereClause.location as Prisma.LocationWhereInput | undefined),
+  const locationFilter: Prisma.LocationWhereInput = {
+    ...(filters?.state ? { state: { contains: filters.state, mode: 'insensitive' } } : {}),
+    ...(filters?.city ? { city: { contains: filters.city, mode: 'insensitive' } } : {}),
     latitude: { not: null },
     longitude: { not: null },
+  }
+  whereClause.locations = {
+    some: locationFilter,
   }
 
   try {
@@ -153,13 +158,18 @@ export async function getPublishedMapPoints(
         name: true,
         logoUrl: true,
         verified: true,
-        location: {
+        locations: {
+          where: locationFilter,
           select: {
+            id: true,
+            label: true,
+            address: true,
             city: true,
             state: true,
             latitude: true,
             longitude: true,
           },
+          orderBy: { createdAt: 'asc' },
         },
         categories: {
           select: { name: true },
@@ -169,17 +179,24 @@ export async function getPublishedMapPoints(
       take: 300,
     })
 
-    const mapPoints: MapPoint[] = orgs
-      .filter((org) => org.location?.latitude != null && org.location?.longitude != null)
-      .map((org) => ({
-        slug: org.slug,
-        name: org.name,
-        categories: org.categories.map((c) => c.name),
-        location: org.location ? `${org.location.city}, ${org.location.state}` : 'México',
-        coordinates: [org.location!.longitude!, org.location!.latitude!] as [number, number],
-        logoImage: org.logoUrl || '',
-        verified: org.verified,
-      }))
+    const mapPoints: MapPoint[] = orgs.flatMap((org) =>
+      org.locations
+        .filter((loc) => loc.latitude != null && loc.longitude != null)
+        .map((loc) => {
+          const cityState = `${loc.city}, ${loc.state}`
+          return {
+            id: loc.id,
+            slug: org.slug,
+            name: org.name,
+            categories: org.categories.map((c) => c.name),
+            location: loc.label ? `${loc.label} · ${cityState}` : cityState,
+            locationLabel: loc.label,
+            coordinates: [loc.longitude!, loc.latitude!] as [number, number],
+            logoImage: org.logoUrl || '',
+            verified: org.verified,
+          }
+        })
+    )
 
     return { success: true, data: mapPoints }
   } catch (error) {
@@ -196,24 +213,32 @@ export async function getSearchableOrgsQuery(): Promise<{
   try {
     const orgs = await prisma.organization.findMany({
       where: { status: OrganizationStatus.PUBLISHED },
-      include: { location: true, categories: true },
+      include: {
+        locations: { orderBy: { createdAt: 'asc' } },
+        categories: true,
+      },
       orderBy: [{ featured: 'desc' }, { name: 'asc' }],
       take: 200,
     })
 
     return {
       success: true,
-      data: orgs.map((org) => ({
-        slug: org.slug,
-        name: org.name,
-        shortDescription: org.shortDescription,
-        categories: org.categories.map((c) => c.name),
-        location: org.location ? `${org.location.city}, ${org.location.state}` : 'México',
-        verified: org.verified,
-        causeType: org.causeType,
-        isTemporary: org.isTemporary,
-        isDonatariaAutorizada: org.isDonatariaAutorizada,
-      })),
+      data: orgs.map((org) => {
+        const primaryLocation = org.locations[0]
+        return {
+          slug: org.slug,
+          name: org.name,
+          shortDescription: org.shortDescription,
+          categories: org.categories.map((c) => c.name),
+          location: primaryLocation
+            ? `${primaryLocation.city}, ${primaryLocation.state}`
+            : 'México',
+          verified: org.verified,
+          causeType: org.causeType,
+          isTemporary: org.isTemporary,
+          isDonatariaAutorizada: org.isDonatariaAutorizada,
+        }
+      }),
     }
   } catch (error) {
     console.error('[getSearchableOrgsQuery] Error:', error)
@@ -254,7 +279,7 @@ export async function getOrgBySlug(slug: string) {
         status: OrganizationStatus.PUBLISHED,
       },
       include: {
-        location: true,
+        locations: { orderBy: { createdAt: 'asc' } },
         socialLinks: true,
         categories: true,
       },
@@ -284,7 +309,7 @@ export async function getOrganizationByIdQuery(id: string) {
     const org = await prisma.organization.findUnique({
       where: { id },
       include: {
-        location: true,
+        locations: { orderBy: { createdAt: 'asc' } },
         socialLinks: true,
         categories: true,
       },
@@ -357,7 +382,16 @@ export async function getAdminOrganizations(filters?: {
       prisma.organization.findMany({
         where: whereClause,
         include: {
-          location: true,
+          locations: {
+            select: {
+              id: true,
+              label: true,
+              address: true,
+              city: true,
+              state: true,
+            },
+            orderBy: { createdAt: 'asc' },
+          },
           categories: true,
           _count: {
             select: { socialLinks: true },

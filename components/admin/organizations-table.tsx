@@ -65,7 +65,7 @@ import {
   getOrganizationById,
   upsertOrganization,
 } from '@/server/actions'
-import { isOptimizableImageSrc } from '@/lib/image'
+import { isOptimizableImageSrc, normalizeImageUrl } from '@/lib/image'
 import { hasOrganizationContact } from '@/lib/schemas'
 import type { OrganizationStatus } from '@/prisma/generated/enums'
 import { OrganizationSheet } from './organization-sheet'
@@ -469,7 +469,7 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                             <div className="size-10 rounded-lg border border-[#DFD5C0] bg-[#F5EEDD] flex items-center justify-center overflow-hidden shrink-0">
                               {org.logoUrl ? (
                                 <Image
-                                  src={org.logoUrl}
+                                  src={normalizeImageUrl(org.logoUrl)}
                                   alt={`${org.name} Logo`}
                                   width={40}
                                   height={40}
@@ -598,9 +598,20 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                         </TableCell>
 
                         <TableCell className="px-6 sm:px-8 py-4">
-                          <span className="text-sm text-[#0C354C]/75">
-                            {org.location ? `${org.location.city}, ${org.location.state}` : '—'}
-                          </span>
+                          {org.locations.length > 0 ? (
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-sm text-[#0C354C]/75">
+                                {org.locations[0].city}, {org.locations[0].state}
+                              </span>
+                              {org.locations.length > 1 && (
+                                <span className="inline-flex items-center px-1.5 py-0.5 bg-[#16587B]/10 text-[#16587B] border border-[#16587B]/25 font-mono text-[10px] font-semibold rounded-[4px] tabular-nums">
+                                  +{org.locations.length - 1}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-sm text-[#0C354C]/75">—</span>
+                          )}
                         </TableCell>
 
                         <TableCell className="px-6 sm:px-8 py-4">

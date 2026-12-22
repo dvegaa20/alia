@@ -392,7 +392,7 @@ export type OrganizationWhereInput = {
   foundedYear?: Prisma.IntNullableFilter<"Organization"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
-  location?: Prisma.XOR<Prisma.LocationNullableScalarRelationFilter, Prisma.LocationWhereInput> | null
+  locations?: Prisma.LocationListRelationFilter
   socialLinks?: Prisma.SocialLinkListRelationFilter
   categories?: Prisma.CategoryListRelationFilter
 }
@@ -428,7 +428,7 @@ export type OrganizationOrderByWithRelationInput = {
   foundedYear?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  location?: Prisma.LocationOrderByWithRelationInput
+  locations?: Prisma.LocationOrderByRelationAggregateInput
   socialLinks?: Prisma.SocialLinkOrderByRelationAggregateInput
   categories?: Prisma.CategoryOrderByRelationAggregateInput
 }
@@ -467,7 +467,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   foundedYear?: Prisma.IntNullableFilter<"Organization"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
-  location?: Prisma.XOR<Prisma.LocationNullableScalarRelationFilter, Prisma.LocationWhereInput> | null
+  locations?: Prisma.LocationListRelationFilter
   socialLinks?: Prisma.SocialLinkListRelationFilter
   categories?: Prisma.CategoryListRelationFilter
 }, "id" | "slug">
@@ -577,7 +577,7 @@ export type OrganizationCreateInput = {
   foundedYear?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  location?: Prisma.LocationCreateNestedOneWithoutOrganizationInput
+  locations?: Prisma.LocationCreateNestedManyWithoutOrganizationInput
   socialLinks?: Prisma.SocialLinkCreateNestedManyWithoutOrganizationInput
   categories?: Prisma.CategoryCreateNestedManyWithoutOrganizationsInput
 }
@@ -613,7 +613,7 @@ export type OrganizationUncheckedCreateInput = {
   foundedYear?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  location?: Prisma.LocationUncheckedCreateNestedOneWithoutOrganizationInput
+  locations?: Prisma.LocationUncheckedCreateNestedManyWithoutOrganizationInput
   socialLinks?: Prisma.SocialLinkUncheckedCreateNestedManyWithoutOrganizationInput
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutOrganizationsInput
 }
@@ -649,7 +649,7 @@ export type OrganizationUpdateInput = {
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  location?: Prisma.LocationUpdateOneWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUpdateManyWithoutOrganizationNestedInput
   socialLinks?: Prisma.SocialLinkUpdateManyWithoutOrganizationNestedInput
   categories?: Prisma.CategoryUpdateManyWithoutOrganizationsNestedInput
 }
@@ -685,7 +685,7 @@ export type OrganizationUncheckedUpdateInput = {
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  location?: Prisma.LocationUncheckedUpdateOneWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUncheckedUpdateManyWithoutOrganizationNestedInput
   socialLinks?: Prisma.SocialLinkUncheckedUpdateManyWithoutOrganizationNestedInput
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutOrganizationsNestedInput
 }
@@ -986,18 +986,18 @@ export type OrganizationUncheckedUpdateManyWithoutCategoriesNestedInput = {
   deleteMany?: Prisma.OrganizationScalarWhereInput | Prisma.OrganizationScalarWhereInput[]
 }
 
-export type OrganizationCreateNestedOneWithoutLocationInput = {
-  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutLocationInput, Prisma.OrganizationUncheckedCreateWithoutLocationInput>
-  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutLocationInput
+export type OrganizationCreateNestedOneWithoutLocationsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutLocationsInput, Prisma.OrganizationUncheckedCreateWithoutLocationsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutLocationsInput
   connect?: Prisma.OrganizationWhereUniqueInput
 }
 
-export type OrganizationUpdateOneRequiredWithoutLocationNestedInput = {
-  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutLocationInput, Prisma.OrganizationUncheckedCreateWithoutLocationInput>
-  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutLocationInput
-  upsert?: Prisma.OrganizationUpsertWithoutLocationInput
+export type OrganizationUpdateOneRequiredWithoutLocationsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutLocationsInput, Prisma.OrganizationUncheckedCreateWithoutLocationsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutLocationsInput
+  upsert?: Prisma.OrganizationUpsertWithoutLocationsInput
   connect?: Prisma.OrganizationWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutLocationInput, Prisma.OrganizationUpdateWithoutLocationInput>, Prisma.OrganizationUncheckedUpdateWithoutLocationInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutLocationsInput, Prisma.OrganizationUpdateWithoutLocationsInput>, Prisma.OrganizationUncheckedUpdateWithoutLocationsInput>
 }
 
 export type OrganizationCreateNestedOneWithoutSocialLinksInput = {
@@ -1045,7 +1045,7 @@ export type OrganizationCreateWithoutCategoriesInput = {
   foundedYear?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  location?: Prisma.LocationCreateNestedOneWithoutOrganizationInput
+  locations?: Prisma.LocationCreateNestedManyWithoutOrganizationInput
   socialLinks?: Prisma.SocialLinkCreateNestedManyWithoutOrganizationInput
 }
 
@@ -1080,7 +1080,7 @@ export type OrganizationUncheckedCreateWithoutCategoriesInput = {
   foundedYear?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  location?: Prisma.LocationUncheckedCreateNestedOneWithoutOrganizationInput
+  locations?: Prisma.LocationUncheckedCreateNestedManyWithoutOrganizationInput
   socialLinks?: Prisma.SocialLinkUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
@@ -1141,7 +1141,7 @@ export type OrganizationScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
 }
 
-export type OrganizationCreateWithoutLocationInput = {
+export type OrganizationCreateWithoutLocationsInput = {
   id?: string
   slug: string
   name: string
@@ -1176,7 +1176,7 @@ export type OrganizationCreateWithoutLocationInput = {
   categories?: Prisma.CategoryCreateNestedManyWithoutOrganizationsInput
 }
 
-export type OrganizationUncheckedCreateWithoutLocationInput = {
+export type OrganizationUncheckedCreateWithoutLocationsInput = {
   id?: string
   slug: string
   name: string
@@ -1211,23 +1211,23 @@ export type OrganizationUncheckedCreateWithoutLocationInput = {
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutOrganizationsInput
 }
 
-export type OrganizationCreateOrConnectWithoutLocationInput = {
+export type OrganizationCreateOrConnectWithoutLocationsInput = {
   where: Prisma.OrganizationWhereUniqueInput
-  create: Prisma.XOR<Prisma.OrganizationCreateWithoutLocationInput, Prisma.OrganizationUncheckedCreateWithoutLocationInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutLocationsInput, Prisma.OrganizationUncheckedCreateWithoutLocationsInput>
 }
 
-export type OrganizationUpsertWithoutLocationInput = {
-  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutLocationInput, Prisma.OrganizationUncheckedUpdateWithoutLocationInput>
-  create: Prisma.XOR<Prisma.OrganizationCreateWithoutLocationInput, Prisma.OrganizationUncheckedCreateWithoutLocationInput>
+export type OrganizationUpsertWithoutLocationsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutLocationsInput, Prisma.OrganizationUncheckedUpdateWithoutLocationsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutLocationsInput, Prisma.OrganizationUncheckedCreateWithoutLocationsInput>
   where?: Prisma.OrganizationWhereInput
 }
 
-export type OrganizationUpdateToOneWithWhereWithoutLocationInput = {
+export type OrganizationUpdateToOneWithWhereWithoutLocationsInput = {
   where?: Prisma.OrganizationWhereInput
-  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutLocationInput, Prisma.OrganizationUncheckedUpdateWithoutLocationInput>
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutLocationsInput, Prisma.OrganizationUncheckedUpdateWithoutLocationsInput>
 }
 
-export type OrganizationUpdateWithoutLocationInput = {
+export type OrganizationUpdateWithoutLocationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1262,7 +1262,7 @@ export type OrganizationUpdateWithoutLocationInput = {
   categories?: Prisma.CategoryUpdateManyWithoutOrganizationsNestedInput
 }
 
-export type OrganizationUncheckedUpdateWithoutLocationInput = {
+export type OrganizationUncheckedUpdateWithoutLocationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1328,7 +1328,7 @@ export type OrganizationCreateWithoutSocialLinksInput = {
   foundedYear?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  location?: Prisma.LocationCreateNestedOneWithoutOrganizationInput
+  locations?: Prisma.LocationCreateNestedManyWithoutOrganizationInput
   categories?: Prisma.CategoryCreateNestedManyWithoutOrganizationsInput
 }
 
@@ -1363,7 +1363,7 @@ export type OrganizationUncheckedCreateWithoutSocialLinksInput = {
   foundedYear?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  location?: Prisma.LocationUncheckedCreateNestedOneWithoutOrganizationInput
+  locations?: Prisma.LocationUncheckedCreateNestedManyWithoutOrganizationInput
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutOrganizationsInput
 }
 
@@ -1414,7 +1414,7 @@ export type OrganizationUpdateWithoutSocialLinksInput = {
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  location?: Prisma.LocationUpdateOneWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUpdateManyWithoutOrganizationNestedInput
   categories?: Prisma.CategoryUpdateManyWithoutOrganizationsNestedInput
 }
 
@@ -1449,7 +1449,7 @@ export type OrganizationUncheckedUpdateWithoutSocialLinksInput = {
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  location?: Prisma.LocationUncheckedUpdateOneWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUncheckedUpdateManyWithoutOrganizationNestedInput
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutOrganizationsNestedInput
 }
 
@@ -1484,7 +1484,7 @@ export type OrganizationUpdateWithoutCategoriesInput = {
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  location?: Prisma.LocationUpdateOneWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUpdateManyWithoutOrganizationNestedInput
   socialLinks?: Prisma.SocialLinkUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -1519,7 +1519,7 @@ export type OrganizationUncheckedUpdateWithoutCategoriesInput = {
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  location?: Prisma.LocationUncheckedUpdateOneWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUncheckedUpdateManyWithoutOrganizationNestedInput
   socialLinks?: Prisma.SocialLinkUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
@@ -1562,11 +1562,13 @@ export type OrganizationUncheckedUpdateManyWithoutCategoriesInput = {
  */
 
 export type OrganizationCountOutputType = {
+  locations: number
   socialLinks: number
   categories: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  locations?: boolean | OrganizationCountOutputTypeCountLocationsArgs
   socialLinks?: boolean | OrganizationCountOutputTypeCountSocialLinksArgs
   categories?: boolean | OrganizationCountOutputTypeCountCategoriesArgs
 }
@@ -1579,6 +1581,13 @@ export type OrganizationCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types
    * Select specific fields to fetch from the OrganizationCountOutputType
    */
   select?: Prisma.OrganizationCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountLocationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LocationWhereInput
 }
 
 /**
@@ -1627,7 +1636,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   foundedYear?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  location?: boolean | Prisma.Organization$locationArgs<ExtArgs>
+  locations?: boolean | Prisma.Organization$locationsArgs<ExtArgs>
   socialLinks?: boolean | Prisma.Organization$socialLinksArgs<ExtArgs>
   categories?: boolean | Prisma.Organization$categoriesArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
@@ -1734,7 +1743,7 @@ export type OrganizationSelectScalar = {
 
 export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "shortDescription" | "fullDescription" | "logoUrl" | "coverImageUrl" | "status" | "featured" | "verified" | "website" | "email" | "phone" | "donationLink" | "causeType" | "isTemporary" | "temporaryNote" | "address" | "whatsapp" | "isDonatariaAutorizada" | "howToDonate" | "volunteering" | "events" | "galleryImages" | "needs" | "impactTestimony" | "officeHours" | "foundedYear" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  location?: boolean | Prisma.Organization$locationArgs<ExtArgs>
+  locations?: boolean | Prisma.Organization$locationsArgs<ExtArgs>
   socialLinks?: boolean | Prisma.Organization$socialLinksArgs<ExtArgs>
   categories?: boolean | Prisma.Organization$categoriesArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
@@ -1745,7 +1754,7 @@ export type OrganizationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types
 export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Organization"
   objects: {
-    location: Prisma.$LocationPayload<ExtArgs> | null
+    locations: Prisma.$LocationPayload<ExtArgs>[]
     socialLinks: Prisma.$SocialLinkPayload<ExtArgs>[]
     categories: Prisma.$CategoryPayload<ExtArgs>[]
   }
@@ -2174,7 +2183,7 @@ readonly fields: OrganizationFieldRefs;
  */
 export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  location<T extends Prisma.Organization$locationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$locationArgs<ExtArgs>>): Prisma.Prisma__LocationClient<runtime.Types.Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  locations<T extends Prisma.Organization$locationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$locationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   socialLinks<T extends Prisma.Organization$socialLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$socialLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SocialLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   categories<T extends Prisma.Organization$categoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$categoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -2624,9 +2633,9 @@ export type OrganizationDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
- * Organization.location
+ * Organization.locations
  */
-export type Organization$locationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Organization$locationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Location
    */
@@ -2640,6 +2649,11 @@ export type Organization$locationArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   include?: Prisma.LocationInclude<ExtArgs> | null
   where?: Prisma.LocationWhereInput
+  orderBy?: Prisma.LocationOrderByWithRelationInput | Prisma.LocationOrderByWithRelationInput[]
+  cursor?: Prisma.LocationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LocationScalarFieldEnum | Prisma.LocationScalarFieldEnum[]
 }
 
 /**

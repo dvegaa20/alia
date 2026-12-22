@@ -48,14 +48,16 @@ export function OrganizationProfileJsonLd({ org }: { org: OrgWithAllRelations })
           email: org.email || undefined,
           telephone: org.phone || undefined,
           sameAs: org.website ? [org.website, ...socialLinks] : socialLinks,
-          address: org.location
-            ? {
-                '@type': 'PostalAddress',
-                addressLocality: org.location.city,
-                addressRegion: org.location.state,
-                addressCountry: 'MX',
-              }
-            : undefined,
+          address:
+            org.locations && org.locations.length > 0
+              ? org.locations.map((loc) => ({
+                  '@type': 'PostalAddress',
+                  streetAddress: loc.address || undefined,
+                  addressLocality: loc.city,
+                  addressRegion: loc.state,
+                  addressCountry: 'MX',
+                }))
+              : undefined,
           foundingDate: org.foundedYear ? `${org.foundedYear}` : undefined,
         }),
       }}

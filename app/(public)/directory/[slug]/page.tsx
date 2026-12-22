@@ -21,7 +21,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!org) return { title: 'Organización no encontrada' }
 
-  const location = org.location ? `${org.location.city}, ${org.location.state}` : 'México'
+  const primaryLoc = org.locations?.[0]
+  const location = primaryLoc ? `${primaryLoc.city}, ${primaryLoc.state}` : 'México'
 
   return {
     title: org.name,
@@ -46,7 +47,20 @@ export default async function OrganizationProfilePage({ params }: PageProps) {
     notFound()
   }
 
-  const locationString = org.location ? `${org.location.city}, ${org.location.state}` : 'México'
+  const orgLocations = (org.locations || []).map((loc, idx) => ({
+    id: loc.id,
+    label: loc.label,
+    address: loc.address ?? (idx === 0 ? org.address : null),
+    city: loc.city,
+    state: loc.state,
+    googleMapsUrl: loc.googleMapsUrl,
+    latitude: loc.latitude,
+    longitude: loc.longitude,
+  }))
+  const primaryLocation = orgLocations[0]
+  const locationString = primaryLocation
+    ? `${primaryLocation.city}, ${primaryLocation.state}`
+    : 'México'
   const parsed = parseOrganizationJson(org)
 
   return (
@@ -90,14 +104,15 @@ export default async function OrganizationProfilePage({ params }: PageProps) {
             fullDescription={org.fullDescription}
             galleryImages={org.galleryImages || []}
             whatsapp={org.whatsapp}
-            address={org.address}
+            address={primaryLocation?.address || org.address}
             location={locationString}
+            locations={orgLocations}
             coordinates={
-              org.location?.latitude != null && org.location?.longitude != null
-                ? { lat: org.location.latitude, lng: org.location.longitude }
+              primaryLocation?.latitude != null && primaryLocation?.longitude != null
+                ? { lat: primaryLocation.latitude, lng: primaryLocation.longitude }
                 : null
             }
-            googleMapsUrl={org.location?.googleMapsUrl}
+            googleMapsUrl={primaryLocation?.googleMapsUrl}
             needs={parsed.needs}
             howToDonate={org.howToDonate}
             isDonatariaAutorizada={org.isDonatariaAutorizada}
@@ -111,8 +126,9 @@ export default async function OrganizationProfilePage({ params }: PageProps) {
         <ContactSidebar
           orgName={org.name}
           location={locationString}
-          address={org.address}
-          googleMapsUrl={org.location?.googleMapsUrl}
+          locations={orgLocations}
+          address={primaryLocation?.address || org.address}
+          googleMapsUrl={primaryLocation?.googleMapsUrl}
           email={org.email}
           phone={org.phone}
           whatsapp={org.whatsapp}

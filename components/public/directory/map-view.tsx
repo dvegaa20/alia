@@ -6,7 +6,7 @@ import Image from 'next/image'
 import { BadgeCheck, MapPin, ArrowRight } from 'lucide-react'
 import { Map, MapMarker, MarkerContent, MapPopup, MapControls, useMap } from '@/components/ui/map'
 import { Badge } from '@/components/ui/badge'
-import { isOptimizableImageSrc } from '@/lib/image'
+import { isOptimizableImageSrc, normalizeImageUrl } from '@/lib/image'
 import type { MapPoint, MapViewProps } from '@/types'
 
 export type { MapPoint }
@@ -74,7 +74,7 @@ export function MapView({ mapPoints }: MapViewProps) {
 
         {mapPoints.map((point) => (
           <MapMarker
-            key={point.slug}
+            key={point.id}
             longitude={point.coordinates[0]}
             latitude={point.coordinates[1]}
             onClick={(e) => {
@@ -113,7 +113,7 @@ export function MapView({ mapPoints }: MapViewProps) {
                 <div className="size-10 rounded-xl border border-border bg-background flex items-center justify-center p-1 shrink-0 overflow-hidden">
                   {selectedOrg.logoImage ? (
                     <Image
-                      src={selectedOrg.logoImage}
+                      src={normalizeImageUrl(selectedOrg.logoImage)}
                       alt={selectedOrg.name}
                       width={32}
                       height={32}

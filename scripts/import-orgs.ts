@@ -405,25 +405,48 @@ function validateRecord(
     })
   }
 
-  // Ubicación
-  let location: RawRecord | undefined
-  if (raw.location && typeof raw.location === 'object' && !Array.isArray(raw.location)) {
-    const loc = raw.location as RawRecord
+  // Ubicaciones (acepta locations[] o location único + address legacy)
+  const locations: RawRecord[] = []
+  const rawLocationList: unknown[] = Array.isArray(raw.locations)
+    ? raw.locations
+    : raw.location && typeof raw.location === 'object' && !Array.isArray(raw.location)
+      ? [raw.location]
+      : []
+
+  rawLocationList.forEach((item, idx) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      errors.push(`locations[${idx}]: debe ser un objeto de ubicación válido.`)
+      return
+    }
+    const loc = item as RawRecord
+    const label = cleanText(loc.label) ?? ''
+    const locAddress =
+      cleanText(loc.address) ?? (idx === 0 ? cleanText(raw.address) : undefined) ?? ''
     const city = cleanText(loc.city)
     const state = cleanMexicoState(loc.state)
     if (state.error) errors.push(state.error)
     const googleMapsUrl = cleanUrl(loc.googleMapsUrl)
 
-    if (city || state.value || googleMapsUrl || loc.latitude != null || loc.longitude != null) {
-      location = {
+    if (
+      label ||
+      locAddress ||
+      city ||
+      state.value ||
+      googleMapsUrl ||
+      loc.latitude != null ||
+      loc.longitude != null
+    ) {
+      locations.push({
+        label,
+        address: locAddress,
         city: city ?? '',
         state: state.value ?? '',
         googleMapsUrl: googleMapsUrl ?? '',
         latitude: loc.latitude ?? null,
         longitude: loc.longitude ?? null,
-      }
+      })
     }
-  }
+  })
 
   const candidate = {
     slug,
@@ -453,9 +476,9 @@ function validateRecord(
     needs: Array.isArray(raw.needs) ? raw.needs : [],
     impactTestimony: raw.impactTestimony ?? undefined,
     officeHours: raw.officeHours ?? undefined,
-    volunteering: raw.volunteering ?? undefined,
+    volunteering: raw.volunteering ?? [],
     events: Array.isArray(raw.events) ? raw.events : undefined,
-    location,
+    locations,
     socialLinks,
     categoryIds: [],
   }
@@ -687,15 +710,16 @@ async function main() {
         .map((slug) => categoryMap.get(slug))
         .filter((id): id is string => Boolean(id))
 
-      const locationData = validated.location
-        ? {
-            city: validated.location.city,
-            state: validated.location.state,
-            googleMapsUrl: validated.location.googleMapsUrl || null,
-            latitude: validated.location.latitude ?? null,
-            longitude: validated.location.longitude ?? null,
-          }
-        : null
+      const locationsData = (validated.locations || []).map((loc) => ({
+        label: loc.label?.trim() || null,
+        address: loc.address?.trim() || null,
+        city: loc.city,
+        state: loc.state,
+        googleMapsUrl: loc.googleMapsUrl || null,
+        latitude: loc.latitude ?? null,
+        longitude: loc.longitude ?? null,
+      }))
+      const hasRawLocations = Array.isArray(raw.locations) || Boolean(raw.location)
 
       try {
         await prisma.$transaction(async (tx) => {
@@ -720,7 +744,7 @@ async function main() {
                 website: validated.website || existing.website,
                 phone: validated.phone ?? existing.phone,
                 whatsapp: validated.whatsapp ?? existing.whatsapp,
-                address: validated.address ?? existing.address,
+                address: locationsData[0]?.address ?? validated.address ?? existing.address,
                 howToDonate: validated.howToDonate ?? existing.howToDonate,
                 logoUrl: validated.logoUrl || existing.logoUrl,
                 coverImageUrl: validated.coverImageUrl || existing.coverImageUrl,
@@ -746,12 +770,16 @@ async function main() {
               },
             })
 
-            if (locationData) {
-              await tx.location.upsert({
-                where: { organizationId: existing.id },
-                create: { ...locationData, organizationId: existing.id },
-                update: locationData,
-              })
+            if (hasRawLocations) {
+              await tx.location.deleteMany({ where: { organizationId: existing.id } })
+              if (locationsData.length > 0) {
+                await tx.location.createMany({
+                  data: locationsData.map((loc) => ({
+                    ...loc,
+                    organizationId: existing.id,
+                  })),
+                })
+              }
             }
 
             if (Array.isArray(raw.socialLinks)) {
@@ -787,7 +815,7 @@ async function main() {
                 causeType: validated.causeType,
                 isTemporary: validated.isTemporary,
                 temporaryNote: validated.isTemporary ? validated.temporaryNote || null : null,
-                address: validated.address ?? null,
+                address: locationsData[0]?.address ?? validated.address ?? null,
                 whatsapp: validated.whatsapp ?? null,
                 isDonatariaAutorizada: validated.isDonatariaAutorizada,
                 howToDonate: validated.howToDonate ?? null,
@@ -796,12 +824,12 @@ async function main() {
                 needs: validated.needs,
                 impactTestimony: validated.impactTestimony ?? undefined,
                 officeHours: validated.officeHours ?? undefined,
-                volunteering: validated.volunteering ?? undefined,
+                volunteering: validated.volunteering ?? [],
                 events: validated.events ?? undefined,
                 categories: {
                   connect: categoryIds.map((id) => ({ id })),
                 },
-                location: locationData ? { create: locationData } : undefined,
+                locations: locationsData.length > 0 ? { create: locationsData } : undefined,
                 socialLinks:
                   validated.socialLinks.length > 0
                     ? {

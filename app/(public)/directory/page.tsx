@@ -35,7 +35,7 @@ function mapOrgToCard(org: {
   name: string
   shortDescription: string
   categories?: { name: string }[]
-  location?: { city: string; state: string } | null
+  locations?: { city: string; state: string }[]
   coverImageUrl?: string | null
   logoUrl?: string | null
   verified: boolean
@@ -45,12 +45,16 @@ function mapOrgToCard(org: {
   isDonatariaAutorizada: boolean
   needs?: unknown
 }): OrganizationCardProps {
+  const primaryLocation = org.locations?.[0]
+  const extraLocationsCount = Math.max(0, (org.locations?.length ?? 0) - 1)
+
   return {
     slug: org.slug,
     name: org.name,
     description: org.shortDescription,
     categories: org.categories?.map((c) => c.name) || ['Organización'],
-    location: org.location ? `${org.location.city}, ${org.location.state}` : 'México',
+    location: primaryLocation ? `${primaryLocation.city}, ${primaryLocation.state}` : 'México',
+    extraLocationsCount,
     coverImage: org.coverImageUrl || '/images/landscape3.jpg',
     logoImage: org.logoUrl || '',
     verified: org.verified,

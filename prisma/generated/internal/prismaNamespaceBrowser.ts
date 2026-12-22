@@ -126,6 +126,8 @@ export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typ
 
 export const LocationScalarFieldEnum = {
   id: 'id',
+  label: 'label',
+  address: 'address',
   city: 'city',
   state: 'state',
   googleMapsUrl: 'googleMapsUrl',

@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import { Prose } from '@/components/ui/prose'
-import { isOptimizableImageSrc } from '@/lib/image'
+import { isOptimizableImageSrc, normalizeImageUrl } from '@/lib/image'
 import { cn } from '@/lib/utils'
 
 interface AboutContentProps {
@@ -48,7 +48,7 @@ export function AboutContent({
                 )}
               >
                 <Image
-                  src={img}
+                  src={normalizeImageUrl(img)}
                   alt={`${name} galería ${index + 1}`}
                   fill
                   unoptimized={!isOptimizableImageSrc(img)}

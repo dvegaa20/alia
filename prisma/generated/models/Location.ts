@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Location
- * Ubicación de la organización (sede principal)
+ * Ubicación de la organización (sede, sucursal o centro de acopio)
  */
 export type LocationModel = runtime.Types.Result.DefaultSelection<Prisma.$LocationPayload>
 
@@ -38,6 +38,8 @@ export type LocationSumAggregateOutputType = {
 
 export type LocationMinAggregateOutputType = {
   id: string | null
+  label: string | null
+  address: string | null
   city: string | null
   state: string | null
   googleMapsUrl: string | null
@@ -50,6 +52,8 @@ export type LocationMinAggregateOutputType = {
 
 export type LocationMaxAggregateOutputType = {
   id: string | null
+  label: string | null
+  address: string | null
   city: string | null
   state: string | null
   googleMapsUrl: string | null
@@ -62,6 +66,8 @@ export type LocationMaxAggregateOutputType = {
 
 export type LocationCountAggregateOutputType = {
   id: number
+  label: number
+  address: number
   city: number
   state: number
   googleMapsUrl: number
@@ -86,6 +92,8 @@ export type LocationSumAggregateInputType = {
 
 export type LocationMinAggregateInputType = {
   id?: true
+  label?: true
+  address?: true
   city?: true
   state?: true
   googleMapsUrl?: true
@@ -98,6 +106,8 @@ export type LocationMinAggregateInputType = {
 
 export type LocationMaxAggregateInputType = {
   id?: true
+  label?: true
+  address?: true
   city?: true
   state?: true
   googleMapsUrl?: true
@@ -110,6 +120,8 @@ export type LocationMaxAggregateInputType = {
 
 export type LocationCountAggregateInputType = {
   id?: true
+  label?: true
+  address?: true
   city?: true
   state?: true
   googleMapsUrl?: true
@@ -209,6 +221,8 @@ export type LocationGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 
 export type LocationGroupByOutputType = {
   id: string
+  label: string | null
+  address: string | null
   city: string
   state: string
   googleMapsUrl: string | null
@@ -244,6 +258,8 @@ export type LocationWhereInput = {
   OR?: Prisma.LocationWhereInput[]
   NOT?: Prisma.LocationWhereInput | Prisma.LocationWhereInput[]
   id?: Prisma.StringFilter<"Location"> | string
+  label?: Prisma.StringNullableFilter<"Location"> | string | null
+  address?: Prisma.StringNullableFilter<"Location"> | string | null
   city?: Prisma.StringFilter<"Location"> | string
   state?: Prisma.StringFilter<"Location"> | string
   googleMapsUrl?: Prisma.StringNullableFilter<"Location"> | string | null
@@ -257,6 +273,8 @@ export type LocationWhereInput = {
 
 export type LocationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  label?: Prisma.SortOrderInput | Prisma.SortOrder
+  address?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrder
   state?: Prisma.SortOrder
   googleMapsUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -270,10 +288,11 @@ export type LocationOrderByWithRelationInput = {
 
 export type LocationWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  organizationId?: string
   AND?: Prisma.LocationWhereInput | Prisma.LocationWhereInput[]
   OR?: Prisma.LocationWhereInput[]
   NOT?: Prisma.LocationWhereInput | Prisma.LocationWhereInput[]
+  label?: Prisma.StringNullableFilter<"Location"> | string | null
+  address?: Prisma.StringNullableFilter<"Location"> | string | null
   city?: Prisma.StringFilter<"Location"> | string
   state?: Prisma.StringFilter<"Location"> | string
   googleMapsUrl?: Prisma.StringNullableFilter<"Location"> | string | null
@@ -281,11 +300,14 @@ export type LocationWhereUniqueInput = Prisma.AtLeast<{
   longitude?: Prisma.FloatNullableFilter<"Location"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Location"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Location"> | Date | string
+  organizationId?: Prisma.StringFilter<"Location"> | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
-}, "id" | "organizationId">
+}, "id">
 
 export type LocationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  label?: Prisma.SortOrderInput | Prisma.SortOrder
+  address?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrder
   state?: Prisma.SortOrder
   googleMapsUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -306,6 +328,8 @@ export type LocationScalarWhereWithAggregatesInput = {
   OR?: Prisma.LocationScalarWhereWithAggregatesInput[]
   NOT?: Prisma.LocationScalarWhereWithAggregatesInput | Prisma.LocationScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Location"> | string
+  label?: Prisma.StringNullableWithAggregatesFilter<"Location"> | string | null
+  address?: Prisma.StringNullableWithAggregatesFilter<"Location"> | string | null
   city?: Prisma.StringWithAggregatesFilter<"Location"> | string
   state?: Prisma.StringWithAggregatesFilter<"Location"> | string
   googleMapsUrl?: Prisma.StringNullableWithAggregatesFilter<"Location"> | string | null
@@ -318,6 +342,8 @@ export type LocationScalarWhereWithAggregatesInput = {
 
 export type LocationCreateInput = {
   id?: string
+  label?: string | null
+  address?: string | null
   city: string
   state: string
   googleMapsUrl?: string | null
@@ -325,11 +351,13 @@ export type LocationCreateInput = {
   longitude?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  organization: Prisma.OrganizationCreateNestedOneWithoutLocationInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
 }
 
 export type LocationUncheckedCreateInput = {
   id?: string
+  label?: string | null
+  address?: string | null
   city: string
   state: string
   googleMapsUrl?: string | null
@@ -342,6 +370,8 @@ export type LocationUncheckedCreateInput = {
 
 export type LocationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   googleMapsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -349,11 +379,13 @@ export type LocationUpdateInput = {
   longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
 }
 
 export type LocationUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   googleMapsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -366,6 +398,8 @@ export type LocationUncheckedUpdateInput = {
 
 export type LocationCreateManyInput = {
   id?: string
+  label?: string | null
+  address?: string | null
   city: string
   state: string
   googleMapsUrl?: string | null
@@ -378,6 +412,8 @@ export type LocationCreateManyInput = {
 
 export type LocationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   googleMapsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -389,6 +425,8 @@ export type LocationUpdateManyMutationInput = {
 
 export type LocationUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   googleMapsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -399,13 +437,20 @@ export type LocationUncheckedUpdateManyInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
-export type LocationNullableScalarRelationFilter = {
-  is?: Prisma.LocationWhereInput | null
-  isNot?: Prisma.LocationWhereInput | null
+export type LocationListRelationFilter = {
+  every?: Prisma.LocationWhereInput
+  some?: Prisma.LocationWhereInput
+  none?: Prisma.LocationWhereInput
+}
+
+export type LocationOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type LocationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  label?: Prisma.SortOrder
+  address?: Prisma.SortOrder
   city?: Prisma.SortOrder
   state?: Prisma.SortOrder
   googleMapsUrl?: Prisma.SortOrder
@@ -423,6 +468,8 @@ export type LocationAvgOrderByAggregateInput = {
 
 export type LocationMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  label?: Prisma.SortOrder
+  address?: Prisma.SortOrder
   city?: Prisma.SortOrder
   state?: Prisma.SortOrder
   googleMapsUrl?: Prisma.SortOrder
@@ -435,6 +482,8 @@ export type LocationMaxOrderByAggregateInput = {
 
 export type LocationMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  label?: Prisma.SortOrder
+  address?: Prisma.SortOrder
   city?: Prisma.SortOrder
   state?: Prisma.SortOrder
   googleMapsUrl?: Prisma.SortOrder
@@ -450,36 +499,46 @@ export type LocationSumOrderByAggregateInput = {
   longitude?: Prisma.SortOrder
 }
 
-export type LocationCreateNestedOneWithoutOrganizationInput = {
-  create?: Prisma.XOR<Prisma.LocationCreateWithoutOrganizationInput, Prisma.LocationUncheckedCreateWithoutOrganizationInput>
-  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutOrganizationInput
-  connect?: Prisma.LocationWhereUniqueInput
+export type LocationCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutOrganizationInput, Prisma.LocationUncheckedCreateWithoutOrganizationInput> | Prisma.LocationCreateWithoutOrganizationInput[] | Prisma.LocationUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutOrganizationInput | Prisma.LocationCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.LocationCreateManyOrganizationInputEnvelope
+  connect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
 }
 
-export type LocationUncheckedCreateNestedOneWithoutOrganizationInput = {
-  create?: Prisma.XOR<Prisma.LocationCreateWithoutOrganizationInput, Prisma.LocationUncheckedCreateWithoutOrganizationInput>
-  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutOrganizationInput
-  connect?: Prisma.LocationWhereUniqueInput
+export type LocationUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutOrganizationInput, Prisma.LocationUncheckedCreateWithoutOrganizationInput> | Prisma.LocationCreateWithoutOrganizationInput[] | Prisma.LocationUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutOrganizationInput | Prisma.LocationCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.LocationCreateManyOrganizationInputEnvelope
+  connect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
 }
 
-export type LocationUpdateOneWithoutOrganizationNestedInput = {
-  create?: Prisma.XOR<Prisma.LocationCreateWithoutOrganizationInput, Prisma.LocationUncheckedCreateWithoutOrganizationInput>
-  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutOrganizationInput
-  upsert?: Prisma.LocationUpsertWithoutOrganizationInput
-  disconnect?: Prisma.LocationWhereInput | boolean
-  delete?: Prisma.LocationWhereInput | boolean
-  connect?: Prisma.LocationWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.LocationUpdateToOneWithWhereWithoutOrganizationInput, Prisma.LocationUpdateWithoutOrganizationInput>, Prisma.LocationUncheckedUpdateWithoutOrganizationInput>
+export type LocationUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutOrganizationInput, Prisma.LocationUncheckedCreateWithoutOrganizationInput> | Prisma.LocationCreateWithoutOrganizationInput[] | Prisma.LocationUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutOrganizationInput | Prisma.LocationCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.LocationUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.LocationUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.LocationCreateManyOrganizationInputEnvelope
+  set?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  disconnect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  delete?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  connect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  update?: Prisma.LocationUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.LocationUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.LocationUpdateManyWithWhereWithoutOrganizationInput | Prisma.LocationUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.LocationScalarWhereInput | Prisma.LocationScalarWhereInput[]
 }
 
-export type LocationUncheckedUpdateOneWithoutOrganizationNestedInput = {
-  create?: Prisma.XOR<Prisma.LocationCreateWithoutOrganizationInput, Prisma.LocationUncheckedCreateWithoutOrganizationInput>
-  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutOrganizationInput
-  upsert?: Prisma.LocationUpsertWithoutOrganizationInput
-  disconnect?: Prisma.LocationWhereInput | boolean
-  delete?: Prisma.LocationWhereInput | boolean
-  connect?: Prisma.LocationWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.LocationUpdateToOneWithWhereWithoutOrganizationInput, Prisma.LocationUpdateWithoutOrganizationInput>, Prisma.LocationUncheckedUpdateWithoutOrganizationInput>
+export type LocationUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutOrganizationInput, Prisma.LocationUncheckedCreateWithoutOrganizationInput> | Prisma.LocationCreateWithoutOrganizationInput[] | Prisma.LocationUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutOrganizationInput | Prisma.LocationCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.LocationUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.LocationUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.LocationCreateManyOrganizationInputEnvelope
+  set?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  disconnect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  delete?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  connect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  update?: Prisma.LocationUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.LocationUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.LocationUpdateManyWithWhereWithoutOrganizationInput | Prisma.LocationUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.LocationScalarWhereInput | Prisma.LocationScalarWhereInput[]
 }
 
 export type NullableFloatFieldUpdateOperationsInput = {
@@ -492,6 +551,8 @@ export type NullableFloatFieldUpdateOperationsInput = {
 
 export type LocationCreateWithoutOrganizationInput = {
   id?: string
+  label?: string | null
+  address?: string | null
   city: string
   state: string
   googleMapsUrl?: string | null
@@ -503,6 +564,8 @@ export type LocationCreateWithoutOrganizationInput = {
 
 export type LocationUncheckedCreateWithoutOrganizationInput = {
   id?: string
+  label?: string | null
+  address?: string | null
   city: string
   state: string
   googleMapsUrl?: string | null
@@ -517,19 +580,61 @@ export type LocationCreateOrConnectWithoutOrganizationInput = {
   create: Prisma.XOR<Prisma.LocationCreateWithoutOrganizationInput, Prisma.LocationUncheckedCreateWithoutOrganizationInput>
 }
 
-export type LocationUpsertWithoutOrganizationInput = {
-  update: Prisma.XOR<Prisma.LocationUpdateWithoutOrganizationInput, Prisma.LocationUncheckedUpdateWithoutOrganizationInput>
-  create: Prisma.XOR<Prisma.LocationCreateWithoutOrganizationInput, Prisma.LocationUncheckedCreateWithoutOrganizationInput>
-  where?: Prisma.LocationWhereInput
+export type LocationCreateManyOrganizationInputEnvelope = {
+  data: Prisma.LocationCreateManyOrganizationInput | Prisma.LocationCreateManyOrganizationInput[]
+  skipDuplicates?: boolean
 }
 
-export type LocationUpdateToOneWithWhereWithoutOrganizationInput = {
-  where?: Prisma.LocationWhereInput
+export type LocationUpsertWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.LocationWhereUniqueInput
+  update: Prisma.XOR<Prisma.LocationUpdateWithoutOrganizationInput, Prisma.LocationUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.LocationCreateWithoutOrganizationInput, Prisma.LocationUncheckedCreateWithoutOrganizationInput>
+}
+
+export type LocationUpdateWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.LocationWhereUniqueInput
   data: Prisma.XOR<Prisma.LocationUpdateWithoutOrganizationInput, Prisma.LocationUncheckedUpdateWithoutOrganizationInput>
+}
+
+export type LocationUpdateManyWithWhereWithoutOrganizationInput = {
+  where: Prisma.LocationScalarWhereInput
+  data: Prisma.XOR<Prisma.LocationUpdateManyMutationInput, Prisma.LocationUncheckedUpdateManyWithoutOrganizationInput>
+}
+
+export type LocationScalarWhereInput = {
+  AND?: Prisma.LocationScalarWhereInput | Prisma.LocationScalarWhereInput[]
+  OR?: Prisma.LocationScalarWhereInput[]
+  NOT?: Prisma.LocationScalarWhereInput | Prisma.LocationScalarWhereInput[]
+  id?: Prisma.StringFilter<"Location"> | string
+  label?: Prisma.StringNullableFilter<"Location"> | string | null
+  address?: Prisma.StringNullableFilter<"Location"> | string | null
+  city?: Prisma.StringFilter<"Location"> | string
+  state?: Prisma.StringFilter<"Location"> | string
+  googleMapsUrl?: Prisma.StringNullableFilter<"Location"> | string | null
+  latitude?: Prisma.FloatNullableFilter<"Location"> | number | null
+  longitude?: Prisma.FloatNullableFilter<"Location"> | number | null
+  createdAt?: Prisma.DateTimeFilter<"Location"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Location"> | Date | string
+  organizationId?: Prisma.StringFilter<"Location"> | string
+}
+
+export type LocationCreateManyOrganizationInput = {
+  id?: string
+  label?: string | null
+  address?: string | null
+  city: string
+  state: string
+  googleMapsUrl?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type LocationUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   googleMapsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -541,6 +646,21 @@ export type LocationUpdateWithoutOrganizationInput = {
 
 export type LocationUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  googleMapsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type LocationUncheckedUpdateManyWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
   googleMapsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -554,6 +674,8 @@ export type LocationUncheckedUpdateWithoutOrganizationInput = {
 
 export type LocationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  label?: boolean
+  address?: boolean
   city?: boolean
   state?: boolean
   googleMapsUrl?: boolean
@@ -567,6 +689,8 @@ export type LocationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 
 export type LocationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  label?: boolean
+  address?: boolean
   city?: boolean
   state?: boolean
   googleMapsUrl?: boolean
@@ -580,6 +704,8 @@ export type LocationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type LocationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  label?: boolean
+  address?: boolean
   city?: boolean
   state?: boolean
   googleMapsUrl?: boolean
@@ -593,6 +719,8 @@ export type LocationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type LocationSelectScalar = {
   id?: boolean
+  label?: boolean
+  address?: boolean
   city?: boolean
   state?: boolean
   googleMapsUrl?: boolean
@@ -603,7 +731,7 @@ export type LocationSelectScalar = {
   organizationId?: boolean
 }
 
-export type LocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "city" | "state" | "googleMapsUrl" | "latitude" | "longitude" | "createdAt" | "updatedAt" | "organizationId", ExtArgs["result"]["location"]>
+export type LocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "label" | "address" | "city" | "state" | "googleMapsUrl" | "latitude" | "longitude" | "createdAt" | "updatedAt" | "organizationId", ExtArgs["result"]["location"]>
 export type LocationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
@@ -621,6 +749,8 @@ export type $LocationPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    label: string | null
+    address: string | null
     city: string
     state: string
     googleMapsUrl: string | null
@@ -1054,6 +1184,8 @@ export interface Prisma__LocationClient<T, Null = never, ExtArgs extends runtime
  */
 export interface LocationFieldRefs {
   readonly id: Prisma.FieldRef<"Location", 'String'>
+  readonly label: Prisma.FieldRef<"Location", 'String'>
+  readonly address: Prisma.FieldRef<"Location", 'String'>
   readonly city: Prisma.FieldRef<"Location", 'String'>
   readonly state: Prisma.FieldRef<"Location", 'String'>
   readonly googleMapsUrl: Prisma.FieldRef<"Location", 'String'>

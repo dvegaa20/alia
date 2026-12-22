@@ -168,6 +168,7 @@ export const TAB_FIELD_MAP: Record<string, string> = {
   address: 'contacto',
   website: 'contacto',
   location: 'contacto',
+  locations: 'contacto',
   socialLinks: 'contacto',
   officeHours: 'contacto',
   events: 'contacto',
@@ -208,6 +209,7 @@ export const ORG_FIELD_LABELS: Record<string, string> = {
   socialLinks: 'Redes sociales',
   address: 'Dirección',
   location: 'Ubicación',
+  locations: 'Ubicaciones',
   officeHours: 'Horarios',
   events: 'Eventos',
 }

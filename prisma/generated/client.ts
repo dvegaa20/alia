@@ -51,7 +51,7 @@ export type Organization = Prisma.OrganizationModel
 export type Category = Prisma.CategoryModel
 /**
  * Model Location
- * Ubicación de la organización (sede principal)
+ * Ubicación de la organización (sede, sucursal o centro de acopio)
  */
 export type Location = Prisma.LocationModel
 /**

@@ -66,13 +66,24 @@ export async function upsertOrganization(data: OrgFormValues, id?: string) {
   return withAuth(async () => {
     try {
       const validatedData = orgFormSchema.parse(data)
-      const { location, socialLinks, categoryIds, ...orgData } = validatedData
+      const { locations, socialLinks, categoryIds, ...orgData } = validatedData
+      const normalizedLocations = (locations || []).map((loc) => ({
+        label: loc.label?.trim() || null,
+        address: loc.address?.trim() || null,
+        city: loc.city.trim(),
+        state: loc.state.trim(),
+        googleMapsUrl: loc.googleMapsUrl?.trim() || null,
+        latitude: loc.latitude ?? null,
+        longitude: loc.longitude ?? null,
+      }))
       const normalizedOrgData = {
         ...orgData,
+        address: normalizedLocations[0]?.address || orgData.address?.trim() || null,
         featured: orgData.status === OrganizationStatus.PUBLISHED ? orgData.featured : false,
         email: orgData.email ?? '',
         isTemporary: orgData.isTemporary ?? false,
         temporaryNote: orgData.isTemporary ? orgData.temporaryNote?.trim() || null : null,
+        volunteering: orgData.volunteering ?? [],
         impactTestimony: orgData.impactTestimony ?? undefined,
         officeHours: orgData.officeHours ?? undefined,
       }
@@ -97,14 +108,14 @@ export async function upsertOrganization(data: OrgFormValues, id?: string) {
             },
           })
 
-          if (location) {
-            await tx.location.upsert({
-              where: { organizationId: id },
-              create: { ...location, organizationId: id },
-              update: location,
+          await tx.location.deleteMany({ where: { organizationId: id } })
+          if (normalizedLocations.length > 0) {
+            await tx.location.createMany({
+              data: normalizedLocations.map((loc) => ({
+                ...loc,
+                organizationId: id,
+              })),
             })
-          } else {
-            await tx.location.deleteMany({ where: { organizationId: id } })
           }
 
           await tx.socialLink.deleteMany({ where: { organizationId: id } })
@@ -131,7 +142,7 @@ export async function upsertOrganization(data: OrgFormValues, id?: string) {
         const organization = await tx.organization.create({
           data: {
             ...normalizedOrgData,
-            location: location ? { create: location } : undefined,
+            locations: normalizedLocations.length > 0 ? { create: normalizedLocations } : undefined,
             socialLinks:
               socialLinks && socialLinks.length > 0 ? { create: socialLinks } : undefined,
             categories: {

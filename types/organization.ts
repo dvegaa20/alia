@@ -27,11 +27,28 @@ export interface ImpactTestimony {
   role: string
 }
 
-/** Volunteering info stored in Organization.volunteering JSON field */
-export interface VolunteeringInfo {
+/** A single volunteering program stored in Organization.volunteering JSON field */
+export interface VolunteeringProgram {
+  id: string
+  title: string
   description: string
-  activities: string[]
   ageRequirement: string // ej. "Mayores de 18 años", "Cualquier edad", "15+ años"
+  activities: string[]
+}
+
+/** @deprecated Use VolunteeringProgram[] */
+export type VolunteeringInfo = VolunteeringProgram
+
+/** Location item shape used across public components and forms */
+export interface OrgLocationItem {
+  id?: string
+  label?: string | null
+  address?: string | null
+  city: string
+  state: string
+  googleMapsUrl?: string | null
+  latitude?: number | null
+  longitude?: number | null
 }
 
 /** A single event stored in Organization.events JSON array */
@@ -59,7 +76,7 @@ export type OfficeHours = Record<string, DayHours | null>
 
 /** Organization with all relations — used in admin OrganizationSheet for full editing */
 export type OrgWithAllRelations = Organization & {
-  location: Location | null
+  locations: Location[]
   socialLinks: SocialLink[]
   categories: Category[]
 }
@@ -79,7 +96,13 @@ export type OrgWithRelations = {
   causeType: CauseType
   isTemporary: boolean
   temporaryNote: string | null
-  location: { city: string; state: string } | null
+  locations: {
+    id: string
+    label: string | null
+    address: string | null
+    city: string
+    state: string
+  }[]
   categories: { id: string; name: string; slug: string }[]
   _count?: { socialLinks: number }
 }
@@ -108,6 +131,7 @@ export interface OrganizationCardProps {
   description: string
   categories: string[]
   location: string
+  extraLocationsCount?: number
   coverImage: string
   logoImage?: string | null
   verified?: boolean
@@ -127,12 +151,13 @@ export interface OrgTabsProps {
   whatsapp?: string | null
   address?: string | null
   location?: string | null
+  locations?: OrgLocationItem[]
   googleMapsUrl?: string | null
   coordinates?: { lat: number | null; lng: number | null } | null
   needs?: NeedItem[]
   howToDonate?: string | null
   isDonatariaAutorizada?: boolean
-  volunteering?: VolunteeringInfo | null
+  volunteering?: VolunteeringProgram[]
   events?: OrgEventItem[] | null
   impactTestimony?: ImpactTestimony | null
   officeHours?: OfficeHours | null
@@ -144,6 +169,7 @@ export interface EventsLocationTabProps {
   events?: OrgEventItem[] | null
   address?: string | null
   location?: string | null
+  locations?: OrgLocationItem[]
   googleMapsUrl?: string | null
   coordinates?: { lat: number | null; lng: number | null } | null
   officeHours?: OfficeHours | null
@@ -154,7 +180,7 @@ export interface NeedsTabProps {
   needs?: NeedItem[]
   howToDonate?: string | null
   isDonatariaAutorizada?: boolean
-  volunteering?: VolunteeringInfo | null
+  volunteering?: VolunteeringProgram[]
   whatsapp?: string | null
   orgName?: string
 }

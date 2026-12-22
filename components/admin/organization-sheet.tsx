@@ -1,7 +1,14 @@
 'use client'
 
 import * as React from 'react'
-import { useForm, useFieldArray, Controller, type FieldErrors } from 'react-hook-form'
+import {
+  useForm,
+  useFieldArray,
+  Controller,
+  type Control,
+  type FieldErrors,
+  type UseFormRegister,
+} from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2, Plus, Trash2, CheckCircle2, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
@@ -80,6 +87,127 @@ const SOCIAL_URL_PLACEHOLDERS: Record<SocialPlatform, string> = {
 const SHEET_TAB_TRIGGER_CX =
   'flex-none h-full rounded-full border-0 px-3 sm:px-3.5 py-1.5 text-xs sm:text-[13px] font-medium text-[#0C354C]/75 hover:text-[#0C354C] data-[state=active]:bg-[#16587B] data-[state=active]:text-white data-[state=active]:hover:text-white data-[state=active]:shadow-none cursor-pointer transition-none gap-1.5 shrink-0'
 
+function VolunteeringProgramCard({
+  index,
+  control,
+  register,
+  errors,
+  onRemove,
+}: {
+  index: number
+  control: Control<OrgFormValues>
+  register: UseFormRegister<OrgFormValues>
+  errors: FieldErrors<OrgFormValues>
+  onRemove: () => void
+}) {
+  const {
+    fields: activityFields,
+    append: appendActivity,
+    remove: removeActivity,
+  } = useFieldArray({
+    control,
+    name: `volunteering.${index}.activities` as never,
+  })
+
+  const programErrors = errors.volunteering?.[index]
+
+  return (
+    <div className="p-5 bg-[#F5EEDD] rounded-xl relative border border-[#DFD5C0] space-y-4">
+      <div className="flex items-center justify-between gap-2 pr-8">
+        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#16587B]">
+          Programa de voluntariado #{index + 1}
+        </span>
+      </div>
+
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="absolute top-3 right-3 text-[#0C354C]/60 hover:text-[#C84B31] z-10"
+        onClick={onRemove}
+        aria-label={`Eliminar programa de voluntariado ${index + 1}`}
+      >
+        <Trash2 className="size-4" />
+      </Button>
+
+      <input type="hidden" {...register(`volunteering.${index}.id`)} />
+
+      <div className="grid grid-cols-1 @md:grid-cols-2 gap-4">
+        <Field data-invalid={Boolean(programErrors?.title)}>
+          <FieldLabel className={LABEL_CX}>Título del programa</FieldLabel>
+          <Input
+            className={INPUT_CX}
+            placeholder="Ej. Armado de despensas, Tutorías escolares"
+            aria-invalid={Boolean(programErrors?.title)}
+            {...register(`volunteering.${index}.title`)}
+          />
+          <FieldError errors={[programErrors?.title]} />
+        </Field>
+
+        <Field data-invalid={Boolean(programErrors?.ageRequirement)}>
+          <FieldLabel className={LABEL_CX}>¿Quién puede ayudar? / Edades</FieldLabel>
+          <Input
+            className={INPUT_CX}
+            placeholder="Ej. Mayores de 18 años / Cualquier edad"
+            aria-invalid={Boolean(programErrors?.ageRequirement)}
+            {...register(`volunteering.${index}.ageRequirement`)}
+          />
+          <FieldError errors={[programErrors?.ageRequirement]} />
+        </Field>
+
+        <Field className="@md:col-span-2" data-invalid={Boolean(programErrors?.description)}>
+          <FieldLabel className={LABEL_CX}>¿De qué trata?</FieldLabel>
+          <Textarea
+            className={`${INPUT_CX} min-h-24`}
+            placeholder="Ej. Nuestros voluntarios participan en brigadas semanales..."
+            aria-invalid={Boolean(programErrors?.description)}
+            {...register(`volunteering.${index}.description`)}
+          />
+          <FieldError errors={[programErrors?.description]} />
+        </Field>
+
+        <div className="@md:col-span-2 space-y-3">
+          <FieldLabel className={LABEL_CX}>Lista de Actividades</FieldLabel>
+          <div className="space-y-2.5">
+            {activityFields.map((actField, actIdx) => (
+              <div key={actField.id} className="space-y-1">
+                <div className="flex items-center gap-3">
+                  <Input
+                    className={`${INPUT_CX} flex-1`}
+                    placeholder={`Actividad ${actIdx + 1}`}
+                    aria-invalid={Boolean(programErrors?.activities?.[actIdx])}
+                    {...register(`volunteering.${index}.activities.${actIdx}`)}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => removeActivity(actIdx)}
+                    className="text-[#0C354C]/60 hover:text-[#C84B31]"
+                    aria-label={`Eliminar actividad ${actIdx + 1}`}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+                <FieldError errors={[programErrors?.activities?.[actIdx]]} />
+              </div>
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => appendActivity('' as never)}
+              className="rounded-[4px] border-[#16587B] text-[#16587B] hover:bg-[#16587B] hover:text-white"
+            >
+              <Plus className="mr-2 size-4" /> Agregar Actividad
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function OrganizationSheet({
   open,
   onOpenChange,
@@ -120,21 +248,17 @@ export function OrganizationSheet({
         galleryImages: ['', '', '', ''],
         needs: [],
         impactTestimony: null,
-        volunteering: {
-          description: '',
-          activities: [''],
-          ageRequirement: '',
-        },
+        volunteering: [],
         events: [],
         officeHours: DEFAULT_OFFICE_HOURS,
-        location: undefined,
+        locations: [],
         socialLinks: [],
         categoryIds: [],
       }
     }
 
     const {
-      location,
+      locations,
       socialLinks,
       categories: orgCategories,
       galleryImages,
@@ -191,25 +315,26 @@ export function OrganizationSheet({
       foundedYear: foundedYear ?? undefined,
       impactTestimony: parsed.impactTestimony ?? null,
       categoryIds: orgCategories?.map((c: { id: string }) => c.id) || [],
-      location: location
-        ? {
-            city: location.city,
-            state: location.state,
-            googleMapsUrl: location.googleMapsUrl ?? '',
-            latitude: location.latitude,
-            longitude: location.longitude,
-          }
-        : undefined,
+      locations:
+        locations?.map((loc, idx) => ({
+          id: loc.id,
+          label: loc.label ?? '',
+          address: loc.address ?? (idx === 0 ? (address ?? '') : ''),
+          city: loc.city,
+          state: loc.state,
+          googleMapsUrl: loc.googleMapsUrl ?? '',
+          latitude: loc.latitude,
+          longitude: loc.longitude,
+        })) || [],
       socialLinks: socialLinks?.map((l) => ({ platform: l.platform, url: l.url })) || [],
       galleryImages: galleryImages?.length
         ? [...galleryImages, ...Array(Math.max(0, 4 - galleryImages.length)).fill('')].slice(0, 4)
         : ['', '', '', ''],
       needs: parsed.needs,
-      volunteering: {
-        description: parsed.volunteering?.description || '',
-        activities: parsed.volunteering?.activities?.length ? parsed.volunteering.activities : [''],
-        ageRequirement: parsed.volunteering?.ageRequirement || '',
-      },
+      volunteering: parsed.volunteering.map((program) => ({
+        ...program,
+        activities: program.activities.length > 0 ? program.activities : [''],
+      })),
       events: parsed.events,
       officeHours: parsed.officeHours ?? null,
     }
@@ -281,12 +406,21 @@ export function OrganizationSheet({
   })
 
   const {
-    fields: activityFields,
-    append: appendActivity,
-    remove: removeActivity,
+    fields: volunteeringFields,
+    append: appendVolunteering,
+    remove: removeVolunteering,
   } = useFieldArray({
     control,
-    name: 'volunteering.activities' as never,
+    name: 'volunteering',
+  })
+
+  const {
+    fields: locationFields,
+    append: appendLocation,
+    remove: removeLocation,
+  } = useFieldArray({
+    control,
+    name: 'locations',
   })
 
   const {
@@ -343,23 +477,46 @@ export function OrganizationSheet({
     setIsPending(true)
     setSavedSuccess(false)
 
-    const cleanedActivities = data.volunteering?.activities?.filter(Boolean) || []
-    const hasVolunteering =
-      Boolean(data.volunteering?.description?.trim()) ||
-      Boolean(data.volunteering?.ageRequirement?.trim()) ||
-      cleanedActivities.length > 0
+    const cleanedVolunteering = (data.volunteering || [])
+      .map((program, idx) => ({
+        id: program.id?.trim() || `vol-${idx + 1}`,
+        title: program.title?.trim() || '',
+        description: program.description?.trim() || '',
+        ageRequirement: program.ageRequirement?.trim() || '',
+        activities: (program.activities || []).map((a) => a.trim()).filter(Boolean),
+      }))
+      .filter(
+        (program) =>
+          Boolean(program.title) ||
+          Boolean(program.description) ||
+          Boolean(program.ageRequirement) ||
+          program.activities.length > 0
+      )
+
+    const cleanedLocations = (data.locations || []).map((loc) => ({
+      ...loc,
+      label: loc.label?.trim() || '',
+      address: loc.address?.trim() || '',
+      city: loc.city.trim(),
+      state: loc.state.trim(),
+      googleMapsUrl: loc.googleMapsUrl?.trim() || '',
+      latitude:
+        loc.latitude === null || loc.latitude === undefined || Number.isNaN(Number(loc.latitude))
+          ? null
+          : Number(loc.latitude),
+      longitude:
+        loc.longitude === null || loc.longitude === undefined || Number.isNaN(Number(loc.longitude))
+          ? null
+          : Number(loc.longitude),
+    }))
 
     const cleanedData: OrgFormValues = {
       ...data,
+      address: cleanedLocations[0]?.address || data.address?.trim() || '',
+      locations: cleanedLocations,
       temporaryNote: data.isTemporary ? data.temporaryNote?.trim() || '' : '',
       galleryImages: (data.galleryImages || []).filter((url): url is string => Boolean(url)),
-      volunteering: hasVolunteering
-        ? {
-            description: data.volunteering?.description?.trim() || '',
-            ageRequirement: data.volunteering?.ageRequirement?.trim() || '',
-            activities: cleanedActivities,
-          }
-        : undefined,
+      volunteering: cleanedVolunteering,
     }
 
     const result = await onSave(cleanedData, organization?.id)
@@ -1123,108 +1280,70 @@ export function OrganizationSheet({
                           </div>
                         ))}
 
-                        {needsFields.length < 6 && (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              appendNeed({
-                                category: 'material',
-                                urgency: 'media',
-                                title: '',
-                                description: '',
-                                quantity: '',
-                              })
-                            }
-                            className="rounded-[4px] border-[#16587B] text-[#16587B] hover:bg-[#16587B] hover:text-white"
-                          >
-                            <Plus className="mr-2 size-4" /> Agregar Necesidad
-                          </Button>
-                        )}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            appendNeed({
+                              category: 'material',
+                              urgency: 'media',
+                              title: '',
+                              description: '',
+                              quantity: '',
+                            })
+                          }
+                          className="rounded-[4px] border-[#16587B] text-[#16587B] hover:bg-[#16587B] hover:text-white"
+                        >
+                          <Plus className="mr-2 size-4" /> Agregar Necesidad
+                        </Button>
                       </div>
                     </div>
 
-                    {/* Volunteering */}
+                    {/* Volunteering Programs */}
                     <div className="pt-6 border-t border-[#DFD5C0] space-y-5">
                       <div>
                         <h3 className="font-sans text-base font-semibold text-[#0C354C] mb-1">
-                          Programa de Voluntariado
+                          Programas de Voluntariado
                         </h3>
                         <p className="text-sm text-[#0C354C]/65">
-                          Describe actividades, requisitos de edad y cómo sumarse.
+                          Agrega uno o más programas con su título, descripción, edades y
+                          actividades específicas.
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-1 @md:grid-cols-2 gap-5 p-5 bg-[#F5EEDD] rounded-xl border border-[#DFD5C0]">
-                        <Field
-                          className="@md:col-span-2"
-                          data-invalid={Boolean(errors.volunteering?.description)}
-                        >
-                          <FieldLabel className={LABEL_CX}>¿De qué trata?</FieldLabel>
-                          <Textarea
-                            className={`${INPUT_CX} min-h-24`}
-                            placeholder="Ej. Nuestros voluntarios participan en brigadas..."
-                            aria-invalid={Boolean(errors.volunteering?.description)}
-                            {...register('volunteering.description')}
+                      <div className="space-y-5">
+                        {volunteeringFields.map((volField, volIdx) => (
+                          <VolunteeringProgramCard
+                            key={volField.id}
+                            index={volIdx}
+                            control={control}
+                            register={register}
+                            errors={errors}
+                            onRemove={() => removeVolunteering(volIdx)}
                           />
-                          <FieldError errors={[errors.volunteering?.description]} />
-                        </Field>
+                        ))}
 
-                        <Field
-                          className="@md:col-span-2"
-                          data-invalid={Boolean(errors.volunteering?.ageRequirement)}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            appendVolunteering({
+                              id:
+                                typeof crypto !== 'undefined' && crypto.randomUUID
+                                  ? crypto.randomUUID()
+                                  : `vol-${Date.now()}`,
+                              title: '',
+                              description: '',
+                              ageRequirement: '',
+                              activities: [''],
+                            })
+                          }
+                          className="rounded-[4px] border-[#0C354C] text-[#0C354C] hover:bg-[#0C354C] hover:text-white"
                         >
-                          <FieldLabel className={LABEL_CX}>
-                            ¿Quién puede ayudar? / Edades
-                          </FieldLabel>
-                          <Input
-                            className={INPUT_CX}
-                            placeholder="Ej. Mayores de 18 años / Estudiantes 15+"
-                            aria-invalid={Boolean(errors.volunteering?.ageRequirement)}
-                            {...register('volunteering.ageRequirement')}
-                          />
-                          <FieldError errors={[errors.volunteering?.ageRequirement]} />
-                        </Field>
-
-                        <div className="@md:col-span-2 space-y-3">
-                          <FieldLabel className={LABEL_CX}>Lista de Actividades</FieldLabel>
-                          <div className="space-y-3">
-                            {activityFields.map((actField, actIdx) => (
-                              <div key={actField.id} className="space-y-1">
-                                <div className="flex items-center gap-3">
-                                  <Input
-                                    className={`${INPUT_CX} flex-1`}
-                                    placeholder={`Actividad ${actIdx + 1}`}
-                                    aria-invalid={Boolean(
-                                      errors.volunteering?.activities?.[actIdx]
-                                    )}
-                                    {...register(`volunteering.activities.${actIdx}`)}
-                                  />
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => removeActivity(actIdx)}
-                                    className="text-[#0C354C]/60 hover:text-[#C84B31]"
-                                  >
-                                    <Trash2 className="size-4" />
-                                  </Button>
-                                </div>
-                                <FieldError errors={[errors.volunteering?.activities?.[actIdx]]} />
-                              </div>
-                            ))}
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => appendActivity('' as never)}
-                              className="rounded-[4px] border-[#16587B] text-[#16587B] hover:bg-[#16587B] hover:text-white"
-                            >
-                              <Plus className="mr-2 size-4" /> Agregar Actividad
-                            </Button>
-                          </div>
-                        </div>
+                          <Plus className="mr-2 size-4" /> Agregar Programa de Voluntariado
+                        </Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -1368,118 +1487,211 @@ export function OrganizationSheet({
                       </div>
                     </div>
 
-                    {/* Location */}
-                    <div className="pt-6 border-t border-[#DFD5C0]">
-                      <h3 className="font-sans text-base font-semibold text-[#0C354C] mb-4">
-                        Ubicación Física y Mapa
-                      </h3>
-                      <div className="grid grid-cols-1 @md:grid-cols-2 gap-6">
-                        <Field className="@md:col-span-2" data-invalid={Boolean(errors.address)}>
-                          <FieldLabel className={LABEL_CX}>
-                            Dirección Física (Calle, número, colonia, C.P.)
-                          </FieldLabel>
-                          <FieldContent>
-                            <Input
-                              className={INPUT_CX}
-                              placeholder="Ej. Av. Constituyentes 120, Centro, Querétaro"
-                              aria-invalid={Boolean(errors.address)}
-                              {...register('address')}
-                            />
-                            <FieldError errors={[errors.address]} />
-                          </FieldContent>
-                        </Field>
+                    {/* Locations (Multiple) */}
+                    <div className="pt-6 border-t border-[#DFD5C0] space-y-5">
+                      <div>
+                        <h3 className="font-sans text-base font-semibold text-[#0C354C] mb-1">
+                          Ubicación Física y Mapa
+                        </h3>
+                        <p className="text-sm text-[#0C354C]/65">
+                          Agrega una o varias sedes, sucursales o centros de acopio con su dirección
+                          y enlace de mapa.
+                        </p>
+                      </div>
 
-                        <Field data-invalid={Boolean(errors.location?.state)}>
-                          <FieldLabel className={LABEL_CX}>Estado</FieldLabel>
-                          <FieldContent>
-                            <Controller
-                              control={control}
-                              name="location.state"
-                              render={({ field }) => (
-                                <Select onValueChange={field.onChange} value={field.value || ''}>
-                                  <SelectTrigger
+                      <div className="space-y-5">
+                        {locationFields.map((locField, locIdx) => (
+                          <div
+                            key={locField.id}
+                            className="p-5 bg-[#F5EEDD] rounded-xl relative border border-[#DFD5C0] space-y-4"
+                          >
+                            <div className="flex items-center justify-between gap-2 pr-8">
+                              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#16587B]">
+                                Ubicación #{locIdx + 1}
+                              </span>
+                            </div>
+
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-sm"
+                              className="absolute top-3 right-3 text-[#0C354C]/60 hover:text-[#C84B31] z-10"
+                              onClick={() => removeLocation(locIdx)}
+                              aria-label={`Eliminar ubicación ${locIdx + 1}`}
+                            >
+                              <Trash2 className="size-4" />
+                            </Button>
+
+                            <div className="grid grid-cols-1 @md:grid-cols-2 gap-4">
+                              <Field
+                                className="@md:col-span-2"
+                                data-invalid={Boolean(errors.locations?.[locIdx]?.label)}
+                              >
+                                <FieldLabel className={LABEL_CX}>
+                                  Etiqueta / Nombre de sede (Opcional)
+                                </FieldLabel>
+                                <FieldContent>
+                                  <Input
                                     className={INPUT_CX}
-                                    aria-invalid={Boolean(errors.location?.state)}
-                                  >
-                                    <SelectValue placeholder="Selecciona estado..." />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {MEXICO_STATES.map((state) => (
-                                      <SelectItem key={state.slug} value={state.name}>
-                                        {state.name}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              )}
-                            />
-                            <FieldError errors={[errors.location?.state]} />
-                          </FieldContent>
-                        </Field>
+                                    maxLength={80}
+                                    placeholder="Ej. Sede principal, Centro de acopio"
+                                    aria-invalid={Boolean(errors.locations?.[locIdx]?.label)}
+                                    {...register(`locations.${locIdx}.label`)}
+                                  />
+                                  <FieldError errors={[errors.locations?.[locIdx]?.label]} />
+                                </FieldContent>
+                              </Field>
 
-                        <Field data-invalid={Boolean(errors.location?.city)}>
-                          <FieldLabel className={LABEL_CX}>Ciudad / Municipio</FieldLabel>
-                          <FieldContent>
-                            <Input
-                              className={INPUT_CX}
-                              aria-invalid={Boolean(errors.location?.city)}
-                              {...register('location.city')}
-                            />
-                            <FieldError errors={[errors.location?.city]} />
-                          </FieldContent>
-                        </Field>
+                              <Field
+                                className="@md:col-span-2"
+                                data-invalid={Boolean(errors.locations?.[locIdx]?.address)}
+                              >
+                                <FieldLabel className={LABEL_CX}>
+                                  Dirección Física (Calle, número, colonia, C.P.)
+                                </FieldLabel>
+                                <FieldContent>
+                                  <Input
+                                    className={INPUT_CX}
+                                    placeholder="Ej. Av. Constituyentes 120, Centro, Querétaro"
+                                    aria-invalid={Boolean(errors.locations?.[locIdx]?.address)}
+                                    {...register(`locations.${locIdx}.address`)}
+                                  />
+                                  <FieldError errors={[errors.locations?.[locIdx]?.address]} />
+                                </FieldContent>
+                              </Field>
 
-                        <Field
-                          className="@md:col-span-2"
-                          data-invalid={Boolean(errors.location?.googleMapsUrl)}
+                              <Field data-invalid={Boolean(errors.locations?.[locIdx]?.state)}>
+                                <FieldLabel className={LABEL_CX}>Estado *</FieldLabel>
+                                <FieldContent>
+                                  <Controller
+                                    control={control}
+                                    name={`locations.${locIdx}.state`}
+                                    render={({ field }) => (
+                                      <Select
+                                        onValueChange={field.onChange}
+                                        value={field.value || ''}
+                                      >
+                                        <SelectTrigger
+                                          className={INPUT_CX}
+                                          aria-invalid={Boolean(errors.locations?.[locIdx]?.state)}
+                                        >
+                                          <SelectValue placeholder="Selecciona estado..." />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                          {MEXICO_STATES.map((state) => (
+                                            <SelectItem key={state.slug} value={state.name}>
+                                              {state.name}
+                                            </SelectItem>
+                                          ))}
+                                        </SelectContent>
+                                      </Select>
+                                    )}
+                                  />
+                                  <FieldError errors={[errors.locations?.[locIdx]?.state]} />
+                                </FieldContent>
+                              </Field>
+
+                              <Field data-invalid={Boolean(errors.locations?.[locIdx]?.city)}>
+                                <FieldLabel className={LABEL_CX}>Ciudad / Municipio *</FieldLabel>
+                                <FieldContent>
+                                  <Input
+                                    className={INPUT_CX}
+                                    placeholder="Ej. Querétaro"
+                                    aria-invalid={Boolean(errors.locations?.[locIdx]?.city)}
+                                    {...register(`locations.${locIdx}.city`)}
+                                  />
+                                  <FieldError errors={[errors.locations?.[locIdx]?.city]} />
+                                </FieldContent>
+                              </Field>
+
+                              <Field
+                                className="@md:col-span-2"
+                                data-invalid={Boolean(errors.locations?.[locIdx]?.googleMapsUrl)}
+                              >
+                                <FieldLabel className={LABEL_CX}>Google Maps URL</FieldLabel>
+                                <FieldContent>
+                                  <Input
+                                    className={INPUT_CX}
+                                    placeholder="https://maps.app.goo.gl/..."
+                                    aria-invalid={Boolean(
+                                      errors.locations?.[locIdx]?.googleMapsUrl
+                                    )}
+                                    {...register(`locations.${locIdx}.googleMapsUrl`)}
+                                  />
+                                  <FieldError
+                                    errors={[errors.locations?.[locIdx]?.googleMapsUrl]}
+                                  />
+                                </FieldContent>
+                              </Field>
+
+                              <Field data-invalid={Boolean(errors.locations?.[locIdx]?.latitude)}>
+                                <FieldLabel className={LABEL_CX}>Latitud (Opcional)</FieldLabel>
+                                <FieldContent>
+                                  <Input
+                                    className={`${INPUT_CX} font-mono tabular-nums`}
+                                    type="number"
+                                    step="any"
+                                    placeholder="Ej. 20.5888"
+                                    aria-invalid={Boolean(errors.locations?.[locIdx]?.latitude)}
+                                    {...register(`locations.${locIdx}.latitude`, {
+                                      setValueAs: (v) =>
+                                        v === '' ||
+                                        v === null ||
+                                        v === undefined ||
+                                        Number.isNaN(Number(v))
+                                          ? null
+                                          : Number(v),
+                                    })}
+                                  />
+                                  <FieldError errors={[errors.locations?.[locIdx]?.latitude]} />
+                                </FieldContent>
+                              </Field>
+
+                              <Field data-invalid={Boolean(errors.locations?.[locIdx]?.longitude)}>
+                                <FieldLabel className={LABEL_CX}>Longitud (Opcional)</FieldLabel>
+                                <FieldContent>
+                                  <Input
+                                    className={`${INPUT_CX} font-mono tabular-nums`}
+                                    type="number"
+                                    step="any"
+                                    placeholder="Ej. -100.3899"
+                                    aria-invalid={Boolean(errors.locations?.[locIdx]?.longitude)}
+                                    {...register(`locations.${locIdx}.longitude`, {
+                                      setValueAs: (v) =>
+                                        v === '' ||
+                                        v === null ||
+                                        v === undefined ||
+                                        Number.isNaN(Number(v))
+                                          ? null
+                                          : Number(v),
+                                    })}
+                                  />
+                                  <FieldError errors={[errors.locations?.[locIdx]?.longitude]} />
+                                </FieldContent>
+                              </Field>
+                            </div>
+                          </div>
+                        ))}
+
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            appendLocation({
+                              label: '',
+                              address: '',
+                              city: '',
+                              state: '',
+                              googleMapsUrl: '',
+                              latitude: null,
+                              longitude: null,
+                            })
+                          }
+                          className="rounded-[4px] border-[#0C354C] text-[#0C354C] hover:bg-[#0C354C] hover:text-white"
                         >
-                          <FieldLabel className={LABEL_CX}>Google Maps URL</FieldLabel>
-                          <FieldContent>
-                            <Input
-                              className={INPUT_CX}
-                              placeholder="https://maps.app.goo.gl/..."
-                              aria-invalid={Boolean(errors.location?.googleMapsUrl)}
-                              {...register('location.googleMapsUrl')}
-                            />
-                            <FieldError errors={[errors.location?.googleMapsUrl]} />
-                          </FieldContent>
-                        </Field>
-
-                        <Field data-invalid={Boolean(errors.location?.latitude)}>
-                          <FieldLabel className={LABEL_CX}>Latitud (Opcional)</FieldLabel>
-                          <FieldContent>
-                            <Input
-                              className={`${INPUT_CX} font-mono tabular-nums`}
-                              type="number"
-                              step="any"
-                              placeholder="Ej. 20.5888"
-                              aria-invalid={Boolean(errors.location?.latitude)}
-                              {...register('location.latitude', {
-                                setValueAs: (v) =>
-                                  v === '' || v === null || v === undefined ? null : Number(v),
-                              })}
-                            />
-                            <FieldError errors={[errors.location?.latitude]} />
-                          </FieldContent>
-                        </Field>
-
-                        <Field data-invalid={Boolean(errors.location?.longitude)}>
-                          <FieldLabel className={LABEL_CX}>Longitud (Opcional)</FieldLabel>
-                          <FieldContent>
-                            <Input
-                              className={`${INPUT_CX} font-mono tabular-nums`}
-                              type="number"
-                              step="any"
-                              placeholder="Ej. -100.3899"
-                              aria-invalid={Boolean(errors.location?.longitude)}
-                              {...register('location.longitude', {
-                                setValueAs: (v) =>
-                                  v === '' || v === null || v === undefined ? null : Number(v),
-                              })}
-                            />
-                            <FieldError errors={[errors.location?.longitude]} />
-                          </FieldContent>
-                        </Field>
+                          <Plus className="mr-2 size-4" /> Agregar Ubicación
+                        </Button>
                       </div>
                     </div>
 

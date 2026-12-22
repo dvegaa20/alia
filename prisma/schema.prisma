@@ -76,7 +76,7 @@ model Organization {
   howToDonate           String? @db.Text // Instrucciones de cómo y dónde donar
 
   // Volunteering tab
-  volunteering Json? // { description, activities: string[], ageRequirement: string }
+  volunteering Json? // VolunteeringProgram[]: [{ id, title, description, activities: string[], ageRequirement }] (retrocompatible con objeto único)
 
   // Events tab
   events Json? // [{ id, title, description, date, isPast: boolean, imageUrl? }]
@@ -100,7 +100,7 @@ model Organization {
   updatedAt DateTime @updatedAt
 
   // Relations
-  location    Location?
+  locations   Location[]
   socialLinks SocialLink[]
   categories  Category[]
 
@@ -128,9 +128,11 @@ model Category {
   @@index([slug])
 }
 
-/// Ubicación de la organización (sede principal)
+/// Ubicación de la organización (sede, sucursal o centro de acopio)
 model Location {
   id            String  @id @default(cuid())
+  label         String? // Ej. "Sede principal", "Centro de acopio"
+  address       String? // Dirección física completa (calle, número, colonia, C.P.)
   city          String // Municipio/Delegación
   state         String // Estado
   googleMapsUrl String?
@@ -140,9 +142,11 @@ model Location {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Relations (1-to-1)
-  organizationId String       @unique
+  // Relations (Many-to-1)
+  organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
 }
 
 /// Enlaces a redes sociales de la organización

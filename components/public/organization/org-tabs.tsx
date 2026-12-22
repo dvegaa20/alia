@@ -17,6 +17,7 @@ export function OrgTabs({
   whatsapp,
   address,
   location,
+  locations,
   googleMapsUrl,
   coordinates,
   needs,
@@ -74,6 +75,7 @@ export function OrgTabs({
             events={events}
             address={address}
             location={location}
+            locations={locations}
             googleMapsUrl={googleMapsUrl}
             coordinates={coordinates}
             officeHours={officeHours}

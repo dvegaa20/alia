@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { trackSocialLead } from '@/lib/analytics'
 import { getCauseTypeConfig } from '@/lib/constants'
-import { isOptimizableImageSrc } from '@/lib/image'
+import { isOptimizableImageSrc, normalizeImageUrl } from '@/lib/image'
 import { cn } from '@/lib/utils'
 import type { OrganizationCardProps } from '@/types'
 
@@ -23,6 +23,7 @@ export function OrganizationCard({
   description,
   categories = [],
   location,
+  extraLocationsCount = 0,
   coverImage,
   logoImage,
   verified = false,
@@ -50,7 +51,7 @@ export function OrganizationCard({
         {/* Cover Image */}
         <div className="h-40 overflow-hidden relative bg-[#EAE1CD]">
           <Image
-            src={coverImage || '/images/landscape3.jpg'}
+            src={normalizeImageUrl(coverImage || '/images/landscape3.jpg')}
             alt={`${name} cover`}
             fill
             unoptimized={!isOptimizableImageSrc(coverImage || '/images/landscape3.jpg')}
@@ -66,7 +67,7 @@ export function OrganizationCard({
           <div className="absolute -top-7 left-6 size-14 rounded-2xl bg-[#FAF7F0] border border-[#DFD5C0] flex items-center justify-center p-1.5 overflow-hidden">
             {logoImage ? (
               <Image
-                src={logoImage}
+                src={normalizeImageUrl(logoImage)}
                 alt={`${name} logo`}
                 width={44}
                 height={44}
@@ -138,6 +139,11 @@ export function OrganizationCard({
           <div className="mt-auto flex items-center gap-1.5 text-xs text-[#0C354C]/60">
             <MapPin className="size-3.5 shrink-0 text-[#16587B]" strokeWidth={1.5} />
             <span className="truncate">{location}</span>
+            {extraLocationsCount > 0 && (
+              <span className="shrink-0 rounded-full border border-[#DFD5C0] bg-[#EAE1CD]/80 px-2 py-0.5 font-mono text-[10px] font-medium text-[#16587B] tabular-nums">
+                +{extraLocationsCount} {extraLocationsCount === 1 ? 'ubicación' : 'ubicaciones'}
+              </span>
+            )}
           </div>
         </CardContent>
 

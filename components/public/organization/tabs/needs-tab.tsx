@@ -22,6 +22,11 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Prose } from '@/components/ui/prose'
 import { trackSocialLead } from '@/lib/analytics'
+import {
+  buildWhatsAppUrl,
+  getDonationWhatsAppMessage,
+  getVolunteeringWhatsAppMessage,
+} from '@/lib/whatsapp'
 import { cn } from '@/lib/utils'
 
 import type { NeedsTabProps, NeedItem } from '@/types'
@@ -165,14 +170,19 @@ export function NeedsTab({
   )
   const permanentNeeds = activeNeeds.filter((n) => n.urgency === 'baja')
 
-  const cleanActivities = volunteering?.activities?.filter(Boolean) || []
-  const hasVolunteering =
-    Boolean(volunteering?.description?.trim()) ||
-    Boolean(volunteering?.ageRequirement?.trim()) ||
-    cleanActivities.length > 0
+  const volunteeringPrograms = Array.isArray(volunteering)
+    ? volunteering.filter(
+        (program) =>
+          Boolean(program.title?.trim()) ||
+          Boolean(program.description?.trim()) ||
+          Boolean(program.ageRequirement?.trim()) ||
+          (program.activities?.filter(Boolean).length ?? 0) > 0
+      )
+    : []
+  const hasVolunteering = volunteeringPrograms.length > 0
 
-  const cleanWhatsapp = whatsapp?.replace(/\D/g, '')
-  const hasDonationInfo = Boolean(howToDonate || isDonatariaAutorizada || cleanWhatsapp)
+  const donationWhatsappUrl = buildWhatsAppUrl(whatsapp, getDonationWhatsAppMessage(orgName || ''))
+  const hasDonationInfo = Boolean(howToDonate || isDonatariaAutorizada || donationWhatsappUrl)
   const hasAnySupportContent = hasDonationInfo || activeNeeds.length > 0 || hasVolunteering
 
   if (!hasAnySupportContent) {
@@ -227,13 +237,13 @@ export function NeedsTab({
                     </Badge>
                   )}
 
-                  {cleanWhatsapp && (
+                  {donationWhatsappUrl && (
                     <Button
                       asChild
                       className="rounded-full bg-primary hover:bg-primary-hover text-primary-foreground px-5 py-2.5 h-auto text-sm font-medium gap-2"
                     >
                       <a
-                        href={`https://wa.me/${cleanWhatsapp}`}
+                        href={donationWhatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => trackSocialLead('click_whatsapp', orgName || '')}
@@ -330,72 +340,129 @@ export function NeedsTab({
       {/* Voluntariado */}
       {hasVolunteering && (
         <section className="space-y-6 pt-6 border-t border-border">
-          <div className="flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <Users className="size-5" strokeWidth={1.5} />
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div className="flex items-center gap-3">
+              <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <Users className="size-5" strokeWidth={1.5} />
+              </div>
+              <div>
+                <h3 className="font-sans text-2xl font-semibold text-foreground">Voluntariado</h3>
+                <p className="font-sans text-sm text-foreground-secondary">
+                  Conoce cómo puedes involucrarte directamente y donar tu tiempo.
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-sans text-2xl font-semibold text-foreground">Voluntariado</h3>
-              <p className="font-sans text-sm text-foreground-secondary">
-                Conoce cómo puedes involucrarte directamente y donar tu tiempo.
-              </p>
-            </div>
+            {volunteeringPrograms.length > 1 && (
+              <Badge
+                variant="outline"
+                className="rounded-full border-primary/20 bg-primary/10 text-primary font-mono text-xs font-medium tabular-nums px-3 py-1 h-auto"
+              >
+                {volunteeringPrograms.length} programas
+              </Badge>
+            )}
           </div>
 
-          <Card className="rounded-2xl border border-border bg-surface py-0 overflow-hidden">
-            <CardContent className="p-6 md:p-8 space-y-6">
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
-                {volunteering?.description && (
-                  <div className="space-y-2 flex-1">
-                    <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-foreground-muted">
-                      ¿De qué trata?
-                    </p>
-                    <Prose content={volunteering.description} size="sm" />
-                  </div>
-                )}
+          <div className="space-y-5">
+            {volunteeringPrograms.map((program, programIdx) => {
+              const cleanActivities = program.activities?.filter(Boolean) || []
+              const programWhatsappUrl = buildWhatsAppUrl(
+                whatsapp,
+                getVolunteeringWhatsAppMessage(orgName || '', program.title)
+              )
 
-                {volunteering?.ageRequirement && (
-                  <div className="bg-background border border-border rounded-2xl p-4 md:w-64 shrink-0 flex items-start gap-3">
-                    <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
-                      <UserCheck className="size-4" strokeWidth={1.5} />
-                    </div>
-                    <div>
-                      <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-foreground-muted">
-                        ¿Quién puede ayudar?
-                      </p>
-                      <p className="font-sans text-sm font-semibold text-foreground mt-1">
-                        {volunteering.ageRequirement}
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
+              return (
+                <Card
+                  key={program.id || programIdx}
+                  className="rounded-2xl border border-border bg-surface py-0 overflow-hidden"
+                >
+                  <CardContent className="p-6 md:p-8 space-y-6">
+                    {(program.title || programWhatsappUrl) && (
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        {program.title ? (
+                          <h4 className="font-sans text-xl font-semibold text-foreground">
+                            {program.title}
+                          </h4>
+                        ) : (
+                          <div />
+                        )}
 
-              {cleanActivities.length > 0 && (
-                <div className="pt-5 border-t border-border space-y-3">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-foreground-muted">
-                    Actividades en las que puedes apoyar
-                  </p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {cleanActivities.map((activity, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-start gap-2.5 bg-[#F5EEDD]/80 rounded-xl p-3 border border-[#DFD5C0]"
-                      >
-                        <CheckCircle2
-                          className="size-4 text-primary shrink-0 mt-0.5"
-                          strokeWidth={1.5}
-                        />
-                        <span className="font-sans text-sm font-medium text-foreground">
-                          {activity}
-                        </span>
+                        {programWhatsappUrl && (
+                          <Button
+                            asChild
+                            size="sm"
+                            className="rounded-full bg-verified-emerald hover:bg-verified-emerald/90 text-white px-4 py-2 h-auto text-xs sm:text-sm font-medium gap-2 self-start sm:self-auto shrink-0"
+                          >
+                            <a
+                              href={programWhatsappUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => trackSocialLead('click_whatsapp', orgName || '')}
+                            >
+                              <MessageCircle className="size-4" strokeWidth={1.75} />
+                              Postularme por WhatsApp
+                            </a>
+                          </Button>
+                        )}
                       </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                    )}
+
+                    {(program.description || program.ageRequirement) && (
+                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                        {program.description && (
+                          <div className="space-y-2 flex-1">
+                            <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-foreground-muted">
+                              ¿De qué trata?
+                            </p>
+                            <Prose content={program.description} size="sm" />
+                          </div>
+                        )}
+
+                        {program.ageRequirement && (
+                          <div className="bg-background border border-border rounded-2xl p-4 md:w-64 shrink-0 flex items-start gap-3">
+                            <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                              <UserCheck className="size-4" strokeWidth={1.5} />
+                            </div>
+                            <div>
+                              <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-foreground-muted">
+                                ¿Quién puede ayudar?
+                              </p>
+                              <p className="font-sans text-sm font-semibold text-foreground mt-1">
+                                {program.ageRequirement}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {cleanActivities.length > 0 && (
+                      <div className="pt-5 border-t border-border space-y-3">
+                        <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-foreground-muted">
+                          Actividades en las que puedes apoyar
+                        </p>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {cleanActivities.map((activity, idx) => (
+                            <div
+                              key={idx}
+                              className="flex items-start gap-2.5 bg-[#F5EEDD]/80 rounded-xl p-3 border border-[#DFD5C0]"
+                            >
+                              <CheckCircle2
+                                className="size-4 text-primary shrink-0 mt-0.5"
+                                strokeWidth={1.5}
+                              />
+                              <span className="font-sans text-sm font-medium text-foreground">
+                                {activity}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )
+            })}
+          </div>
         </section>
       )}
     </div>

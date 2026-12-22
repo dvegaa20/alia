@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache'
 import prisma from '@/lib/prisma'
+import { normalizeVolunteering } from '@/lib/schemas'
 import { CauseType, OrganizationStatus } from '@/prisma/generated/client'
 
 export interface CategoryCoverage {
@@ -52,11 +53,6 @@ interface RawNeedItem {
   urgency?: unknown
 }
 
-interface RawVolunteering {
-  description?: unknown
-  activities?: unknown
-}
-
 interface RawTestimony {
   quote?: unknown
   author?: unknown
@@ -74,16 +70,8 @@ function countActiveNeedsForOrg(needs: unknown, volunteering: unknown): number {
     }
   }
 
-  if (volunteering && typeof volunteering === 'object' && !Array.isArray(volunteering)) {
-    const vol = volunteering as RawVolunteering
-    const hasDesc = typeof vol.description === 'string' && vol.description.trim().length > 0
-    const hasActivities =
-      Array.isArray(vol.activities) &&
-      vol.activities.some((a) => typeof a === 'string' && a.trim().length > 0)
-    if (hasDesc || hasActivities) {
-      count += 1
-    }
-  }
+  const programs = normalizeVolunteering(volunteering)
+  count += programs.length
 
   return count
 }
@@ -197,7 +185,7 @@ async function fetchHomeSpotlight(limit: number): Promise<HomeSpotlight> {
   const orgs = await prisma.organization.findMany({
     where: { status: OrganizationStatus.PUBLISHED },
     include: {
-      location: true,
+      locations: { orderBy: { createdAt: 'asc' } },
       categories: true,
     },
     orderBy: { updatedAt: 'desc' },
@@ -206,7 +194,10 @@ async function fetchHomeSpotlight(limit: number): Promise<HomeSpotlight> {
 
   const mapped = orgs.map((org) => {
     const urgentList = extractUrgentNeeds(org.needs)
-    const location = org.location ? `${org.location.city}, ${org.location.state}` : 'México'
+    const primaryLocation = org.locations[0]
+    const location = primaryLocation
+      ? `${primaryLocation.city}, ${primaryLocation.state}`
+      : 'México'
     const categories = org.categories.map((c) => c.name)
 
     return {

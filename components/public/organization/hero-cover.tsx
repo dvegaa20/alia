@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import Image from 'next/image'
 import { CalendarClock } from 'lucide-react'
 import { TEMPORARY_CAUSE_DEFAULT_NOTE } from '@/lib/constants'
-import { isOptimizableImageSrc } from '@/lib/image'
+import { isOptimizableImageSrc, normalizeImageUrl } from '@/lib/image'
 
 interface HeroCoverProps {
   coverImageUrl: string
@@ -53,7 +53,7 @@ export function HeroCover({
         className="h-64 sm:h-80 md:h-[400px] w-full rounded-2xl overflow-hidden relative border border-border bg-surface-subtle"
       >
         <Image
-          src={coverImageUrl || '/images/landscape3.jpg'}
+          src={normalizeImageUrl(coverImageUrl || '/images/landscape3.jpg')}
           alt={`${name} portada`}
           fill
           priority
@@ -74,7 +74,7 @@ export function HeroCover({
         <div className="size-24 md:size-28 rounded-2xl bg-surface p-2 overflow-hidden border-4 border-background ring-1 ring-border flex items-center justify-center">
           {logoUrl ? (
             <Image
-              src={logoUrl}
+              src={normalizeImageUrl(logoUrl)}
               alt={`${name} logo`}
               width={112}
               height={112}

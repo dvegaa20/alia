@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
-import { MapPin, Clock, Navigation, User, Calendar, Sparkles } from 'lucide-react'
+import { MapPin, Clock, Navigation, User, Calendar, Sparkles, ExternalLink } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { Prose } from '@/components/ui/prose'
@@ -13,12 +13,13 @@ import {
   MarkerPopup,
   MapControls,
   MapRoute,
+  useMap,
 } from '@/components/ui/map'
-import { isOptimizableImageSrc } from '@/lib/image'
+import { isOptimizableImageSrc, normalizeImageUrl } from '@/lib/image'
 import { trackSocialLead } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 
-import type { EventsLocationTabProps } from '@/types'
+import type { EventsLocationTabProps, OrgLocationItem } from '@/types'
 
 const DAY_LABELS: Record<string, string> = {
   monday: 'Lunes',
@@ -35,6 +36,7 @@ export function EventsLocationTab({
   events,
   address,
   location,
+  locations = [],
   googleMapsUrl,
   coordinates,
   officeHours,
@@ -47,6 +49,41 @@ export function EventsLocationTab({
   const hasOpenOfficeHours = Boolean(
     officeHours && Object.values(officeHours).some((day) => day !== null && day.open && day.close)
   )
+
+  const resolvedLocations: OrgLocationItem[] =
+    locations.length > 0
+      ? locations
+      : location ||
+          address ||
+          googleMapsUrl ||
+          (coordinates?.lat != null && coordinates?.lng != null)
+        ? [
+            {
+              id: 'primary',
+              label: null,
+              address: address || null,
+              city: location || 'México',
+              state: '',
+              googleMapsUrl: googleMapsUrl || null,
+              latitude: coordinates?.lat ?? null,
+              longitude: coordinates?.lng ?? null,
+            },
+          ]
+        : []
+
+  const geoLocations = resolvedLocations.filter(
+    (loc): loc is OrgLocationItem & { latitude: number; longitude: number } =>
+      loc.latitude != null && loc.longitude != null
+  )
+
+  const primaryLoc = resolvedLocations[0]
+  const headerSubtitle =
+    resolvedLocations.length > 1
+      ? `${resolvedLocations.length} ubicaciones registradas`
+      : primaryLoc
+        ? primaryLoc.address ||
+          (primaryLoc.state ? `${primaryLoc.city}, ${primaryLoc.state}` : primaryLoc.city)
+        : 'Presencia en México'
 
   return (
     <div className="py-2 space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-400">
@@ -85,7 +122,7 @@ export function EventsLocationTab({
                         {ev.imageUrl && (
                           <div className="relative h-44 w-full overflow-hidden">
                             <Image
-                              src={ev.imageUrl}
+                              src={normalizeImageUrl(ev.imageUrl)}
                               alt={ev.title}
                               fill
                               unoptimized={!isOptimizableImageSrc(ev.imageUrl)}
@@ -134,7 +171,7 @@ export function EventsLocationTab({
                         {ev.imageUrl && (
                           <div className="relative h-44 w-full overflow-hidden">
                             <Image
-                              src={ev.imageUrl}
+                              src={normalizeImageUrl(ev.imageUrl)}
                               alt={ev.title}
                               fill
                               unoptimized={!isOptimizableImageSrc(ev.imageUrl)}
@@ -183,10 +220,10 @@ export function EventsLocationTab({
             <MapPin className="size-5" strokeWidth={1.5} />
           </div>
           <div>
-            <h2 className="font-sans text-2xl font-semibold text-foreground">Ubicación</h2>
-            <p className="font-sans text-sm text-foreground-secondary">
-              {address || location || 'Presencia en México'}
-            </p>
+            <h2 className="font-sans text-2xl font-semibold text-foreground">
+              {resolvedLocations.length > 1 ? 'Ubicaciones' : 'Ubicación'}
+            </h2>
+            <p className="font-sans text-sm text-foreground-secondary">{headerSubtitle}</p>
           </div>
         </div>
 
@@ -196,26 +233,82 @@ export function EventsLocationTab({
             hasOpenOfficeHours && 'lg:grid-cols-12'
           )}
         >
-          <div className={cn(hasOpenOfficeHours && 'lg:col-span-7')}>
-            {coordinates?.lat != null && coordinates?.lng != null ? (
-              <InteractiveMapCard
-                orgName={orgName}
-                location={location || undefined}
-                coordinates={{ lat: coordinates.lat, lng: coordinates.lng }}
-                googleMapsUrl={googleMapsUrl}
-              />
-            ) : googleMapsUrl ? (
+          <div className={cn('space-y-4', hasOpenOfficeHours && 'lg:col-span-7')}>
+            {geoLocations.length > 0 ? (
+              <InteractiveMapCard orgName={orgName} locations={geoLocations} />
+            ) : primaryLoc?.googleMapsUrl ? (
               <a
-                href={googleMapsUrl}
+                href={primaryLoc.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackSocialLead('click_maps', orgName)}
                 className="block group/map"
               >
-                <MapCardInner location={address || location || undefined} hasLink />
+                <MapCardInner
+                  location={
+                    primaryLoc.address ||
+                    (primaryLoc.state ? `${primaryLoc.city}, ${primaryLoc.state}` : primaryLoc.city)
+                  }
+                  hasLink
+                />
               </a>
             ) : (
               <MapCardInner location={address || location || undefined} />
+            )}
+
+            {/* List of all registered locations */}
+            {resolvedLocations.length > 0 && (
+              <div
+                className={cn(
+                  'grid grid-cols-1 gap-3',
+                  resolvedLocations.length > 1 && 'sm:grid-cols-2'
+                )}
+              >
+                {resolvedLocations.map((loc, idx) => {
+                  const cityState = loc.state ? `${loc.city}, ${loc.state}` : loc.city
+                  return (
+                    <Card
+                      key={loc.id || idx}
+                      className="rounded-2xl border border-border bg-surface py-0"
+                    >
+                      <CardContent className="p-4 space-y-1.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <MapPin className="size-3.5 text-primary shrink-0" strokeWidth={1.5} />
+                            <span className="font-sans text-xs font-semibold uppercase tracking-[0.04em] text-primary truncate">
+                              {loc.label?.trim() ||
+                                (resolvedLocations.length > 1
+                                  ? `Ubicación ${idx + 1}`
+                                  : 'Sede principal')}
+                            </span>
+                          </div>
+                          {loc.googleMapsUrl && (
+                            <a
+                              href={loc.googleMapsUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => trackSocialLead('click_maps', orgName)}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline shrink-0"
+                            >
+                              <span>Maps</span>
+                              <ExternalLink className="size-3" strokeWidth={1.5} />
+                            </a>
+                          )}
+                        </div>
+
+                        {loc.address && (
+                          <p className="font-sans text-sm font-medium text-foreground leading-snug">
+                            {loc.address}
+                          </p>
+                        )}
+                        {cityState && (
+                          <p className="font-sans text-xs text-foreground-muted">{cityState}</p>
+                        )}
+                      </CardContent>
+                    </Card>
+                  )
+                })}
+              </div>
             )}
           </div>
 
@@ -289,26 +382,76 @@ function MapCardInner({ location, hasLink }: { location?: string; hasLink?: bool
   )
 }
 
-function InteractiveMapCard({
-  orgName,
-  location,
-  coordinates,
-  googleMapsUrl,
+type GeoLocation = OrgLocationItem & { latitude: number; longitude: number }
+
+function ProfileMapViewportController({
+  locations,
+  activeIndex,
 }: {
-  orgName: string
-  location?: string
-  coordinates: { lat: number; lng: number }
-  googleMapsUrl?: string | null
+  locations: GeoLocation[]
+  activeIndex: number | null
 }) {
+  const { map, isLoaded } = useMap()
+
+  useEffect(() => {
+    if (!map || !isLoaded || locations.length === 0) return
+
+    if (activeIndex !== null && locations[activeIndex]) {
+      const target = locations[activeIndex]
+      map.flyTo({
+        center: [target.longitude, target.latitude],
+        zoom: 14,
+        duration: 750,
+      })
+      return
+    }
+
+    if (locations.length === 1) {
+      map.flyTo({
+        center: [locations[0].longitude, locations[0].latitude],
+        zoom: 14,
+        duration: 750,
+      })
+      return
+    }
+
+    let minLng = Infinity
+    let minLat = Infinity
+    let maxLng = -Infinity
+    let maxLat = -Infinity
+
+    for (const loc of locations) {
+      if (loc.longitude < minLng) minLng = loc.longitude
+      if (loc.latitude < minLat) minLat = loc.latitude
+      if (loc.longitude > maxLng) maxLng = loc.longitude
+      if (loc.latitude > maxLat) maxLat = loc.latitude
+    }
+
+    map.fitBounds(
+      [
+        [minLng, minLat],
+        [maxLng, maxLat],
+      ],
+      { padding: { top: 56, bottom: 56, left: 56, right: 56 }, maxZoom: 14, duration: 750 }
+    )
+  }, [map, isLoaded, locations, activeIndex])
+
+  return null
+}
+
+function InteractiveMapCard({ orgName, locations }: { orgName: string; locations: GeoLocation[] }) {
+  const [activeIndex, setActiveIndex] = useState<number | null>(locations.length > 1 ? null : 0)
   const [userLocation, setUserLocation] = useState<{ longitude: number; latitude: number } | null>(
     null
   )
   const [routeCoords, setRouteCoords] = useState<[number, number][] | null>(null)
 
-  const fetchRoute = async (userLon: number, userLat: number) => {
+  const focusedLoc = locations[activeIndex ?? 0] ?? locations[0]
+
+  const fetchRoute = async (userLon: number, userLat: number, target: GeoLocation) => {
     try {
       const res = await fetch(
-        `https://router.project-osrm.org/route/v1/driving/${userLon},${userLat};${coordinates.lng},${coordinates.lat}?geometries=geojson`
+        `https://router.project-osrm.org/route/v1/driving/${userLon},${userLat};${target.longitude},${target.latitude}?geometries=geojson`
       )
       const data = await res.json()
       if (data.routes && data.routes[0]) {
@@ -321,40 +464,122 @@ function InteractiveMapCard({
 
   const handleLocate = (coords: { longitude: number; latitude: number }) => {
     setUserLocation(coords)
-    fetchRoute(coords.longitude, coords.latitude)
+    if (focusedLoc) {
+      fetchRoute(coords.longitude, coords.latitude, focusedLoc)
+    }
   }
 
+  const badgeText =
+    activeIndex === null && locations.length > 1
+      ? `${locations.length} ubicaciones en el mapa`
+      : focusedLoc.label?.trim() ||
+        (focusedLoc.state ? `${focusedLoc.city}, ${focusedLoc.state}` : focusedLoc.city)
+
   return (
-    <Card className="rounded-2xl p-2 border border-border bg-surface">
+    <Card className="rounded-2xl p-2 border border-border bg-surface space-y-2">
+      {locations.length > 1 && (
+        <div className="flex flex-wrap items-center gap-1.5 px-1 pt-1">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveIndex(null)
+              setRouteCoords(null)
+            }}
+            className={cn(
+              'rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer border',
+              activeIndex === null
+                ? 'bg-[#16587B] text-white border-[#16587B]'
+                : 'bg-[#FAF7F0] text-[#0C354C]/80 border-[#DFD5C0] hover:border-[#84B3CE]'
+            )}
+          >
+            Ver todas ({locations.length})
+          </button>
+          {locations.map((loc, idx) => {
+            const pillLabel =
+              loc.label?.trim() || (loc.city ? `${loc.city}` : `Ubicación ${idx + 1}`)
+            return (
+              <button
+                key={loc.id || idx}
+                type="button"
+                onClick={() => {
+                  setActiveIndex(idx)
+                  if (userLocation) {
+                    fetchRoute(userLocation.longitude, userLocation.latitude, loc)
+                  }
+                }}
+                className={cn(
+                  'rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer border',
+                  activeIndex === idx
+                    ? 'bg-[#16587B] text-white border-[#16587B]'
+                    : 'bg-[#FAF7F0] text-[#0C354C]/80 border-[#DFD5C0] hover:border-[#84B3CE]'
+                )}
+              >
+                {pillLabel}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
       <div className="relative w-full h-[300px] rounded-xl overflow-hidden border border-border bg-surface-subtle group">
         <Map
           viewport={{
-            center: [coordinates.lng, coordinates.lat],
+            center: [focusedLoc.longitude, focusedLoc.latitude],
             zoom: 14,
           }}
           className="h-full w-full"
         >
-          <MapMarker longitude={coordinates.lng} latitude={coordinates.lat} offset={[0, -12]}>
-            <MarkerContent>
-              <div className="size-7 bg-[#16587B] rounded-full flex items-center justify-center border-[3px] border-[#FAF7F0] relative z-10 transition-transform group-hover:scale-110 cursor-pointer">
-                <div className="size-2 bg-[#FAF7F0] rounded-full" />
-              </div>
-            </MarkerContent>
-            <MarkerPopup className="text-sm font-medium w-48 text-center p-3 rounded-2xl border border-border bg-surface text-foreground">
-              <p className="font-sans font-medium">{location || orgName}</p>
-              {googleMapsUrl && (
-                <a
-                  href={googleMapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackSocialLead('click_maps', orgName)}
-                  className="block text-primary mt-1.5 text-[11px] font-medium uppercase tracking-[0.04em] hover:underline"
-                >
-                  Ver indicaciones →
-                </a>
-              )}
-            </MarkerPopup>
-          </MapMarker>
+          <ProfileMapViewportController locations={locations} activeIndex={activeIndex} />
+
+          {locations.map((loc, idx) => {
+            const isSelected = activeIndex === idx
+            const displayTitle =
+              loc.label?.trim() ||
+              loc.address ||
+              (loc.state ? `${loc.city}, ${loc.state}` : loc.city) ||
+              orgName
+            const cityState = loc.state ? `${loc.city}, ${loc.state}` : loc.city
+            return (
+              <MapMarker
+                key={loc.id || idx}
+                longitude={loc.longitude}
+                latitude={loc.latitude}
+                offset={[0, -12]}
+                onClick={() => setActiveIndex(idx)}
+              >
+                <MarkerContent>
+                  <div
+                    className={cn(
+                      'size-7 rounded-full flex items-center justify-center border-[3px] border-[#FAF7F0] relative z-10 transition-transform hover:scale-110 cursor-pointer',
+                      isSelected ? 'bg-[#0C354C] scale-110' : 'bg-[#16587B]'
+                    )}
+                  >
+                    <div className="size-2 bg-[#FAF7F0] rounded-full" />
+                  </div>
+                </MarkerContent>
+                <MarkerPopup className="text-sm font-medium w-52 text-center p-3 rounded-2xl border border-border bg-surface text-foreground">
+                  <p className="font-sans font-semibold text-foreground">{displayTitle}</p>
+                  {loc.address && loc.label && (
+                    <p className="text-xs text-foreground-secondary mt-0.5">{loc.address}</p>
+                  )}
+                  {cityState && (
+                    <p className="text-[11px] text-foreground-muted mt-0.5">{cityState}</p>
+                  )}
+                  {loc.googleMapsUrl && (
+                    <a
+                      href={loc.googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackSocialLead('click_maps', orgName)}
+                      className="block text-primary mt-1.5 text-[11px] font-medium uppercase tracking-[0.04em] hover:underline"
+                    >
+                      Ver indicaciones →
+                    </a>
+                  )}
+                </MarkerPopup>
+              </MapMarker>
+            )
+          })}
 
           {userLocation && (
             <MapMarker
@@ -390,7 +615,7 @@ function InteractiveMapCard({
           <div className="bg-surface/95 backdrop-blur-md border border-border rounded-full py-1.5 px-3 flex items-center">
             <Navigation className="size-3 text-primary mr-1.5 shrink-0" strokeWidth={1.5} />
             <span className="text-xs font-medium text-foreground truncate select-none">
-              {location || 'México'}
+              {badgeText}
             </span>
           </div>
         </div>
