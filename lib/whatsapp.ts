@@ -28,12 +28,12 @@ export function buildWhatsAppUrl(phone?: string | null, message?: string): strin
 
 export function getGeneralWhatsAppMessage(orgName: string): string {
   const cleanName = orgName.trim() || 'su organización'
-  return `Hola, vi a ${cleanName} en Alia y me gustaría pedir más información sobre cómo puedo apoyar.`
+  return `Hola, vi a "${cleanName}" en Alia y me gustaría pedir más información sobre cómo puedo apoyar.`
 }
 
 export function getDonationWhatsAppMessage(orgName: string): string {
   const cleanName = orgName.trim() || 'su organización'
-  return `Hola, vi a ${cleanName} en Alia y me gustaría pedir más información sobre cómo realizar una donación.`
+  return `Hola, vi a "${cleanName}" en Alia y me gustaría pedir más información sobre cómo realizar una donación.`
 }
 
 export function getVolunteeringWhatsAppMessage(
@@ -42,5 +42,5 @@ export function getVolunteeringWhatsAppMessage(
 ): string {
   const cleanName = orgName.trim() || 'su organización'
   const cleanTitle = programTitle?.trim()
-  return `Hola, vi a ${cleanName} en Alia y me gustaría pedir más información sobre su voluntariado${cleanTitle ? ` (${cleanTitle})` : ''}.`
+  return `Hola, vi a "${cleanName}" en Alia y me gustaría pedir más información sobre su voluntariado${cleanTitle ? ` (${cleanTitle})` : ''}.`
 }
