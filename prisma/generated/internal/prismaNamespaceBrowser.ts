@@ -92,6 +92,8 @@ export const OrganizationScalarFieldEnum = {
   phone: 'phone',
   donationLink: 'donationLink',
   causeType: 'causeType',
+  isTemporary: 'isTemporary',
+  temporaryNote: 'temporaryNote',
   address: 'address',
   whatsapp: 'whatsapp',
   isDonatariaAutorizada: 'isDonatariaAutorizada',

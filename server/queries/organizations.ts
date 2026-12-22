@@ -1,5 +1,5 @@
 import prisma from '@/lib/prisma'
-import { OrganizationStatus, Prisma } from '@/prisma/generated/client'
+import { CauseType, OrganizationStatus, Prisma } from '@/prisma/generated/client'
 import { verifyAdminSession } from '@/server/auth/require-admin'
 import type { MapPoint, SearchableOrg } from '@/types'
 
@@ -13,8 +13,9 @@ export interface PublicOrgFilters {
   city?: string
   verified?: boolean
   sort?: string
-  causeType?: 'ONG' | 'YOUTH_INITIATIVE'
+  causeType?: CauseType
   isDonatariaAutorizada?: boolean
+  isTemporary?: boolean
   createdAfter?: Date
 }
 
@@ -31,6 +32,7 @@ export function buildPublishedOrgsWhere(
     verified,
     causeType,
     isDonatariaAutorizada,
+    isTemporary,
     createdAfter,
   } = filters || {}
 
@@ -44,6 +46,10 @@ export function buildPublishedOrgsWhere(
 
   if (isDonatariaAutorizada !== undefined) {
     whereClause.isDonatariaAutorizada = isDonatariaAutorizada
+  }
+
+  if (isTemporary !== undefined) {
+    whereClause.isTemporary = isTemporary
   }
 
   if (!options?.omitCategory && categorySlug) {
@@ -204,7 +210,8 @@ export async function getSearchableOrgsQuery(): Promise<{
         categories: org.categories.map((c) => c.name),
         location: org.location ? `${org.location.city}, ${org.location.state}` : 'México',
         verified: org.verified,
-        causeType: org.causeType as 'ONG' | 'YOUTH_INITIATIVE',
+        causeType: org.causeType,
+        isTemporary: org.isTemporary,
         isDonatariaAutorizada: org.isDonatariaAutorizada,
       })),
     }
@@ -297,6 +304,7 @@ export async function getOrganizationByIdQuery(id: string) {
 export async function getAdminOrganizations(filters?: {
   query?: string
   status?: OrganizationStatus
+  causeType?: CauseType
   page?: number
   limit?: number
   sort?: string
@@ -310,7 +318,15 @@ export async function getAdminOrganizations(filters?: {
     }
   }
 
-  const { query, status, page = 1, limit = 10, sort = 'createdAt', order = 'desc' } = filters || {}
+  const {
+    query,
+    status,
+    causeType,
+    page = 1,
+    limit = 10,
+    sort = 'createdAt',
+    order = 'desc',
+  } = filters || {}
   const skip = (page - 1) * limit
 
   try {
@@ -318,6 +334,10 @@ export async function getAdminOrganizations(filters?: {
 
     if (status) {
       whereClause.status = status
+    }
+
+    if (causeType) {
+      whereClause.causeType = causeType
     }
 
     if (query) {

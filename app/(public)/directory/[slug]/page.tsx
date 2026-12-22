@@ -67,12 +67,14 @@ export default async function OrganizationProfilePage({ params }: PageProps) {
         coverImageUrl={org.coverImageUrl || '/images/landscape3.jpg'}
         logoUrl={org.logoUrl || ''}
         name={org.name}
+        isTemporary={org.isTemporary}
+        temporaryNote={org.temporaryNote}
       />
 
       <OrgHeader
         name={org.name}
         verified={org.verified}
-        causeType={org.causeType as 'ONG' | 'YOUTH_INITIATIVE'}
+        causeType={org.causeType}
         isDonatariaAutorizada={org.isDonatariaAutorizada}
         foundedYear={org.foundedYear}
         categories={org.categories || []}

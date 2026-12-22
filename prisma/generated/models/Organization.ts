@@ -50,6 +50,8 @@ export type OrganizationMinAggregateOutputType = {
   phone: string | null
   donationLink: string | null
   causeType: $Enums.CauseType | null
+  isTemporary: boolean | null
+  temporaryNote: string | null
   address: string | null
   whatsapp: string | null
   isDonatariaAutorizada: boolean | null
@@ -75,6 +77,8 @@ export type OrganizationMaxAggregateOutputType = {
   phone: string | null
   donationLink: string | null
   causeType: $Enums.CauseType | null
+  isTemporary: boolean | null
+  temporaryNote: string | null
   address: string | null
   whatsapp: string | null
   isDonatariaAutorizada: boolean | null
@@ -100,6 +104,8 @@ export type OrganizationCountAggregateOutputType = {
   phone: number
   donationLink: number
   causeType: number
+  isTemporary: number
+  temporaryNote: number
   address: number
   whatsapp: number
   isDonatariaAutorizada: number
@@ -141,6 +147,8 @@ export type OrganizationMinAggregateInputType = {
   phone?: true
   donationLink?: true
   causeType?: true
+  isTemporary?: true
+  temporaryNote?: true
   address?: true
   whatsapp?: true
   isDonatariaAutorizada?: true
@@ -166,6 +174,8 @@ export type OrganizationMaxAggregateInputType = {
   phone?: true
   donationLink?: true
   causeType?: true
+  isTemporary?: true
+  temporaryNote?: true
   address?: true
   whatsapp?: true
   isDonatariaAutorizada?: true
@@ -191,6 +201,8 @@ export type OrganizationCountAggregateInputType = {
   phone?: true
   donationLink?: true
   causeType?: true
+  isTemporary?: true
+  temporaryNote?: true
   address?: true
   whatsapp?: true
   isDonatariaAutorizada?: true
@@ -309,6 +321,8 @@ export type OrganizationGroupByOutputType = {
   phone: string | null
   donationLink: string | null
   causeType: $Enums.CauseType
+  isTemporary: boolean
+  temporaryNote: string | null
   address: string | null
   whatsapp: string | null
   isDonatariaAutorizada: boolean
@@ -363,6 +377,8 @@ export type OrganizationWhereInput = {
   phone?: Prisma.StringNullableFilter<"Organization"> | string | null
   donationLink?: Prisma.StringNullableFilter<"Organization"> | string | null
   causeType?: Prisma.EnumCauseTypeFilter<"Organization"> | $Enums.CauseType
+  isTemporary?: Prisma.BoolFilter<"Organization"> | boolean
+  temporaryNote?: Prisma.StringNullableFilter<"Organization"> | string | null
   address?: Prisma.StringNullableFilter<"Organization"> | string | null
   whatsapp?: Prisma.StringNullableFilter<"Organization"> | string | null
   isDonatariaAutorizada?: Prisma.BoolFilter<"Organization"> | boolean
@@ -397,6 +413,8 @@ export type OrganizationOrderByWithRelationInput = {
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   donationLink?: Prisma.SortOrderInput | Prisma.SortOrder
   causeType?: Prisma.SortOrder
+  isTemporary?: Prisma.SortOrder
+  temporaryNote?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   whatsapp?: Prisma.SortOrderInput | Prisma.SortOrder
   isDonatariaAutorizada?: Prisma.SortOrder
@@ -434,6 +452,8 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   phone?: Prisma.StringNullableFilter<"Organization"> | string | null
   donationLink?: Prisma.StringNullableFilter<"Organization"> | string | null
   causeType?: Prisma.EnumCauseTypeFilter<"Organization"> | $Enums.CauseType
+  isTemporary?: Prisma.BoolFilter<"Organization"> | boolean
+  temporaryNote?: Prisma.StringNullableFilter<"Organization"> | string | null
   address?: Prisma.StringNullableFilter<"Organization"> | string | null
   whatsapp?: Prisma.StringNullableFilter<"Organization"> | string | null
   isDonatariaAutorizada?: Prisma.BoolFilter<"Organization"> | boolean
@@ -468,6 +488,8 @@ export type OrganizationOrderByWithAggregationInput = {
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   donationLink?: Prisma.SortOrderInput | Prisma.SortOrder
   causeType?: Prisma.SortOrder
+  isTemporary?: Prisma.SortOrder
+  temporaryNote?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   whatsapp?: Prisma.SortOrderInput | Prisma.SortOrder
   isDonatariaAutorizada?: Prisma.SortOrder
@@ -507,6 +529,8 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   phone?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   donationLink?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   causeType?: Prisma.EnumCauseTypeWithAggregatesFilter<"Organization"> | $Enums.CauseType
+  isTemporary?: Prisma.BoolWithAggregatesFilter<"Organization"> | boolean
+  temporaryNote?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   address?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   whatsapp?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   isDonatariaAutorizada?: Prisma.BoolWithAggregatesFilter<"Organization"> | boolean
@@ -538,6 +562,8 @@ export type OrganizationCreateInput = {
   phone?: string | null
   donationLink?: string | null
   causeType?: $Enums.CauseType
+  isTemporary?: boolean
+  temporaryNote?: string | null
   address?: string | null
   whatsapp?: string | null
   isDonatariaAutorizada?: boolean
@@ -572,6 +598,8 @@ export type OrganizationUncheckedCreateInput = {
   phone?: string | null
   donationLink?: string | null
   causeType?: $Enums.CauseType
+  isTemporary?: boolean
+  temporaryNote?: string | null
   address?: string | null
   whatsapp?: string | null
   isDonatariaAutorizada?: boolean
@@ -606,6 +634,8 @@ export type OrganizationUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donationLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   causeType?: Prisma.EnumCauseTypeFieldUpdateOperationsInput | $Enums.CauseType
+  isTemporary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDonatariaAutorizada?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -640,6 +670,8 @@ export type OrganizationUncheckedUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donationLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   causeType?: Prisma.EnumCauseTypeFieldUpdateOperationsInput | $Enums.CauseType
+  isTemporary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDonatariaAutorizada?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -674,6 +706,8 @@ export type OrganizationCreateManyInput = {
   phone?: string | null
   donationLink?: string | null
   causeType?: $Enums.CauseType
+  isTemporary?: boolean
+  temporaryNote?: string | null
   address?: string | null
   whatsapp?: string | null
   isDonatariaAutorizada?: boolean
@@ -705,6 +739,8 @@ export type OrganizationUpdateManyMutationInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donationLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   causeType?: Prisma.EnumCauseTypeFieldUpdateOperationsInput | $Enums.CauseType
+  isTemporary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDonatariaAutorizada?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -736,6 +772,8 @@ export type OrganizationUncheckedUpdateManyInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donationLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   causeType?: Prisma.EnumCauseTypeFieldUpdateOperationsInput | $Enums.CauseType
+  isTemporary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDonatariaAutorizada?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -775,6 +813,8 @@ export type OrganizationCountOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   donationLink?: Prisma.SortOrder
   causeType?: Prisma.SortOrder
+  isTemporary?: Prisma.SortOrder
+  temporaryNote?: Prisma.SortOrder
   address?: Prisma.SortOrder
   whatsapp?: Prisma.SortOrder
   isDonatariaAutorizada?: Prisma.SortOrder
@@ -810,6 +850,8 @@ export type OrganizationMaxOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   donationLink?: Prisma.SortOrder
   causeType?: Prisma.SortOrder
+  isTemporary?: Prisma.SortOrder
+  temporaryNote?: Prisma.SortOrder
   address?: Prisma.SortOrder
   whatsapp?: Prisma.SortOrder
   isDonatariaAutorizada?: Prisma.SortOrder
@@ -835,6 +877,8 @@ export type OrganizationMinOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   donationLink?: Prisma.SortOrder
   causeType?: Prisma.SortOrder
+  isTemporary?: Prisma.SortOrder
+  temporaryNote?: Prisma.SortOrder
   address?: Prisma.SortOrder
   whatsapp?: Prisma.SortOrder
   isDonatariaAutorizada?: Prisma.SortOrder
@@ -986,6 +1030,8 @@ export type OrganizationCreateWithoutCategoriesInput = {
   phone?: string | null
   donationLink?: string | null
   causeType?: $Enums.CauseType
+  isTemporary?: boolean
+  temporaryNote?: string | null
   address?: string | null
   whatsapp?: string | null
   isDonatariaAutorizada?: boolean
@@ -1019,6 +1065,8 @@ export type OrganizationUncheckedCreateWithoutCategoriesInput = {
   phone?: string | null
   donationLink?: string | null
   causeType?: $Enums.CauseType
+  isTemporary?: boolean
+  temporaryNote?: string | null
   address?: string | null
   whatsapp?: string | null
   isDonatariaAutorizada?: boolean
@@ -1076,6 +1124,8 @@ export type OrganizationScalarWhereInput = {
   phone?: Prisma.StringNullableFilter<"Organization"> | string | null
   donationLink?: Prisma.StringNullableFilter<"Organization"> | string | null
   causeType?: Prisma.EnumCauseTypeFilter<"Organization"> | $Enums.CauseType
+  isTemporary?: Prisma.BoolFilter<"Organization"> | boolean
+  temporaryNote?: Prisma.StringNullableFilter<"Organization"> | string | null
   address?: Prisma.StringNullableFilter<"Organization"> | string | null
   whatsapp?: Prisma.StringNullableFilter<"Organization"> | string | null
   isDonatariaAutorizada?: Prisma.BoolFilter<"Organization"> | boolean
@@ -1107,6 +1157,8 @@ export type OrganizationCreateWithoutLocationInput = {
   phone?: string | null
   donationLink?: string | null
   causeType?: $Enums.CauseType
+  isTemporary?: boolean
+  temporaryNote?: string | null
   address?: string | null
   whatsapp?: string | null
   isDonatariaAutorizada?: boolean
@@ -1140,6 +1192,8 @@ export type OrganizationUncheckedCreateWithoutLocationInput = {
   phone?: string | null
   donationLink?: string | null
   causeType?: $Enums.CauseType
+  isTemporary?: boolean
+  temporaryNote?: string | null
   address?: string | null
   whatsapp?: string | null
   isDonatariaAutorizada?: boolean
@@ -1189,6 +1243,8 @@ export type OrganizationUpdateWithoutLocationInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donationLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   causeType?: Prisma.EnumCauseTypeFieldUpdateOperationsInput | $Enums.CauseType
+  isTemporary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDonatariaAutorizada?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1222,6 +1278,8 @@ export type OrganizationUncheckedUpdateWithoutLocationInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donationLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   causeType?: Prisma.EnumCauseTypeFieldUpdateOperationsInput | $Enums.CauseType
+  isTemporary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDonatariaAutorizada?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1255,6 +1313,8 @@ export type OrganizationCreateWithoutSocialLinksInput = {
   phone?: string | null
   donationLink?: string | null
   causeType?: $Enums.CauseType
+  isTemporary?: boolean
+  temporaryNote?: string | null
   address?: string | null
   whatsapp?: string | null
   isDonatariaAutorizada?: boolean
@@ -1288,6 +1348,8 @@ export type OrganizationUncheckedCreateWithoutSocialLinksInput = {
   phone?: string | null
   donationLink?: string | null
   causeType?: $Enums.CauseType
+  isTemporary?: boolean
+  temporaryNote?: string | null
   address?: string | null
   whatsapp?: string | null
   isDonatariaAutorizada?: boolean
@@ -1337,6 +1399,8 @@ export type OrganizationUpdateWithoutSocialLinksInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donationLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   causeType?: Prisma.EnumCauseTypeFieldUpdateOperationsInput | $Enums.CauseType
+  isTemporary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDonatariaAutorizada?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1370,6 +1434,8 @@ export type OrganizationUncheckedUpdateWithoutSocialLinksInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donationLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   causeType?: Prisma.EnumCauseTypeFieldUpdateOperationsInput | $Enums.CauseType
+  isTemporary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDonatariaAutorizada?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1403,6 +1469,8 @@ export type OrganizationUpdateWithoutCategoriesInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donationLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   causeType?: Prisma.EnumCauseTypeFieldUpdateOperationsInput | $Enums.CauseType
+  isTemporary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDonatariaAutorizada?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1436,6 +1504,8 @@ export type OrganizationUncheckedUpdateWithoutCategoriesInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donationLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   causeType?: Prisma.EnumCauseTypeFieldUpdateOperationsInput | $Enums.CauseType
+  isTemporary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDonatariaAutorizada?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1469,6 +1539,8 @@ export type OrganizationUncheckedUpdateManyWithoutCategoriesInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donationLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   causeType?: Prisma.EnumCauseTypeFieldUpdateOperationsInput | $Enums.CauseType
+  isTemporary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDonatariaAutorizada?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1540,6 +1612,8 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   phone?: boolean
   donationLink?: boolean
   causeType?: boolean
+  isTemporary?: boolean
+  temporaryNote?: boolean
   address?: boolean
   whatsapp?: boolean
   isDonatariaAutorizada?: boolean
@@ -1575,6 +1649,8 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   phone?: boolean
   donationLink?: boolean
   causeType?: boolean
+  isTemporary?: boolean
+  temporaryNote?: boolean
   address?: boolean
   whatsapp?: boolean
   isDonatariaAutorizada?: boolean
@@ -1606,6 +1682,8 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   phone?: boolean
   donationLink?: boolean
   causeType?: boolean
+  isTemporary?: boolean
+  temporaryNote?: boolean
   address?: boolean
   whatsapp?: boolean
   isDonatariaAutorizada?: boolean
@@ -1637,6 +1715,8 @@ export type OrganizationSelectScalar = {
   phone?: boolean
   donationLink?: boolean
   causeType?: boolean
+  isTemporary?: boolean
+  temporaryNote?: boolean
   address?: boolean
   whatsapp?: boolean
   isDonatariaAutorizada?: boolean
@@ -1652,7 +1732,7 @@ export type OrganizationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "shortDescription" | "fullDescription" | "logoUrl" | "coverImageUrl" | "status" | "featured" | "verified" | "website" | "email" | "phone" | "donationLink" | "causeType" | "address" | "whatsapp" | "isDonatariaAutorizada" | "howToDonate" | "volunteering" | "events" | "galleryImages" | "needs" | "impactTestimony" | "officeHours" | "foundedYear" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "name" | "shortDescription" | "fullDescription" | "logoUrl" | "coverImageUrl" | "status" | "featured" | "verified" | "website" | "email" | "phone" | "donationLink" | "causeType" | "isTemporary" | "temporaryNote" | "address" | "whatsapp" | "isDonatariaAutorizada" | "howToDonate" | "volunteering" | "events" | "galleryImages" | "needs" | "impactTestimony" | "officeHours" | "foundedYear" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   location?: boolean | Prisma.Organization$locationArgs<ExtArgs>
   socialLinks?: boolean | Prisma.Organization$socialLinksArgs<ExtArgs>
@@ -1685,6 +1765,8 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     phone: string | null
     donationLink: string | null
     causeType: $Enums.CauseType
+    isTemporary: boolean
+    temporaryNote: string | null
     address: string | null
     whatsapp: string | null
     isDonatariaAutorizada: boolean
@@ -2139,6 +2221,8 @@ export interface OrganizationFieldRefs {
   readonly phone: Prisma.FieldRef<"Organization", 'String'>
   readonly donationLink: Prisma.FieldRef<"Organization", 'String'>
   readonly causeType: Prisma.FieldRef<"Organization", 'CauseType'>
+  readonly isTemporary: Prisma.FieldRef<"Organization", 'Boolean'>
+  readonly temporaryNote: Prisma.FieldRef<"Organization", 'String'>
   readonly address: Prisma.FieldRef<"Organization", 'String'>
   readonly whatsapp: Prisma.FieldRef<"Organization", 'String'>
   readonly isDonatariaAutorizada: Prisma.FieldRef<"Organization", 'Boolean'>

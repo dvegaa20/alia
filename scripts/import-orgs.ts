@@ -3,7 +3,12 @@ import path from 'node:path'
 import { parseArgs } from 'node:util'
 import dotenv from 'dotenv'
 import { PrismaPg } from '@prisma/adapter-pg'
-import { OrganizationStatus, PrismaClient, SocialPlatform } from '../prisma/generated/client'
+import {
+  CauseType,
+  OrganizationStatus,
+  PrismaClient,
+  SocialPlatform,
+} from '../prisma/generated/client'
 import {
   hasOrganizationContact,
   httpUrlSchema,
@@ -34,6 +39,26 @@ interface NormalizedRecord {
 }
 
 const VALID_SOCIAL_PLATFORMS = new Set<string>(Object.values(SocialPlatform))
+const VALID_CAUSE_TYPES = new Set<string>(Object.values(CauseType))
+
+const CAUSE_TYPE_ALIASES: Record<string, CauseType> = {
+  ong: CauseType.ONG,
+  organizacion: CauseType.ONG,
+  youth_initiative: CauseType.YOUTH_INITIATIVE,
+  'iniciativa-joven': CauseType.YOUTH_INITIATIVE,
+  'iniciativa-joven-escolar': CauseType.YOUTH_INITIATIVE,
+  'iniciativa-escolar': CauseType.YOUTH_INITIATIVE,
+  initiative: CauseType.INITIATIVE,
+  iniciativa: CauseType.INITIATIVE,
+  cause: CauseType.CAUSE,
+  causa: CauseType.CAUSE,
+  campaign: CauseType.CAMPAIGN,
+  campana: CauseType.CAMPAIGN,
+  collection: CauseType.COLLECTION,
+  colecta: CauseType.COLLECTION,
+  foundation: CauseType.FOUNDATION,
+  fundacion: CauseType.FOUNDATION,
+}
 
 const SOCIAL_PLATFORM_ALIASES: Record<string, SocialPlatform> = {
   facebook: SocialPlatform.FACEBOOK,
@@ -183,6 +208,15 @@ function cleanSocialPlatform(value: unknown): SocialPlatform | null {
   return SOCIAL_PLATFORM_ALIASES[raw.toLowerCase()] ?? null
 }
 
+function cleanCauseType(value: unknown): string {
+  const raw = cleanText(value)
+  if (!raw) return CauseType.ONG
+  const upper = raw.toUpperCase()
+  if (VALID_CAUSE_TYPES.has(upper)) return upper
+  const alias = CAUSE_TYPE_ALIASES[toSlug(raw)]
+  return alias ?? upper
+}
+
 function formatCategoryName(slug: string): string {
   if (CATEGORY_LABELS[slug]) return CATEGORY_LABELS[slug]
   return slug
@@ -293,6 +327,9 @@ function validateRecord(
   const donataria = cleanBoolean(raw.isDonatariaAutorizada, 'isDonatariaAutorizada')
   if (donataria.error) errors.push(donataria.error)
 
+  const temporary = cleanBoolean(raw.isTemporary, 'isTemporary')
+  if (temporary.error) errors.push(temporary.error)
+
   const sourceUrl = cleanUrl(raw.sourceUrl)
   if (sourceUrl && !httpUrlSchema.safeParse(sourceUrl).success) {
     errors.push(`sourceUrl: URL inválida ("${sourceUrl}")`)
@@ -402,7 +439,9 @@ function validateRecord(
     email: cleanText(raw.email)?.toLowerCase() ?? '',
     phone: phone.value,
     donationLink: cleanUrl(raw.donationLink),
-    causeType: cleanText(raw.causeType)?.toUpperCase() ?? 'ONG',
+    causeType: cleanCauseType(raw.causeType),
+    isTemporary: temporary.value,
+    temporaryNote: cleanText(raw.temporaryNote) ?? '',
     address: cleanText(raw.address),
     whatsapp: whatsapp.value,
     isDonatariaAutorizada: donataria.value,
@@ -582,6 +621,7 @@ async function main() {
               coverImageUrl: true,
               donationLink: true,
               foundedYear: true,
+              temporaryNote: true,
               _count: { select: { socialLinks: true } },
             },
           })
@@ -671,6 +711,10 @@ async function main() {
                 verified: false,
                 featured: false,
                 causeType: validated.causeType,
+                isTemporary: validated.isTemporary,
+                temporaryNote: validated.isTemporary
+                  ? validated.temporaryNote || existing.temporaryNote
+                  : null,
                 isDonatariaAutorizada: validated.isDonatariaAutorizada,
                 email: effectiveEmail,
                 website: validated.website || existing.website,
@@ -741,6 +785,8 @@ async function main() {
                 phone: validated.phone ?? null,
                 donationLink: validated.donationLink || null,
                 causeType: validated.causeType,
+                isTemporary: validated.isTemporary,
+                temporaryNote: validated.isTemporary ? validated.temporaryNote || null : null,
                 address: validated.address ?? null,
                 whatsapp: validated.whatsapp ?? null,
                 isDonatariaAutorizada: validated.isDonatariaAutorizada,

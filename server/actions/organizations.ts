@@ -71,6 +71,8 @@ export async function upsertOrganization(data: OrgFormValues, id?: string) {
         ...orgData,
         featured: orgData.status === OrganizationStatus.PUBLISHED ? orgData.featured : false,
         email: orgData.email ?? '',
+        isTemporary: orgData.isTemporary ?? false,
+        temporaryNote: orgData.isTemporary ? orgData.temporaryNote?.trim() || null : null,
         impactTestimony: orgData.impactTestimony ?? undefined,
         officeHours: orgData.officeHours ?? undefined,
       }

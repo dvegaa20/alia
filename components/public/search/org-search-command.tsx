@@ -6,6 +6,7 @@ import { ArrowRight, BadgeCheck, Compass, Loader2, MapPin, Search, Sparkles } fr
 import { getSearchableOrgs } from '@/server/actions'
 import type { SearchableOrg } from '@/types'
 import { trackDirectorySearch, trackSocialLead } from '@/lib/analytics'
+import { getCauseTypeConfig } from '@/lib/constants'
 import { Button } from '@/components/ui/button'
 import {
   Command,
@@ -167,7 +168,7 @@ export function OrgSearchProvider({ children }: { children: React.ReactNode }) {
                     {ongList.map((org) => (
                       <CommandItem
                         key={org.slug}
-                        value={`${org.name} ${org.categories.join(' ')} ${org.location} ${org.shortDescription}`}
+                        value={`${org.name} ${getCauseTypeConfig(org.causeType).label} ${org.isTemporary ? 'temporal temporada' : ''} ${org.categories.join(' ')} ${org.location} ${org.shortDescription}`}
                         onSelect={() => handleSelectOrg(org)}
                         className="items-center py-2.5"
                       >
@@ -213,7 +214,7 @@ export function OrgSearchProvider({ children }: { children: React.ReactNode }) {
                       {youthList.map((org) => (
                         <CommandItem
                           key={org.slug}
-                          value={`${org.name} iniciativa joven ${org.categories.join(' ')} ${org.location} ${org.shortDescription}`}
+                          value={`${org.name} iniciativa joven escolar ${org.isTemporary ? 'temporal temporada' : ''} ${org.categories.join(' ')} ${org.location} ${org.shortDescription}`}
                           onSelect={() => handleSelectOrg(org)}
                           className="items-center py-2.5"
                         >

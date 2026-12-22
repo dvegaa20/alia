@@ -1,6 +1,6 @@
 import { unstable_cache } from 'next/cache'
 import prisma from '@/lib/prisma'
-import { OrganizationStatus } from '@/prisma/generated/client'
+import { CauseType, OrganizationStatus } from '@/prisma/generated/client'
 
 export interface CategoryCoverage {
   slug: string
@@ -25,7 +25,8 @@ export interface SpotlightOrg {
   coverImageUrl: string | null
   location: string
   categories: string[]
-  causeType: 'ONG' | 'YOUTH_INITIATIVE'
+  causeType: CauseType
+  isTemporary: boolean
   isDonatariaAutorizada: boolean
   urgentNeed: { title: string; category?: string } | null
   urgentCount: number
@@ -218,7 +219,8 @@ async function fetchHomeSpotlight(limit: number): Promise<HomeSpotlight> {
         coverImageUrl: org.coverImageUrl,
         location,
         categories: categories.length > 0 ? categories : ['Organización'],
-        causeType: org.causeType as 'ONG' | 'YOUTH_INITIATIVE',
+        causeType: org.causeType,
+        isTemporary: org.isTemporary,
         isDonatariaAutorizada: org.isDonatariaAutorizada,
         urgentNeed: urgentList[0] ?? null,
         urgentCount: urgentList.length,

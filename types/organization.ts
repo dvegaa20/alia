@@ -4,6 +4,7 @@ import type {
   Location,
   SocialLink,
   OrganizationStatus,
+  CauseType,
 } from '@/prisma/generated/client'
 
 // ============================================================================
@@ -75,6 +76,9 @@ export type OrgWithRelations = {
   whatsapp?: string | null
   status: OrganizationStatus
   featured: boolean
+  causeType: CauseType
+  isTemporary: boolean
+  temporaryNote: string | null
   location: { city: string; state: string } | null
   categories: { id: string; name: string; slug: string }[]
   _count?: { socialLinks: number }
@@ -92,7 +96,8 @@ export interface SearchableOrg {
   categories: string[]
   location: string
   verified: boolean
-  causeType: 'ONG' | 'YOUTH_INITIATIVE'
+  causeType: CauseType
+  isTemporary?: boolean
   isDonatariaAutorizada: boolean
 }
 
@@ -106,7 +111,9 @@ export interface OrganizationCardProps {
   coverImage: string
   logoImage?: string | null
   verified?: boolean
-  causeType?: 'ONG' | 'YOUTH_INITIATIVE'
+  causeType?: CauseType
+  isTemporary?: boolean
+  temporaryNote?: string | null
   isDonatariaAutorizada?: boolean
   hasUrgentNeeds?: boolean
 }

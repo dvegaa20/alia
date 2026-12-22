@@ -14,6 +14,7 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { CAUSE_TYPE_OPTIONS } from '@/lib/constants'
 import { MEXICO_STATES } from '@/lib/mexico-states'
 import { getAvailableCities } from '@/server/actions'
 import { OrgSearchTrigger } from '@/components/public/search/org-search-command'
@@ -56,10 +57,12 @@ export function SidebarFilters({
   searchQuery = '',
   categories = [],
   activeCategorySlug = '',
+  activeCauseType,
   activeState,
   activeCity,
   activeVerified,
   activeDonataria,
+  activeTemporary,
   totalResults = 0,
 }: SidebarFiltersProps) {
   const router = useRouter()
@@ -82,10 +85,12 @@ export function SidebarFilters({
   const activeFilterCount = [
     Boolean(searchQuery),
     Boolean(activeCategorySlug),
+    Boolean(activeCauseType),
     Boolean(activeState),
     Boolean(activeCity),
     activeVerified === true,
     activeDonataria === true,
+    activeTemporary === true,
   ].filter(Boolean).length
 
   const pushDirectoryParams = (mutate: (params: URLSearchParams) => void) => {
@@ -100,10 +105,12 @@ export function SidebarFilters({
     pushDirectoryParams((params) => {
       params.delete('q')
       params.delete('category')
+      params.delete('type')
       params.delete('state')
       params.delete('city')
       params.delete('verified')
       params.delete('donataria')
+      params.delete('temporary')
     })
     setIsMobileFiltersOpen(false)
   }
@@ -273,6 +280,42 @@ export function SidebarFilters({
 
       {/* Location & Status Switches */}
       <div className="border-t border-border pt-5 space-y-5">
+        {/* Tipo de causa */}
+        <div className="space-y-2">
+          <Label className="text-[11px] font-medium uppercase tracking-[0.04em] text-foreground-muted">
+            Tipo de causa
+          </Label>
+          <Select
+            value={activeCauseType || 'all'}
+            onValueChange={(value) => {
+              pushDirectoryParams((params) => {
+                if (value && value !== 'all') {
+                  params.set('type', value)
+                  if (value === 'YOUTH_INITIATIVE') {
+                    params.delete('tab')
+                  }
+                } else {
+                  params.delete('type')
+                }
+              })
+            }}
+          >
+            <SelectTrigger className="w-full h-10 bg-[#F5EEDD]/70 border border-[#DFD5C0] hover:border-[#84B3CE] rounded-xl text-sm font-sans text-[#0C354C]">
+              <SelectValue placeholder="Todos los tipos" />
+            </SelectTrigger>
+            <SelectContent position="popper" className="max-h-64" data-lenis-prevent>
+              <SelectGroup>
+                <SelectItem value="all">Todos los tipos</SelectItem>
+                {CAUSE_TYPE_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+
         {/* Estado */}
         <div className="space-y-2">
           <Label className="text-[11px] font-medium uppercase tracking-[0.04em] text-foreground-muted">
@@ -384,6 +427,29 @@ export function SidebarFilters({
                   params.set('donataria', 'true')
                 } else {
                   params.delete('donataria')
+                }
+              })
+            }}
+          />
+        </div>
+
+        {/* Temporary / Seasonal Toggle */}
+        <div className="flex items-center justify-between">
+          <Label
+            htmlFor={`${idPrefix}-temporary-toggle`}
+            className="font-sans text-sm font-medium text-foreground-secondary cursor-pointer"
+          >
+            Solo causas temporales
+          </Label>
+          <Switch
+            id={`${idPrefix}-temporary-toggle`}
+            checked={activeTemporary === true}
+            onCheckedChange={(checked) => {
+              pushDirectoryParams((params) => {
+                if (checked) {
+                  params.set('temporary', 'true')
+                } else {
+                  params.delete('temporary')
                 }
               })
             }}

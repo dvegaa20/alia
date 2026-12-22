@@ -1,3 +1,4 @@
+import type { CauseType } from '@/prisma/generated/enums'
 import type { OrganizationCardProps } from './organization'
 import type { CategoryData } from './category'
 
@@ -45,9 +46,11 @@ export interface SidebarFiltersProps {
   searchQuery?: string
   categories?: CategoryData[]
   activeCategorySlug?: string
+  activeCauseType?: CauseType
   activeState?: string
   activeCity?: string
   activeVerified?: boolean
   activeDonataria?: boolean
+  activeTemporary?: boolean
   totalResults?: number
 }

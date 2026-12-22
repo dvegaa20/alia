@@ -2,10 +2,11 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { MapPin, BadgeCheck, ArrowRight, Sparkles } from 'lucide-react'
+import { MapPin, BadgeCheck, ArrowRight, Sparkles, CalendarClock } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { trackSocialLead } from '@/lib/analytics'
+import { getCauseTypeConfig } from '@/lib/constants'
 import { isOptimizableImageSrc } from '@/lib/image'
 import { cn } from '@/lib/utils'
 import type { OrganizationCardProps } from '@/types'
@@ -26,11 +27,13 @@ export function OrganizationCard({
   logoImage,
   verified = false,
   causeType,
+  isTemporary = false,
   isDonatariaAutorizada = false,
   hasUrgentNeeds = false,
   surface = 'on-merino',
 }: ExtendedOrganizationCardProps) {
   const primaryCategory = categories[0] || 'Organización'
+  const causeCfg = causeType ? getCauseTypeConfig(causeType) : null
 
   return (
     <Link
@@ -84,10 +87,23 @@ export function OrganizationCard({
             </span>
 
             <div className="flex items-center gap-1.5 flex-wrap">
-              {causeType === 'YOUTH_INITIATIVE' && (
-                <Badge className="rounded-full bg-[#124866] text-[#84B3CE] border border-[#124866] px-2.5 py-0.5 h-auto  text-[10px] font-medium uppercase tracking-[0.05em] gap-1">
-                  <Sparkles className="size-2.5" strokeWidth={1.5} />
-                  Iniciativa Joven
+              {causeCfg && (
+                <Badge
+                  className={cn(
+                    'rounded-full px-2.5 py-0.5 h-auto text-[10px] font-medium uppercase tracking-[0.05em] gap-1',
+                    causeCfg.badgeClass
+                  )}
+                >
+                  {causeCfg.value === 'YOUTH_INITIATIVE' && (
+                    <Sparkles className="size-2.5" strokeWidth={1.5} />
+                  )}
+                  {causeCfg.label}
+                </Badge>
+              )}
+              {isTemporary && (
+                <Badge className="rounded-full bg-[#FAF7F0] text-[#9A3823] border border-[#C84B31]/30 px-2.5 py-0.5 h-auto text-[10px] font-medium uppercase tracking-[0.05em] gap-1">
+                  <CalendarClock className="size-2.5 text-[#C84B31]" strokeWidth={1.5} />
+                  De temporada
                 </Badge>
               )}
               {isDonatariaAutorizada && (

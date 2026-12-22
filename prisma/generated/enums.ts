@@ -29,7 +29,12 @@ export type SuggestionStatus = (typeof SuggestionStatus)[keyof typeof Suggestion
 
 export const CauseType = {
   ONG: 'ONG',
-  YOUTH_INITIATIVE: 'YOUTH_INITIATIVE'
+  YOUTH_INITIATIVE: 'YOUTH_INITIATIVE',
+  INITIATIVE: 'INITIATIVE',
+  CAUSE: 'CAUSE',
+  CAMPAIGN: 'CAMPAIGN',
+  COLLECTION: 'COLLECTION',
+  FOUNDATION: 'FOUNDATION'
 } as const
 
 export type CauseType = (typeof CauseType)[keyof typeof CauseType]

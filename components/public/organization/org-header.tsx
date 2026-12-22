@@ -8,11 +8,14 @@ import { Button } from '@/components/ui/button'
 import { ArrowLeft, BadgeCheck, Calendar, Heart, Share2, Sparkles } from 'lucide-react'
 import { trackDonationClick } from '@/server/actions'
 import { trackSocialLead } from '@/lib/analytics'
+import { getCauseTypeConfig } from '@/lib/constants'
+import { cn } from '@/lib/utils'
+import type { CauseType } from '@/prisma/generated/enums'
 
 interface OrgHeaderProps {
   name: string
   verified: boolean
-  causeType?: 'ONG' | 'YOUTH_INITIATIVE'
+  causeType?: CauseType
   isDonatariaAutorizada?: boolean
   foundedYear?: number | null
   categories: { id: string; name: string }[]
@@ -85,12 +88,23 @@ export function OrgHeader({
                 Desde {foundedYear}
               </Badge>
             )}
-            {causeType === 'YOUTH_INITIATIVE' && (
-              <Badge className="bg-[#124866] text-[#84B3CE] border border-[#124866] px-3 py-1 rounded-full text-[11px] font-medium uppercase tracking-[0.05em] h-auto gap-1.5">
-                <Sparkles className="size-3.5" strokeWidth={1.5} />
-                Iniciativa Joven
-              </Badge>
-            )}
+            {causeType &&
+              (() => {
+                const causeCfg = getCauseTypeConfig(causeType)
+                return (
+                  <Badge
+                    className={cn(
+                      'px-3 py-1 rounded-full text-[11px] font-medium uppercase tracking-[0.05em] h-auto gap-1.5',
+                      causeCfg.badgeClass
+                    )}
+                  >
+                    {causeCfg.value === 'YOUTH_INITIATIVE' && (
+                      <Sparkles className="size-3.5" strokeWidth={1.5} />
+                    )}
+                    {causeCfg.label}
+                  </Badge>
+                )
+              })()}
             {isDonatariaAutorizada && (
               <Badge className="bg-[#1E8E68]/12 text-[#1E8E68] border border-[#1E8E68]/25 px-3 py-1 rounded-full text-[11px] font-medium uppercase tracking-[0.05em] h-auto gap-1.5">
                 <BadgeCheck className="size-3.5" strokeWidth={1.5} />

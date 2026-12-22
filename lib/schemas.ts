@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { OrganizationStatus, SocialPlatform } from '@/prisma/generated/enums'
+import { CauseType, OrganizationStatus, SocialPlatform } from '@/prisma/generated/enums'
 import type {
   NeedItem,
   VolunteeringInfo,
@@ -134,7 +134,14 @@ export const orgFormSchema = z
     donationLink: optionalHttpUrlSchema,
 
     // Classification & donation details
-    causeType: z.enum(['ONG', 'YOUTH_INITIATIVE']).default('ONG'),
+    causeType: (
+      z.enum(Object.values(CauseType) as [string, ...string[]]) as z.ZodType<CauseType>
+    ).default('ONG'),
+    isTemporary: z.boolean().default(false),
+    temporaryNote: z.preprocess((val) => {
+      if (val === null || val === undefined) return ''
+      return typeof val === 'string' ? val.trim() : val
+    }, z.string().max(120, 'La vigencia o nota de temporada no puede exceder 120 caracteres').optional().default('')),
     address: z.string().optional(),
     whatsapp: z.string().optional(),
     isDonatariaAutorizada: z.boolean().default(false),

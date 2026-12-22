@@ -25,7 +25,12 @@ enum SuggestionStatus {
 
 enum CauseType {
   ONG // Organización consolidada del directorio oficial
-  YOUTH_INITIATIVE // Iniciativa joven, escolar o temporal que apenas empieza
+  YOUTH_INITIATIVE // Iniciativa joven / escolar
+  INITIATIVE // Iniciativa ciudadana o comunitaria
+  CAUSE // Causa social
+  CAMPAIGN // Campaña de apoyo o concientización
+  COLLECTION // Colecta de insumos o fondos
+  FOUNDATION // Fundación
 }
 
 enum SocialPlatform {
@@ -60,7 +65,9 @@ model Organization {
   donationLink     String?
 
   // Classification & directory filters
-  causeType CauseType @default(ONG)
+  causeType     CauseType @default(ONG)
+  isTemporary   Boolean   @default(false)
+  temporaryNote String?   @db.VarChar(120)
 
   // Contact / donation details
   address               String? // Dirección física completa (calle, número, colonia)
@@ -102,6 +109,7 @@ model Organization {
   @@index([featured])
   @@index([verified])
   @@index([causeType])
+  @@index([isTemporary])
 }
 
 /// Categoría/Taxonomía para clasificar organizaciones

@@ -19,6 +19,7 @@ import {
   Loader2,
   ArrowDownNarrowWide,
   ArrowUpNarrowWide,
+  CalendarClock,
 } from 'lucide-react'
 import {
   Table,
@@ -71,7 +72,12 @@ import { OrganizationSheet } from './organization-sheet'
 import { AdminPagination } from './admin-pagination'
 import type { OrgWithAllRelations, OrganizationsTableProps as Props } from '@/types'
 
-import { ORG_STATUS_CONFIG } from '@/lib/constants'
+import {
+  CAUSE_TYPE_OPTIONS,
+  ORG_STATUS_CONFIG,
+  getCauseTypeConfig,
+  isCauseType,
+} from '@/lib/constants'
 
 export function OrganizationsTable({ organizations, meta, categories }: Props) {
   const router = useRouter()
@@ -175,6 +181,9 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
   }
 
   const currentStatus = searchParams.get('status') ?? 'ALL'
+  const currentCauseType = isCauseType(searchParams.get('type'))
+    ? (searchParams.get('type') as string)
+    : 'ALL'
   const currentSort = searchParams.get('sort') ?? 'createdAt'
   const currentOrder = (searchParams.get('order') as 'asc' | 'desc') ?? 'desc'
 
@@ -320,10 +329,39 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                 <SelectValue placeholder="Estado" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="ALL">Todos</SelectItem>
+                <SelectItem value="ALL">Todos los estados</SelectItem>
                 <SelectItem value="PUBLISHED">Publicadas</SelectItem>
                 <SelectItem value="DRAFT">Borradores</SelectItem>
                 <SelectItem value="ARCHIVED">Archivadas</SelectItem>
+              </SelectContent>
+            </Select>
+
+            {/* Cause Type Filter */}
+            <Select
+              value={currentCauseType}
+              onValueChange={(value) => {
+                const sp = new URLSearchParams(searchParams.toString())
+                if (value === 'ALL') {
+                  sp.delete('type')
+                } else {
+                  sp.set('type', value)
+                }
+                sp.delete('page')
+                startFilteringStatus(() => {
+                  router.push(`?${sp.toString()}`)
+                })
+              }}
+            >
+              <SelectTrigger className="w-48 bg-[#F5EEDD] border border-[#DFD5C0] rounded-[4px] text-sm text-[#0C354C]">
+                <SelectValue placeholder="Tipo de causa" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">Todos los tipos</SelectItem>
+                {CAUSE_TYPE_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
 
@@ -382,6 +420,9 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                     Organización
                   </TableHead>
                   <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
+                    Tipo
+                  </TableHead>
+                  <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
                     Categorías
                   </TableHead>
                   <TableHead className="px-6 sm:px-8 py-3.5 font-medium text-[#0C354C]/65 text-[11px] uppercase tracking-[0.06em]">
@@ -398,7 +439,7 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
               <TableBody>
                 {organizations.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="px-8 py-16 text-center text-[#0C354C]/65">
+                    <TableCell colSpan={6} className="px-8 py-16 text-center text-[#0C354C]/65">
                       <div className="flex flex-col items-center gap-2">
                         <Building2 className="size-8 opacity-40" strokeWidth={1.5} />
                         <p className="text-sm font-medium text-[#0C354C]">
@@ -410,6 +451,7 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                 ) : (
                   organizations.map((org) => {
                     const statusCfg = ORG_STATUS_CONFIG[org.status] ?? ORG_STATUS_CONFIG.DRAFT
+                    const causeCfg = getCauseTypeConfig(org.causeType)
                     const isPublished = org.status === 'PUBLISHED'
                     const isArchived = org.status === 'ARCHIVED'
                     const isDraft = org.status === 'DRAFT'
@@ -472,6 +514,42 @@ export function OrganizationsTable({ organizations, meta, categories }: Props) {
                                     : 'Sin contacto')}
                               </span>
                             </div>
+                          </div>
+                        </TableCell>
+
+                        <TableCell className="px-6 sm:px-8 py-4">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span
+                              className={`inline-block px-2.5 py-0.5 font-mono text-[10px] font-medium rounded-[4px] uppercase tracking-[0.04em] whitespace-nowrap ${causeCfg.adminBadgeClass}`}
+                            >
+                              {causeCfg.label}
+                            </span>
+                            {org.isTemporary && (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <span
+                                    tabIndex={0}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] border border-[#C84B31]/30 bg-[#FAF7F0] text-[#9A3823] font-mono text-[10px] font-medium uppercase tracking-[0.04em] whitespace-nowrap cursor-default"
+                                  >
+                                    <CalendarClock
+                                      className="size-2.5 text-[#C84B31]"
+                                      strokeWidth={1.75}
+                                    />
+                                    Temporal
+                                  </span>
+                                </TooltipTrigger>
+                                {org.temporaryNote && (
+                                  <TooltipContent
+                                    side="top"
+                                    align="start"
+                                    sideOffset={6}
+                                    className="max-w-xs bg-[#0C354C] text-[#F5EEDD] text-xs font-normal"
+                                  >
+                                    {org.temporaryNote}
+                                  </TooltipContent>
+                                )}
+                              </Tooltip>
+                            )}
                           </div>
                         </TableCell>
 

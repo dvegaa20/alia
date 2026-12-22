@@ -2,17 +2,49 @@
 
 import { motion } from 'framer-motion'
 import Image from 'next/image'
+import { CalendarClock } from 'lucide-react'
+import { TEMPORARY_CAUSE_DEFAULT_NOTE } from '@/lib/constants'
 import { isOptimizableImageSrc } from '@/lib/image'
 
 interface HeroCoverProps {
   coverImageUrl: string
   logoUrl: string
   name: string
+  isTemporary?: boolean
+  temporaryNote?: string | null
 }
 
-export function HeroCover({ coverImageUrl, logoUrl, name }: HeroCoverProps) {
+export function HeroCover({
+  coverImageUrl,
+  logoUrl,
+  name,
+  isTemporary = false,
+  temporaryNote,
+}: HeroCoverProps) {
+  const seasonalMessage = temporaryNote?.trim() || TEMPORARY_CAUSE_DEFAULT_NOTE
+
   return (
     <section className="relative">
+      {isTemporary && (
+        <motion.div
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          role="status"
+          className="mb-5 flex items-start sm:items-center gap-3.5 rounded-xl border border-[#C84B31]/25 bg-[#FAF7F0] px-4 sm:px-5 py-3.5"
+        >
+          <div className="size-9 rounded-lg border border-[#C84B31]/20 bg-[#C84B31]/10 text-[#C84B31] flex items-center justify-center shrink-0">
+            <CalendarClock className="size-4" strokeWidth={1.6} aria-hidden="true" />
+          </div>
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#9A3823]">
+              Causa temporal / de temporada
+            </p>
+            <p className="font-sans text-sm text-[#0C354C]/85 leading-snug">{seasonalMessage}</p>
+          </div>
+        </motion.div>
+      )}
+
       {/* Cover Image */}
       <motion.div
         initial={{ opacity: 0 }}

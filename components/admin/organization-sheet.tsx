@@ -43,12 +43,14 @@ import type { OrgWithAllRelations, OrganizationSheetProps } from '@/types'
 export type { OrgWithAllRelations }
 
 import {
+  CAUSE_TYPE_OPTIONS,
   DEFAULT_OFFICE_HOURS,
   TAB_FIELD_MAP,
   TAB_LABELS,
   ORG_FIELD_LABELS,
   DAYS,
 } from '@/lib/constants'
+import type { CauseType, SocialPlatform } from '@/prisma/generated/enums'
 import { LABEL_CX, INPUT_CX } from '@/lib/styles'
 
 function countLeafErrors(err: unknown): number {
@@ -63,6 +65,16 @@ function countLeafErrors(err: unknown): number {
     if ('nodeType' in (value as object)) return sum
     return sum + countLeafErrors(value)
   }, 0)
+}
+
+const SOCIAL_URL_PLACEHOLDERS: Record<SocialPlatform, string> = {
+  INSTAGRAM: 'https://instagram.com/tuorganizacion',
+  FACEBOOK: 'https://facebook.com/tuorganizacion',
+  LINKEDIN: 'https://linkedin.com/company/tuorganizacion',
+  TIKTOK: 'https://tiktok.com/@tuorganizacion',
+  X: 'https://x.com/tuorganizacion',
+  YOUTUBE: 'https://youtube.com/@tuorganizacion',
+  OTHER: 'https://...',
 }
 
 const SHEET_TAB_TRIGGER_CX =
@@ -98,6 +110,8 @@ export function OrganizationSheet({
         phone: '',
         donationLink: '',
         causeType: 'ONG',
+        isTemporary: false,
+        temporaryNote: '',
         address: '',
         whatsapp: '',
         isDonatariaAutorizada: false,
@@ -133,6 +147,8 @@ export function OrganizationSheet({
       whatsapp,
       howToDonate,
       causeType,
+      isTemporary,
+      temporaryNote,
       isDonatariaAutorizada,
       donationLink,
       foundedYear,
@@ -159,7 +175,9 @@ export function OrganizationSheet({
 
     return {
       ...rest,
-      causeType: (causeType as 'ONG' | 'YOUTH_INITIATIVE') || 'ONG',
+      causeType: (causeType as CauseType) || 'ONG',
+      isTemporary: isTemporary ?? false,
+      temporaryNote: temporaryNote ?? '',
       isDonatariaAutorizada: isDonatariaAutorizada ?? false,
       howToDonate: howToDonate ?? '',
       address: address ?? '',
@@ -219,6 +237,9 @@ export function OrganizationSheet({
   const officeHoursWatch = watch('officeHours')
   const statusValue = watch('status')
   const featuredValue = watch('featured')
+  const isTemporaryValue = watch('isTemporary')
+  const temporaryNoteValue = watch('temporaryNote') || ''
+  const socialLinksWatch = watch('socialLinks')
 
   React.useEffect(() => {
     if (statusValue !== 'PUBLISHED' && featuredValue) {
@@ -330,6 +351,7 @@ export function OrganizationSheet({
 
     const cleanedData: OrgFormValues = {
       ...data,
+      temporaryNote: data.isTemporary ? data.temporaryNote?.trim() || '' : '',
       galleryImages: (data.galleryImages || []).filter((url): url is string => Boolean(url)),
       volunteering: hasVolunteering
         ? {
@@ -397,7 +419,8 @@ export function OrganizationSheet({
             <SheetTitle className="font-sans font-light text-2xl text-[#0C354C]">
               {organization ? (
                 <>
-                  Editar <span className="font-serif italic font-normal text-[#16587B]">perfil</span>
+                  Editar{' '}
+                  <span className="font-serif italic font-normal text-[#16587B]">perfil</span>
                 </>
               ) : (
                 <>
@@ -647,12 +670,11 @@ export function OrganizationSheet({
                                   <SelectValue placeholder="Selecciona tipo..." />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="ONG">
-                                    Organización Consolidada (ONG / A.C.)
-                                  </SelectItem>
-                                  <SelectItem value="YOUTH_INITIATIVE">
-                                    Iniciativa Joven / Escolar
-                                  </SelectItem>
+                                  {CAUSE_TYPE_OPTIONS.map((option) => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                      {option.label}
+                                    </SelectItem>
+                                  ))}
                                 </SelectContent>
                               </Select>
                             )}
@@ -764,6 +786,66 @@ export function OrganizationSheet({
                           )}
                         />
                       </Field>
+                    </div>
+
+                    {/* Temporary / Seasonal Cause */}
+                    <div className="space-y-4 rounded-xl border border-[#DFD5C0] bg-[#F5EEDD]/70 p-4 sm:p-5">
+                      <Field orientation="horizontal" className="p-0 border-none bg-transparent">
+                        <FieldContent>
+                          <FieldLabel className="pointer-events-none p-0 border-none bg-transparent font-medium text-sm text-[#0C354C]">
+                            ¿Es una causa temporal / de temporada?
+                          </FieldLabel>
+                          <FieldDescription className="text-xs text-[#0C354C]/65">
+                            Actívalo para campañas, colectas o iniciativas con vigencia limitada
+                            (ej. colecta invernal o campaña escolar).
+                          </FieldDescription>
+                        </FieldContent>
+                        <Controller
+                          control={control}
+                          name="isTemporary"
+                          render={({ field }) => (
+                            <Switch
+                              checked={Boolean(field.value)}
+                              onCheckedChange={(checked) => {
+                                field.onChange(checked)
+                                if (!checked) {
+                                  setValue('temporaryNote', '', { shouldValidate: true })
+                                }
+                              }}
+                            />
+                          )}
+                        />
+                      </Field>
+
+                      {isTemporaryValue && (
+                        <Field
+                          data-invalid={Boolean(errors.temporaryNote)}
+                          className="pt-3 border-t border-[#DFD5C0]"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <FieldLabel className={LABEL_CX}>
+                              Etiqueta o vigencia de temporada (opcional)
+                            </FieldLabel>
+                            <span className="font-mono text-[11px] tabular-nums text-[#0C354C]/60">
+                              {temporaryNoteValue.length}/120
+                            </span>
+                          </div>
+                          <FieldContent>
+                            <Input
+                              className={INPUT_CX}
+                              maxLength={120}
+                              placeholder="Ej. Solo temporada navideña · hasta el 20 de dic"
+                              aria-invalid={Boolean(errors.temporaryNote)}
+                              {...register('temporaryNote')}
+                            />
+                            <FieldDescription className="text-xs text-[#0C354C]/65">
+                              Si lo dejas vacío, el perfil mostrará un aviso sobrio indicando que es
+                              una causa de temporada con vigencia limitada.
+                            </FieldDescription>
+                            <FieldError errors={[errors.temporaryNote]} />
+                          </FieldContent>
+                        </Field>
+                      )}
                     </div>
 
                     {/* Categories */}
@@ -1238,7 +1320,11 @@ export function OrganizationSheet({
                               />
                               <Input
                                 className={`${INPUT_CX} flex-1`}
-                                placeholder="https://..."
+                                placeholder={
+                                  SOCIAL_URL_PLACEHOLDERS[
+                                    socialLinksWatch?.[index]?.platform || 'INSTAGRAM'
+                                  ] || 'https://...'
+                                }
                                 aria-invalid={Boolean(errors.socialLinks?.[index]?.url)}
                                 {...register(`socialLinks.${index}.url`)}
                               />
@@ -1264,7 +1350,17 @@ export function OrganizationSheet({
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => appendSocial({ platform: 'INSTAGRAM', url: '' })}
+                          onClick={() => {
+                            const existingPlatforms = new Set(
+                              (socialLinksWatch || []).map((link) => link.platform)
+                            )
+                            const nextPlatform: SocialPlatform = !existingPlatforms.has('INSTAGRAM')
+                              ? 'INSTAGRAM'
+                              : !existingPlatforms.has('FACEBOOK')
+                                ? 'FACEBOOK'
+                                : 'INSTAGRAM'
+                            appendSocial({ platform: nextPlatform, url: '' })
+                          }}
                           className="rounded-[4px] border-[#16587B] text-[#16587B] hover:bg-[#16587B] hover:text-white"
                         >
                           <Plus className="mr-2 size-4" /> Agregar Red Social
@@ -1610,33 +1706,35 @@ export function OrganizationSheet({
               )}
             </div>
 
-          <SheetFooter className="flex-row items-center justify-end gap-3 px-6 sm:px-8 py-4 border-t border-[#DFD5C0] shrink-0 bg-[#FAF7F0]">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={isPending || isLoading}
-              className="rounded-[4px] border-[#DFD5C0] text-[#0C354C] hover:bg-[#EAE1CD]"
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              disabled={isPending || isLoading}
-              className={`min-w-[180px] rounded-[4px] text-white transition-colors ${
-                savedSuccess ? 'bg-[#1E8E68] hover:bg-[#1E8E68]' : 'bg-[#16587B] hover:bg-[#0C354C]'
-              }`}
-            >
-              {isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
-              {savedSuccess && <CheckCircle2 className="mr-2 size-4" />}
-              {isPending
-                ? 'Guardando...'
-                : savedSuccess
-                  ? '¡Guardado!'
-                  : organization
-                    ? 'Guardar cambios'
-                    : 'Crear organización'}
-            </Button>
+            <SheetFooter className="flex-row items-center justify-end gap-3 px-6 sm:px-8 py-4 border-t border-[#DFD5C0] shrink-0 bg-[#FAF7F0]">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                disabled={isPending || isLoading}
+                className="rounded-[4px] border-[#DFD5C0] text-[#0C354C] hover:bg-[#EAE1CD]"
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                disabled={isPending || isLoading}
+                className={`min-w-[180px] rounded-[4px] text-white transition-colors ${
+                  savedSuccess
+                    ? 'bg-[#1E8E68] hover:bg-[#1E8E68]'
+                    : 'bg-[#16587B] hover:bg-[#0C354C]'
+                }`}
+              >
+                {isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
+                {savedSuccess && <CheckCircle2 className="mr-2 size-4" />}
+                {isPending
+                  ? 'Guardando...'
+                  : savedSuccess
+                    ? '¡Guardado!'
+                    : organization
+                      ? 'Guardar cambios'
+                      : 'Crear organización'}
+              </Button>
             </SheetFooter>
           </form>
         </Tabs>

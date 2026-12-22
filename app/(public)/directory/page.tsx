@@ -9,6 +9,8 @@ import { ResultsGrid } from '@/components/public/directory/results-grid'
 import { DirectoryShowcase } from '@/components/public/directory/directory-showcase'
 import { DirectoryHeader } from '@/components/public/directory/directory-header'
 import { Button } from '@/components/ui/button'
+import { isCauseType } from '@/lib/constants'
+import type { CauseType } from '@/prisma/generated/enums'
 import type { OrganizationCardProps } from '@/components/public/directory/organization-card'
 import type { DirectoryTab } from '@/types'
 
@@ -38,6 +40,8 @@ function mapOrgToCard(org: {
   logoUrl?: string | null
   verified: boolean
   causeType: string
+  isTemporary: boolean
+  temporaryNote?: string | null
   isDonatariaAutorizada: boolean
   needs?: unknown
 }): OrganizationCardProps {
@@ -50,7 +54,9 @@ function mapOrgToCard(org: {
     coverImage: org.coverImageUrl || '/images/landscape3.jpg',
     logoImage: org.logoUrl || '',
     verified: org.verified,
-    causeType: org.causeType as 'ONG' | 'YOUTH_INITIATIVE',
+    causeType: (isCauseType(org.causeType) ? org.causeType : 'ONG') as CauseType,
+    isTemporary: org.isTemporary,
+    temporaryNote: org.temporaryNote,
     isDonatariaAutorizada: org.isDonatariaAutorizada,
     hasUrgentNeeds: hasUrgentNeeds(org.needs),
   }
@@ -68,6 +74,7 @@ export default async function DirectoryPage(props: {
     type?: string
     tab?: string
     donataria?: string
+    temporary?: string
   }>
 }) {
   const searchParams = await props.searchParams
@@ -78,15 +85,15 @@ export default async function DirectoryPage(props: {
   const city = searchParams?.city
   const verified = searchParams?.verified === 'true' ? true : undefined
   const sort = searchParams?.sort
-  const causeType =
-    searchParams?.type === 'ONG' || searchParams?.type === 'YOUTH_INITIATIVE'
-      ? searchParams.type
-      : undefined
+  const causeType: CauseType | undefined = isCauseType(searchParams?.type)
+    ? searchParams.type
+    : undefined
   const activeTab: DirectoryTab =
     causeType === 'YOUTH_INITIATIVE' ? 'youth' : searchParams?.tab === 'new' ? 'new' : 'all'
   const effectiveCauseType = activeTab === 'youth' ? 'YOUTH_INITIATIVE' : causeType
   const effectiveSort = activeTab === 'new' ? undefined : sort
   const isDonatariaAutorizada = searchParams?.donataria === 'true' ? true : undefined
+  const isTemporary = searchParams?.temporary === 'true' ? true : undefined
 
   const sharedFilters = {
     query: query || undefined,
@@ -95,6 +102,7 @@ export default async function DirectoryPage(props: {
     city,
     verified,
     isDonatariaAutorizada,
+    isTemporary,
   }
 
   // eslint-disable-next-line react-hooks/purity -- Server Component per-request 60-day cutoff
@@ -103,6 +111,7 @@ export default async function DirectoryPage(props: {
   const [recentWindowCheck, categoriesResult, otherTabResult, allTotalWhenNew] = await Promise.all([
     getPublishedOrgs({
       ...sharedFilters,
+      causeType: activeTab === 'youth' ? undefined : effectiveCauseType,
       limit: 1,
       createdAfter: recentCutoff,
     }),
@@ -112,6 +121,7 @@ export default async function DirectoryPage(props: {
       city,
       verified,
       isDonatariaAutorizada,
+      isTemporary,
       causeType: effectiveCauseType,
     }),
     activeTab === 'youth'
@@ -127,6 +137,7 @@ export default async function DirectoryPage(props: {
     activeTab === 'new'
       ? getPublishedOrgs({
           ...sharedFilters,
+          causeType: effectiveCauseType,
           limit: 1,
         })
       : Promise.resolve(null),
@@ -178,10 +189,12 @@ export default async function DirectoryPage(props: {
             searchQuery={query}
             categories={categories}
             activeCategorySlug={categorySlug}
+            activeCauseType={effectiveCauseType}
             activeState={state}
             activeCity={city}
             activeVerified={verified}
             activeDonataria={isDonatariaAutorizada}
+            activeTemporary={isTemporary}
             totalResults={meta.total}
           />
         </Suspense>
